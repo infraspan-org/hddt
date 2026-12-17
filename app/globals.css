@@ -13,6 +13,8 @@
 html,
 body {
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -35,14 +37,24 @@ body {
 }
 
 .logo {
-  height: 7rem;
+  display: block;
   width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 7rem;
+  margin: 0 0 2rem;
 }
 
 h1 {
   color: var(--brand);
   font-size: clamp(2rem, 6vw, 3.25rem);
   line-height: 1.1;
+}
+
+h1,
+p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 p {

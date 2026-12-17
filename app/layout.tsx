@@ -13,7 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "HDD Thailand - HDD (Thailand) Co Ltd",
+  title: "HDDT International - HDDT International Pty Ltd",
+  icons: { icon: "/logo.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
