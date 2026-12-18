@@ -1,22 +1,22 @@
 import { defineField, defineType } from 'sanity';
 import { languages } from '../env';
 
-export const localizedString = defineType({
-  name: 'localizedString',
+export const localized_string = defineType({
+  name: 'localized_string',
   title: 'Localized string',
   type: 'object',
   fields: languages.map((l) => defineField({ name: l.id, title: l.title, type: 'string' })),
 });
 
-export const localizedText = defineType({
-  name: 'localizedText',
+export const localized_text = defineType({
+  name: 'localized_text',
   title: 'Localized text',
   type: 'object',
   fields: languages.map((l) => defineField({ name: l.id, title: l.title, type: 'text', rows: 4 })),
 });
 
-export const localizedBlocks = defineType({
-  name: 'localizedBlocks',
+export const localized_blocks = defineType({
+  name: 'localized_blocks',
   title: 'Localized rich text',
   type: 'object',
   fields: languages.map((l) =>

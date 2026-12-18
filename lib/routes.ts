@@ -3,12 +3,13 @@ import { defaultLocale, locales, marketOf, type Locale } from './i18n';
 
 export const SITE_ORIGIN = 'https://hddt.co';
 
+// `key` is the Site text field in Sanity that holds the link label
 export const navItems = [
-  { href: '', label: 'Home' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/contact-us', label: 'Contact Us' },
-  { href: '/gallery', label: 'Gallery' },
-  { href: '/news', label: 'News' },
+  { href: '', key: 'nav_home' },
+  { href: '/projects', key: 'nav_projects' },
+  { href: '/contact-us', key: 'nav_contact_us' },
+  { href: '/gallery', key: 'nav_gallery' },
+  { href: '/news', key: 'nav_news' },
 ] as const;
 
 // Canonical + hreflang alternates for a locale-agnostic path such as "/projects".

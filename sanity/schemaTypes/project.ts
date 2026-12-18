@@ -6,7 +6,7 @@ export const project = defineType({
   title: 'Project',
   type: 'document',
   fields: [
-    defineField({ name: 'title', type: 'localizedString', validation: (r) => r.required() }),
+    defineField({ name: 'title', type: 'localized_string', validation: (r) => r.required() }),
     defineField({
       name: 'slug',
       type: 'slug',
@@ -14,9 +14,9 @@ export const project = defineType({
       validation: (r) => r.required(),
     }),
     marketsField,
-    defineField({ name: 'summary', type: 'localizedText' }),
-    defineField({ name: 'mainImage', type: 'image', options: { hotspot: true } }),
-    defineField({ name: 'body', type: 'localizedBlocks' }),
+    defineField({ name: 'summary', type: 'localized_text' }),
+    defineField({ name: 'main_image', type: 'image', options: { hotspot: true } }),
+    defineField({ name: 'body', type: 'localized_blocks' }),
   ],
-  preview: { select: { title: 'title.en', media: 'mainImage' } },
+  preview: { select: { title: 'title.en', media: 'main_image' } },
 });

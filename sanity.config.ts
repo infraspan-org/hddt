@@ -18,11 +18,11 @@ export default defineConfig({
           .title('Content')
           .items([
             S.listItem()
-              .title('Site text (menus & labels)')
-              .id('uiStrings')
-              .child(S.document().schemaType('uiStrings').documentId('uiStrings')),
+              .title('Site text')
+              .id('site_text')
+              .child(S.document().schemaType('site_text').documentId('site_text')),
             S.divider(),
-            ...S.documentTypeListItems().filter((i) => i.getId() !== 'uiStrings'),
+            ...S.documentTypeListItems().filter((i) => i.getId() !== 'site_text'),
           ]),
     }),
     visionTool({ defaultApiVersion: apiVersion }),
