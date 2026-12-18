@@ -4,6 +4,7 @@ import { marketOf } from '@/lib/i18n';
 import { localeAlternates } from '@/lib/routes';
 import { localize } from '@/sanity/lib/localize';
 import { getProjects } from '@/sanity/lib/queries';
+import { PageHeading } from '../page-heading';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>): Promise<Metadata> {
   const { lang } = await params;
@@ -28,7 +29,7 @@ async function ProjectList({ params }: Pick<PageProps<'/[lang]/projects'>, 'para
 export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
   return (
     <main>
-      <h1>Projects</h1>
+      <PageHeading params={props.params} textKey="projects_heading" />
       <Suspense>
         <ProjectList params={props.params} />
       </Suspense>

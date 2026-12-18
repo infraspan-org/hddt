@@ -1,0 +1,24 @@
+import { defineField, defineType } from 'sanity';
+import { marketsField } from './markets';
+
+export const news_post = defineType({
+  name: 'news_post',
+  title: 'News post',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'localized_string', validation: (r) => r.required() }),
+    defineField({
+      name: 'slug',
+      type: 'slug',
+      options: { source: 'title.en' },
+      validation: (r) => r.required(),
+    }),
+    defineField({ name: 'published_at', type: 'datetime', validation: (r) => r.required() }),
+    marketsField,
+    defineField({ name: 'excerpt', type: 'localized_text' }),
+    defineField({ name: 'main_image', type: 'image', options: { hotspot: true } }),
+    defineField({ name: 'body', type: 'localized_blocks' }),
+  ],
+  orderings: [{ title: 'Newest first', name: 'newest', by: [{ field: 'published_at', direction: 'desc' }] }],
+  preview: { select: { title: 'title.en', media: 'main_image' } },
+});

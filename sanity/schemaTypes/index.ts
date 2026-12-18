@@ -1,6 +1,6 @@
-import { localizedBlocks, localizedString, localizedText } from './localized';
-import { newsPost } from './newsPost';
+import { localized_blocks, localized_string, localized_text } from './localized';
+import { news_post } from './news_post';
 import { project } from './project';
-import { uiStrings } from './uiStrings';
+import { site_text } from './site_text';
 
-export const schemaTypes = [localizedString, localizedText, localizedBlocks, uiStrings, project, newsPost];
+export const schemaTypes = [localized_string, localized_text, localized_blocks, site_text, project, news_post];

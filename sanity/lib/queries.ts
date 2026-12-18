@@ -7,7 +7,7 @@ export type NewsSummary = {
   slug: string;
   title: Localized;
   excerpt: Localized;
-  publishedAt: string;
+  published_at: string;
 };
 
 export type NewsArticle = NewsSummary & {
@@ -25,23 +25,23 @@ export type ProjectSummary = {
 // Every query filters on `$market in markets` so content never leaks to other countries
 export const getNewsList = (market: string) =>
   sanityFetch<NewsSummary[]>(
-    `*[_type == "newsPost" && defined(slug.current) && $market in markets]
-      | order(publishedAt desc)
-      {_id, "slug": slug.current, title, excerpt, publishedAt}`,
+    `*[_type == "news_post" && defined(slug.current) && $market in markets]
+      | order(published_at desc)
+      {_id, "slug": slug.current, title, excerpt, published_at}`,
     { market }
   );
 
 export const getNewsArticle = (market: string, slug: string) =>
   sanityFetch<NewsArticle | null>(
-    `*[_type == "newsPost" && slug.current == $slug && $market in markets][0]
-      {_id, "slug": slug.current, title, excerpt, publishedAt, body, markets}`,
+    `*[_type == "news_post" && slug.current == $slug && $market in markets][0]
+      {_id, "slug": slug.current, title, excerpt, published_at, body, markets}`,
     { market, slug }
   );
 
 // For the sitemap: every post with the markets it is published for
 export const getNewsForSitemap = () =>
   sanityFetch<{ slug: string; markets: string[] | null; updatedAt: string }[]>(
-    `*[_type == "newsPost" && defined(slug.current)]
+    `*[_type == "news_post" && defined(slug.current)]
       {"slug": slug.current, markets, "updatedAt": _updatedAt}`
   );
 

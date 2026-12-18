@@ -41,9 +41,9 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 ### Content (Sanity)
 
 - Editors work in Sanity Studio at `/studio`. Sanity provides the login, so there's no auth code to write.
-- Schemas are in `sanity/schemaTypes/`. Page text is per language (`en`, `th`). Use `localize(field, lang)` from `sanity/lib/localize.ts`, which falls back to English.
+- Schemas are in `sanity/schemaTypes/`. Type and field names (the keys) are snake_case. Page text is per language (`en`, `th`). Use `localize(field, lang)` from `sanity/lib/localize.ts` for news and project content, which falls back to English.
 - News posts and projects have a required **Show in markets** field. Always query through `sanity/lib/queries.ts`, which filters on `$market in markets`, so Thai-only content never shows on other countries' routes.
-- Menu labels come from the "Site text" document in Sanity, with hardcoded English as the fallback.
+- Menu labels and page headings come from the "Site text" document, which has one tab per page. Read them with `getSiteText()` and `t(siteText, key, lang)` from `sanity/lib/siteText.ts`. There's no fallback text: an empty value, or a failed Sanity request, shows the key (e.g. `nav_home`). To add a key, add the field with a `description` (where it appears on the page) and its tab in `site_text.ts`, and add the key to `SiteTextKey`.
 - Fetches use the `sanity` cache tag. A Sanity webhook calls `/api/revalidate` (header `x-revalidate-secret`) on publish.
 - If you add a page that depends on a market, also keep the sitemap (`app/sitemap.ts`) and `hreflang` alternates in sync. Only list the locales where the page exists, using `localeAlternates` and `localesForMarkets` in `lib/routes.ts`.
 
