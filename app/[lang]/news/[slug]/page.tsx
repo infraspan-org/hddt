@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import { PortableText } from "next-sanity";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { marketOf } from "@/lib/i18n";
+import { localeAlternates, localesForMarkets } from "@/lib/routes";
+import { localize } from "@/sanity/lib/localize";
+import { toLanguageId } from "@/sanity/env";
+import { getNewsArticle } from "@/sanity/lib/queries";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/news/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const post = await getNewsArticle(marketOf(lang), slug);
+  if (!post) return {};
+  return {
+    title: localize(post.title, lang),
+    description: localize(post.excerpt, lang) || undefined,
+    alternates: localeAlternates(lang, `/news/${slug}`, localesForMarkets(post.markets)),
+  };
+}
+
+async function Article({ params }: Pick<PageProps<"/[lang]/news/[slug]">, "params">) {
+  const { lang, slug } = await params;
+  const post = await getNewsArticle(marketOf(lang), slug);
+  // Also covers posts published for other markets only
+  if (!post) notFound();
+
+  const body = post.body?.[toLanguageId(lang)]?.length
+    ? post.body[toLanguageId(lang)]
+    : post.body?.en;
+  return (
+    <main>
+      <h1>{localize(post.title, lang)}</h1>
+      {body && <PortableText value={body} />}
+    </main>
+  );
+}
+
+export default function NewsArticlePage(props: PageProps<"/[lang]/news/[slug]">) {
+  return (
+    <Suspense>
+      <Article params={props.params} />
+    </Suspense>
+  );
+}

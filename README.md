@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HDDT International website
 
-## Getting Started
+Website for HDDT (horizontal directional drilling specialists) at **hddt.co**, the international hub for Australia, Thailand and Guyana. Built with Next.js (App Router) and Sanity as the CMS.
 
-First, run the development server:
+## ⚠️ Read this first: workflow
+
+- **Open pull requests against `release/mvp1` only. Never open one against `main`.**
+- Merging to `release/mvp1` triggers a Vercel preview deployment: <https://hddt-git-release-mvp1-infraspan-org.vercel.app/>
+- **Merging to `main` deploys to production (hddt.co).** We only merge `release/mvp1` into `main` once the whole MVP is finished and reviewed.
+- Until then, **hddt.co must keep showing only the single maintenance page.** Don't merge anything to `main` that changes that.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the values (ask for the Sanity project ID)
+npm run dev                  # http://localhost:3000
+npm run lint
+npm run build                # run this before opening a PR
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to hardcoded text, with no CMS content.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> This is Next.js 16 and differs from older versions (for example `proxy.ts` replaces `middleware.ts`, and `cacheComponents` is on). Read the docs in `node_modules/next/dist/docs/` before writing code.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Things to know
 
-## Learn More
+### Routing and locales
+- Every page lives under `app/[lang]/`. Supported locales: `en-AU` (default), `en-TH`, `th-TH`, `en-GY`. The list is in `lib/i18n.ts`.
+- `proxy.ts` redirects paths without a locale (e.g. `/projects`) to the best one: saved `NEXT_LOCALE` cookie, then Vercel's country header, then `Accept-Language`, then `en-AU`.
+- A locale has two parts: the language (`en`, `th`) and the market (`AU`, `TH`, `GY`). Text is stored per language. Content visibility is per market (`marketOf("th-TH")` is `TH`).
+- `/studio` and `/api` are excluded from the proxy.
 
-To learn more about Next.js, take a look at the following resources:
+### Old Thailand site (hddthailand.com)
+- The proxy redirects `hddthailand.com` (permanent 308) to `hddt.co/en-TH` or `/th-TH`, keeping the path where an equivalent page exists. The old-to-new URL map is `mapLegacyPath` in `lib/routes.ts`. Add old URLs there when the full list is available.
+- The old site is already indexed by Google, so keep redirects correct and don't switch the domain until the Thai pages have real content.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Content (Sanity)
+- Editors work in Sanity Studio at `/studio`. Sanity provides the login, so there's no auth code to write.
+- Schemas are in `sanity/schemaTypes/`. Page text is per language (`en`, `th`). Use `localize(field, lang)` from `sanity/lib/localize.ts`, which falls back to English.
+- News posts and projects have a required **Show in markets** field. Always query through `sanity/lib/queries.ts`, which filters on `$market in markets`, so Thai-only content never shows on other countries' routes.
+- Menu labels come from the "Site text" document in Sanity, with hardcoded English as the fallback.
+- Fetches use the `sanity` cache tag. A Sanity webhook calls `/api/revalidate` (header `x-revalidate-secret`) on publish.
+- If you add a page that depends on a market, also keep the sitemap (`app/sitemap.ts`) and `hreflang` alternates in sync. Only list the locales where the page exists, using `localeAlternates` and `localesForMarkets` in `lib/routes.ts`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Text that stays in the repo
+Fixed strings (aria-labels, validation messages, error pages) should not be hardcoded in English. Put them in per-locale dictionaries in the repo and look them up by `lang`. Anything the client might want to reword goes in Sanity.
 
-## Deploy on Vercel
+### Next.js caching
+`cacheComponents` is enabled, so anything that fetches data or reads `params` must be inside `<Suspense>`. Follow the pattern in `app/[lang]/news/page.tsx`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Environment variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `.env.example`. Set these in Vercel for preview and production:
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project |
+| `NEXT_PUBLIC_SANITY_DATASET` | Dataset, normally `production` |
+| `SANITY_REVALIDATE_SECRET` | Shared secret for the revalidate webhook |
+
+## Project layout
+
+```
+app/[lang]/        pages (home, projects, contact-us, gallery, news, news/[slug])
+app/studio/        embedded Sanity Studio
+app/api/revalidate Sanity webhook endpoint
+app/sitemap.ts     sitemap with per-market hreflang
+lib/i18n.ts        locales and locale detection
+lib/routes.ts      nav items, hreflang helpers, legacy URL map
+proxy.ts           locale redirects and the hddthailand.com redirect
+sanity/            Sanity env, schemas and fetch helpers
+sanity.config.ts   Studio configuration
+```
