@@ -1,18 +1,16 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { marketOf } from "@/lib/i18n";
-import { localeAlternates } from "@/lib/routes";
-import { localize } from "@/sanity/lib/localize";
-import { getProjects } from "@/sanity/lib/queries";
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { marketOf } from '@/lib/i18n';
+import { localeAlternates } from '@/lib/routes';
+import { localize } from '@/sanity/lib/localize';
+import { getProjects } from '@/sanity/lib/queries';
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/[lang]/projects">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>): Promise<Metadata> {
   const { lang } = await params;
-  return { title: "Projects", alternates: localeAlternates(lang, "/projects") };
+  return { title: 'Projects', alternates: localeAlternates(lang, '/projects') };
 }
 
-async function ProjectList({ params }: Pick<PageProps<"/[lang]/projects">, "params">) {
+async function ProjectList({ params }: Pick<PageProps<'/[lang]/projects'>, 'params'>) {
   const { lang } = await params;
   const projects = (await getProjects(marketOf(lang))) ?? [];
   return (
@@ -27,7 +25,7 @@ async function ProjectList({ params }: Pick<PageProps<"/[lang]/projects">, "para
   );
 }
 
-export default function ProjectsPage(props: PageProps<"/[lang]/projects">) {
+export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
   return (
     <main>
       <h1>Projects</h1>

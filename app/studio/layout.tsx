@@ -1,4 +1,4 @@
-export const metadata = { title: "HDDT Studio" };
+export const metadata = { title: 'HDDT Studio' };
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
   return (

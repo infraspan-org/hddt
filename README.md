@@ -16,6 +16,7 @@ npm install
 cp .env.example .env.local   # then fill in the values (ask for the Sanity project ID)
 npm run dev                  # http://localhost:3000
 npm run lint
+npm run format               # prettier (also runs automatically on staged files at commit, via husky)
 npm run build                # run this before opening a PR
 ```
 
@@ -26,16 +27,19 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 ## Things to know
 
 ### Routing and locales
+
 - Every page lives under `app/[lang]/`. Supported locales: `en-AU` (default), `en-TH`, `th-TH`, `en-GY`. The list is in `lib/i18n.ts`.
 - `proxy.ts` redirects paths without a locale (e.g. `/projects`) to the best one: saved `NEXT_LOCALE` cookie, then Vercel's country header, then `Accept-Language`, then `en-AU`.
 - A locale has two parts: the language (`en`, `th`) and the market (`AU`, `TH`, `GY`). Text is stored per language. Content visibility is per market (`marketOf("th-TH")` is `TH`).
 - `/studio` and `/api` are excluded from the proxy.
 
 ### Old Thailand site (hddthailand.com)
+
 - The proxy redirects `hddthailand.com` (permanent 308) to `hddt.co/en-TH` or `/th-TH`, keeping the path where an equivalent page exists. The old-to-new URL map is `mapLegacyPath` in `lib/routes.ts`. Add old URLs there when the full list is available.
 - The old site is already indexed by Google, so keep redirects correct and don't switch the domain until the Thai pages have real content.
 
 ### Content (Sanity)
+
 - Editors work in Sanity Studio at `/studio`. Sanity provides the login, so there's no auth code to write.
 - Schemas are in `sanity/schemaTypes/`. Page text is per language (`en`, `th`). Use `localize(field, lang)` from `sanity/lib/localize.ts`, which falls back to English.
 - News posts and projects have a required **Show in markets** field. Always query through `sanity/lib/queries.ts`, which filters on `$market in markets`, so Thai-only content never shows on other countries' routes.
@@ -44,20 +48,22 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 - If you add a page that depends on a market, also keep the sitemap (`app/sitemap.ts`) and `hreflang` alternates in sync. Only list the locales where the page exists, using `localeAlternates` and `localesForMarkets` in `lib/routes.ts`.
 
 ### Text that stays in the repo
+
 Fixed strings (aria-labels, validation messages, error pages) should not be hardcoded in English. Put them in per-locale dictionaries in the repo and look them up by `lang`. Anything the client might want to reword goes in Sanity.
 
 ### Next.js caching
+
 `cacheComponents` is enabled, so anything that fetches data or reads `params` must be inside `<Suspense>`. Follow the pattern in `app/[lang]/news/page.tsx`.
 
 ## Environment variables
 
 See `.env.example`. Set these in Vercel for preview and production:
 
-| Variable | Purpose |
-|---|---|
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project |
-| `NEXT_PUBLIC_SANITY_DATASET` | Dataset, normally `production` |
-| `SANITY_REVALIDATE_SECRET` | Shared secret for the revalidate webhook |
+| Variable                        | Purpose                                  |
+| ------------------------------- | ---------------------------------------- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project                           |
+| `NEXT_PUBLIC_SANITY_DATASET`    | Dataset, normally `production`           |
+| `SANITY_REVALIDATE_SECRET`      | Shared secret for the revalidate webhook |
 
 ## Project layout
 
