@@ -1,0 +1,45 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { mapLegacyPath } from '@/lib/routes';
+import { detectLocale, hasLocale, legacyDomains, localeCookie, pickLocaleForCountry } from '@/lib/i18n';
+
+const CANONICAL_ORIGIN = 'https://hddt.co';
+
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const host = (request.headers.get('host') ?? '').toLowerCase().split(':')[0];
+  const acceptLanguage = request.headers.get('accept-language');
+
+  const legacy = legacyDomains[host];
+  if (legacy) {
+    const locale = pickLocaleForCountry(legacy.country, acceptLanguage) ?? 'en-TH';
+    const { path, keepQuery } = mapLegacyPath(pathname);
+    return NextResponse.redirect(new URL(`/${locale}${path}${keepQuery ? search : ''}`, CANONICAL_ORIGIN), 308);
+  }
+
+  const [first] = pathname.split('/').filter(Boolean);
+  if (first && hasLocale(first)) {
+    const response = NextResponse.next();
+    if (request.cookies.get(localeCookie)?.value !== first) {
+      response.cookies.set(localeCookie, first, {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: 'lax',
+      });
+    }
+    return response;
+  }
+
+  const locale = detectLocale({
+    cookie: request.cookies.get(localeCookie)?.value,
+    country: request.headers.get('x-vercel-ip-country'),
+    acceptLanguage,
+  });
+  const url = request.nextUrl.clone();
+  url.pathname = `/${locale}${pathname === '/' ? '' : pathname}`;
+  return NextResponse.redirect(url);
+}
+
+export const config = {
+  // Skip Next internals, API routes, the CMS studio and any path with a file extension
+  matcher: ['/((?!api|studio|_next|.*\\..*).*)'],
+};
