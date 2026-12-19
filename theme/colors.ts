@@ -1,4 +1,4 @@
-// Client branding lives here. Change the brand scale (and neutrals) and the whole site follows.
+// Brand colours live here. Change a scale and the whole site follows.
 // Generate a scale from a base colour with e.g. https://uicolors.app/create
 export const brand = {
   50: '#fdf2f2',

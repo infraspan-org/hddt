@@ -1,6 +1,6 @@
 import { Geist, Geist_Mono } from 'next/font/google';
 
-// Swap fonts per client here (any next/font/google or next/font/local font).
+// Change fonts here (any next/font/google or next/font/local font).
 // Keep the `variable` names; theme/system.ts maps them to the heading/body/mono tokens.
 export const bodyFont = Geist({ variable: '--font-body', subsets: ['latin'] });
 export const headingFont = Geist({ variable: '--font-heading', subsets: ['latin'] });
