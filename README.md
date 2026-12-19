@@ -28,14 +28,14 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 
 ### Routing and locales
 
-- Every page lives under `app/[lang]/`. Supported locales: `en-AU` (default), `en-TH`, `th-TH`, `en-GY`. The list is in `lib/i18n.ts`.
-- `proxy.ts` redirects paths without a locale (e.g. `/projects`) to the best one: saved `NEXT_LOCALE` cookie, then Vercel's country header, then `Accept-Language`, then `en-AU`.
-- A locale has two parts: the language (`en`, `th`) and the market (`AU`, `TH`, `GY`). Text is stored per language. Content visibility is per market (`marketOf("th-TH")` is `TH`).
+- Every page lives under `app/[lang]/`. Supported locales: `en-au` (default), `en-th`, `th-th`, `en-gy` (always lowercase). The list is in `lib/i18n.ts`.
+- `proxy.ts` redirects paths without a locale (e.g. `/projects`) to the best one: saved `NEXT_LOCALE` cookie, then Vercel's country header, then `Accept-Language`, then `en-au`.
+- A locale has two parts: the language (`en`, `th`) and the market (`AU`, `TH`, `GY`). Text is stored per language. Content visibility is per market (`marketOf("th-th")` is `TH`).
 - `/studio` and `/api` are excluded from the proxy.
 
 ### Old Thailand site (hddthailand.com)
 
-- The proxy redirects `hddthailand.com` (permanent 308) to `hddt.co/en-TH` or `/th-TH`, keeping the path where an equivalent page exists. The old-to-new URL map is `mapLegacyPath` in `lib/routes.ts`. Add old URLs there when the full list is available.
+- The proxy redirects `hddthailand.com` (permanent 308) to `hddt.co/en-th` or `/th-th`, keeping the path where an equivalent page exists. The old-to-new URL map is `mapLegacyPath` in `lib/routes.ts`. Add old URLs there when the full list is available.
 - The old site is already indexed by Google, so keep redirects correct and don't switch the domain until the Thai pages have real content.
 
 ### Content (Sanity)

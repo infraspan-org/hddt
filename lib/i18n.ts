@@ -1,13 +1,13 @@
-export const locales = ['en-AU', 'en-TH', 'th-TH', 'en-GY'] as const;
+export const locales = ['en-au', 'en-th', 'th-th', 'en-gy'] as const;
 export type Locale = (typeof locales)[number];
 
-export const defaultLocale: Locale = 'en-AU';
+export const defaultLocale: Locale = 'en-au';
 
 export const localeCookie = 'NEXT_LOCALE';
 
 export const hasLocale = (value: string): value is Locale => (locales as readonly string[]).includes(value);
 
-// Country code of a locale, e.g. "th-TH" -> "TH". Matches the `markets` values in Sanity
+// Country code of a locale, e.g. "th-th" -> "TH". Matches the `markets` values in Sanity
 export const marketOf = (locale: string) => locale.split('-')[1].toUpperCase();
 
 // Domains that redirect permanently into a country's locale routes
@@ -17,9 +17,9 @@ export const legacyDomains: Record<string, { country: string }> = {
 };
 
 const countryLocales: Record<string, Locale[]> = {
-  AU: ['en-AU'],
-  TH: ['th-TH', 'en-TH'],
-  GY: ['en-GY'],
+  AU: ['en-au'],
+  TH: ['th-th', 'en-th'],
+  GY: ['en-gy'],
 };
 
 export function pickLocaleForCountry(country: string, acceptLanguage: string | null): Locale | undefined {

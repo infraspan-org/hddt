@@ -1,27 +1,8 @@
-:root {
-  --brand: #630000;
-  --background: #ffffff;
-  --foreground: #1f1f1f;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
+/* Resets, colours and fonts come from Chakra (see /theme). Only maintenance page styles remain. */
 html,
 body {
-  min-height: 100%;
   max-width: 100%;
   overflow-x: hidden;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
 }
 
 .maintenance {
@@ -33,10 +14,10 @@ body {
   gap: 1.5rem;
   padding: 2rem 1.5rem;
   text-align: center;
-  border-top: 0.5rem solid var(--brand);
+  border-top: 0.5rem solid var(--chakra-colors-brand-solid);
 }
 
-.logo {
+.maintenance .logo {
   display: block;
   width: auto;
   max-width: 100%;
@@ -45,31 +26,31 @@ body {
   margin: 0 0 2rem;
 }
 
-h1 {
-  color: var(--brand);
+.maintenance h1 {
+  color: var(--chakra-colors-brand-fg);
   font-size: clamp(2rem, 6vw, 3.25rem);
   line-height: 1.1;
 }
 
-h1,
-p {
+.maintenance h1,
+.maintenance p {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
 
-p {
+.maintenance p {
   max-width: 36rem;
   font-size: 1.125rem;
   line-height: 1.6;
 }
 
-a {
-  color: var(--brand);
+.maintenance a {
+  color: var(--chakra-colors-brand-fg);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-a:hover {
+.maintenance a:hover {
   text-decoration-thickness: 2px;
 }
