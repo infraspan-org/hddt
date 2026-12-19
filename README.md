@@ -1,8 +1,8 @@
 # HDDT International website
 
-Website for HDDT (horizontal directional drilling specialists) at **hddt.co**, the international hub for Australia, Thailand and Guyana. Built with Next.js (App Router) and Sanity as the CMS.
+Website for HDDT (horizontal directional drilling specialists) at **hddt.co**, the international hub for Australia, Thailand and Guyana. Built with Next.js (App Router), Sanity as the CMS, and [Chakra UI](https://chakra-ui.com/docs) as the component library.
 
-## ⚠️ Read this first: workflow
+## Read this first: workflow
 
 - **Open pull requests against `release/mvp1` only. Never open one against `main`.**
 - Merging to `release/mvp1` triggers a Vercel preview deployment: <https://hddt-git-release-mvp1-infraspan-org.vercel.app/>
@@ -47,6 +47,14 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 - Fetches use the `sanity` cache tag. A Sanity webhook calls `/api/revalidate` (header `x-revalidate-secret`) on publish.
 - If you add a page that depends on a market, also keep the sitemap (`app/sitemap.ts`) and `hreflang` alternates in sync. Only list the locales where the page exists, using `localeAlternates` and `localesForMarkets` in `lib/routes.ts`.
 
+### UI and theming (Chakra UI)
+
+- We use **Chakra UI v3**. Docs: <https://chakra-ui.com/docs>. Build UI with its components and style props rather than custom CSS.
+- Colours, fonts and radii are defined in `theme/`: `colors.ts` (brand and accent scales), `fonts.ts` (`next/font` setup) and `system.ts` (tokens and semantic tokens). Use `colorPalette="brand"` or `"accent"` on components instead of hardcoded hex values.
+- The design is boxy: all radii are `0`.
+- Dark mode is supported through `next-themes`. Use semantic tokens (`bg`, `fg`, `brand.solid`, `brand.fg`) so both modes work. `ColorModeToggle` is in `components/ui/provider.tsx`.
+- Chakra components that use hooks or state need `'use client'`.
+
 ### Text that stays in the repo
 
 Fixed strings (aria-labels, validation messages, error pages) should not be hardcoded in English. Put them in per-locale dictionaries in the repo and look them up by `lang`. Anything the client might want to reword goes in Sanity.
@@ -72,6 +80,8 @@ app/[lang]/        pages (home, projects, contact-us, gallery, news, news/[slug]
 app/studio/        embedded Sanity Studio
 app/api/revalidate Sanity webhook endpoint
 app/sitemap.ts     sitemap with per-market hreflang
+components/ui/     Chakra provider and colour mode toggle
+theme/             Chakra theme: colours, fonts, radii
 lib/i18n.ts        locales and locale detection
 lib/routes.ts      nav items, hreflang helpers, legacy URL map
 proxy.ts           locale redirects and the hddthailand.com redirect
