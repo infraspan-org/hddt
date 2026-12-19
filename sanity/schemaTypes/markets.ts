@@ -11,7 +11,7 @@ export const marketsField = defineField({
   name: 'markets',
   title: 'Show in markets',
   description:
-    "Only the selected countries' sites (e.g. /en-TH and /th-TH for Thailand) will show this. Select all three to show everywhere.",
+    "Only the selected countries' sites (e.g. /en-th and /th-th for Thailand) will show this. Select all three to show everywhere.",
   type: 'array',
   of: [{ type: 'string' }],
   options: { list: markets, layout: 'grid' },

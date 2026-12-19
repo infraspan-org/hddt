@@ -1,20 +1,11 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Provider } from '@/components/ui/provider';
+import { fontVariables } from '@/theme/fonts';
 import { notFound } from 'next/navigation';
 import { hasLocale, locales } from '@/lib/i18n';
 import { SITE_ORIGIN } from '@/lib/routes';
 import { Nav } from './nav';
 import '../globals.css';
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
@@ -31,10 +22,12 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
   if (!hasLocale(lang)) notFound();
 
   return (
-    <html lang={lang} className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang={lang} className={fontVariables} suppressHydrationWarning>
       <body>
-        <Nav lang={lang} />
-        {children}
+        <Provider>
+          <Nav lang={lang} />
+          {children}
+        </Provider>
       </body>
     </html>
   );

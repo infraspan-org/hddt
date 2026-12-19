@@ -11,12 +11,18 @@ export function proxy(request: NextRequest) {
 
   const legacy = legacyDomains[host];
   if (legacy) {
-    const locale = pickLocaleForCountry(legacy.country, acceptLanguage) ?? 'en-TH';
+    const locale = pickLocaleForCountry(legacy.country, acceptLanguage) ?? 'en-th';
     const { path, keepQuery } = mapLegacyPath(pathname);
     return NextResponse.redirect(new URL(`/${locale}${path}${keepQuery ? search : ''}`, CANONICAL_ORIGIN), 308);
   }
 
   const [first] = pathname.split('/').filter(Boolean);
+  // Old mixed-case links such as /en-AU/news go to the lowercase URL
+  if (first && first !== first.toLowerCase() && hasLocale(first.toLowerCase())) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.replace(first, first.toLowerCase());
+    return NextResponse.redirect(url, 308);
+  }
   if (first && hasLocale(first)) {
     const response = NextResponse.next();
     if (request.cookies.get(localeCookie)?.value !== first) {
