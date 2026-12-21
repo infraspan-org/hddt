@@ -28,7 +28,8 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
     <html lang={lang} className={fontVariables} suppressHydrationWarning>
       <body>
         <Provider>
-          <SiteLoadingScreen />
+          {/* Keyed so a client-side language switch shows it again while the new site text loads */}
+          <SiteLoadingScreen key={lang} />
           <Nav lang={lang} />
           {children}
           <Footer lang={lang} />

@@ -15,6 +15,18 @@ export const news_post = defineType({
     }),
     defineField({ name: 'published_at', type: 'datetime', validation: (r) => r.required() }),
     marketsField,
+    defineField({
+      name: 'category',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'HDD Crossings', value: 'hdd_crossings' },
+          { title: 'HDDT Social', value: 'hddt_social' },
+        ],
+        layout: 'radio',
+      },
+      validation: (r) => r.required(),
+    }),
     defineField({ name: 'excerpt', type: 'localized_text' }),
     defineField({ name: 'main_image', type: 'image', options: { hotspot: true } }),
     defineField({ name: 'body', type: 'localized_blocks' }),

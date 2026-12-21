@@ -9,7 +9,6 @@ const groups = [
   { name: 'location_bar', title: 'Location bar (all pages)' },
   { name: 'projects', title: 'Projects page' },
   { name: 'contact_us', title: 'Contact Us page' },
-  { name: 'gallery', title: 'Gallery page' },
   { name: 'news', title: 'News page' },
 ];
 
@@ -133,7 +132,6 @@ export const site_text = defineType({
     ),
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
-    text('gallery_heading', 'Heading', 'gallery', 'Large title at the top of the Gallery page.'),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),
   ],
   preview: { prepare: () => ({ title: 'Site text' }) },

@@ -272,7 +272,13 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
   return (
     <Popover.Root lazyMount open={open} onOpenChange={(e) => setOpen(e.open)} positioning={{ placement: 'bottom-end' }}>
       <Popover.Trigger asChild>
-        <IconButton variant={open ? 'solid' : 'surface'} rounded="full" colorPalette="secondary" aria-label={label}>
+        <IconButton
+          size="sm"
+          variant={open ? 'solid' : 'surface'}
+          rounded="full"
+          colorPalette="secondary"
+          aria-label={label}
+        >
           <LuGlobe />
         </IconButton>
       </Popover.Trigger>
@@ -368,7 +374,7 @@ function MobileMenu({
       }}
     >
       <Popover.Trigger asChild>
-        <Button variant={open ? 'solid' : 'surface'} colorPalette="secondary" fontSize="md">
+        <Button size="sm" variant={open ? 'solid' : 'surface'} colorPalette="secondary">
           {menuLabel}
           <LuMenu />
         </Button>

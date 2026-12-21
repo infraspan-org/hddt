@@ -48,7 +48,7 @@ export function mapLegacyPath(pathname: string): { path: string; keepQuery: bool
   const article = clean.match(/^\/hddt-news\/f\/([^/]+)$/);
   if (article) return { path: `/news/${article[1]}`, keepQuery: false };
   if (clean === '/hddt-news') return { path: '/news', keepQuery: false };
-  if (['/projects', '/contact-us', '/gallery'].includes(clean)) {
+  if (['/projects', '/contact-us'].includes(clean)) {
     return { path: clean, keepQuery: true };
   }
   // Unknown legacy URL: land on the locale home rather than a 404

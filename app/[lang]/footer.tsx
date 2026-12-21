@@ -1,4 +1,5 @@
 import { Box, Container, Link as ChakraLink, Stack, Text } from '@chakra-ui/react';
+import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { pickLocaleForCountry } from '@/lib/i18n';
@@ -8,12 +9,24 @@ import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 function FooterContent({ lang, siteText, year }: { lang: string; siteText?: SiteText; year?: number }) {
   return (
     <Box as="footer" role="contentinfo" bg="secondary.900" color="primary.50">
-      <Container maxW="6xl" pt={{ base: 10, md: 14 }} mx="0" px="0" pb={6}>
+      <Container maxW="none" pt={{ base: 10, md: 14 }} px="0" pb={6}>
         <Box mx={{ base: 5, sm: 9, md: 14 }}>
           <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" gap={{ base: 6, md: 10 }}>
-            <Text as="p" fontWeight="bold" textTransform="uppercase" fontSize="2xl" color="white">
-              {t(siteText, 'footer_brand_text', lang)}
-            </Text>
+            <Box>
+              <ChakraLink
+                asChild
+                fontWeight="800"
+                textTransform="uppercase"
+                fontSize="2xl"
+                color="white"
+                _hover={{ textDecoration: 'underline' }}
+              >
+                <Link href={`/${lang}`}>{t(siteText, 'footer_company_name', lang)}</Link>
+              </ChakraLink>
+              <Text as="p" fontWeight="bold" fontSize="sm" color="accent.50">
+                {t(siteText, 'footer_brand_text', lang)}
+              </Text>
+            </Box>
             <Stack
               as="nav"
               aria-label="Footer"
@@ -66,9 +79,16 @@ function LinkColumn({ heading, links }: { heading: string; links: { key: string;
   );
 }
 
+// Cached so it can be prerendered with the rest of the footer; it's at most a day late after New Year
+async function getCurrentYear() {
+  'use cache';
+  cacheLife('days');
+  return new Date().getFullYear();
+}
+
 async function CmsFooter({ lang }: { lang: string }) {
-  const siteText = await getSiteText();
-  return <FooterContent lang={lang} siteText={siteText} year={new Date().getFullYear()} />;
+  const [siteText, year] = await Promise.all([getSiteText(), getCurrentYear()]);
+  return <FooterContent lang={lang} siteText={siteText} year={year} />;
 }
 
 export function Footer({ lang }: { lang: string }) {

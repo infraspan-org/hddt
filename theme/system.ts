@@ -29,8 +29,6 @@ const squareRadii = Object.fromEntries(
 const config = defineConfig({
   globalCss: {
     body: { bg: 'bg', color: 'fg' },
-    // No scrolling the page behind the loading screen (components/loading-screen.tsx)
-    'html:has(#loading-screen[aria-busy="true"])': { overflow: 'hidden' },
     'h1, h2, h3, h4, h5, h6': { fontFamily: 'heading', fontWeight: 'bold' },
   },
   theme: {

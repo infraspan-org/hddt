@@ -8,7 +8,8 @@ async function SiteTextLoaded() {
   return <LoadingScreenDone />;
 }
 
-// Covers the page while the site text loads, so the text keys in the Suspense fallbacks are never seen
+// Covers the page while the site text loads, so the text keys in the Suspense fallbacks are never seen.
+// Usually the cached site text is already in the prerendered page, and then the cover never shows.
 export function SiteLoadingScreen() {
   return (
     <LoadingScreen>
