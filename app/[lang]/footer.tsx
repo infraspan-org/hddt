@@ -8,12 +8,24 @@ import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 function FooterContent({ lang, siteText, year }: { lang: string; siteText?: SiteText; year?: number }) {
   return (
     <Box as="footer" role="contentinfo" bg="secondary.900" color="primary.50">
-      <Container maxW="6xl" pt={{ base: 10, md: 14 }} mx="0" px="0" pb={6}>
+      <Container maxW="none" pt={{ base: 10, md: 14 }} px="0" pb={6}>
         <Box mx={{ base: 5, sm: 9, md: 14 }}>
           <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" gap={{ base: 6, md: 10 }}>
-            <Text as="p" fontWeight="bold" textTransform="uppercase" fontSize="2xl" color="white">
-              {t(siteText, 'footer_brand_text', lang)}
-            </Text>
+            <Box>
+              <ChakraLink
+                asChild
+                fontWeight="800"
+                textTransform="uppercase"
+                fontSize="2xl"
+                color="white"
+                _hover={{ textDecoration: 'underline' }}
+              >
+                <Link href={`/${lang}`}>{t(siteText, 'footer_company_name', lang)}</Link>
+              </ChakraLink>
+              <Text as="p" fontWeight="bold" fontSize="sm" color="accent.50">
+                {t(siteText, 'footer_brand_text', lang)}
+              </Text>
+            </Box>
             <Stack
               as="nav"
               aria-label="Footer"
