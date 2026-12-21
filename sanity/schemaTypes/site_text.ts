@@ -7,6 +7,7 @@ const groups = [
   { name: 'menu', title: 'Menu (all pages)', default: true },
   { name: 'footer', title: 'Footer (all pages)' },
   { name: 'location_bar', title: 'Location bar (all pages)' },
+  { name: 'home', title: 'Home page' },
   { name: 'projects', title: 'Projects page' },
   { name: 'contact_us', title: 'Contact Us page' },
   { name: 'news', title: 'News page' },
@@ -129,6 +130,29 @@ export const site_text = defineType({
       'Dismiss button',
       'location_bar',
       'Screen reader label for the close (X) button. Not visible on screen.'
+    ),
+    text('hero_bullet', 'Hero: Bullet link', 'home', 'Small uppercase link above the hero heading.'),
+    text('hero_heading', 'Hero: Heading', 'home', 'Large heading of the hero section.', true),
+    text(
+      'hero_primary_button',
+      'Hero: Primary button',
+      'home',
+      'Highlighted hero button that goes to the Contact Us page.'
+    ),
+    text('hero_secondary_button', 'Hero: Secondary button', 'home', 'Hero button that goes to the Projects page.'),
+    defineField({
+      name: 'hero_image',
+      title: 'Hero: Image',
+      description: 'Image beside the hero heading. It is cropped to fill its space, so keep the subject centred.',
+      group: 'home',
+      type: 'image',
+      options: { hotspot: true },
+    }),
+    text(
+      'hero_image_alt',
+      'Hero: Image description',
+      'home',
+      'Describes the hero image for screen readers. Not visible on screen.'
     ),
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),

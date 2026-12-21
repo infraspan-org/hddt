@@ -116,7 +116,7 @@ function NavBarView({
         <Container maxW="none" h="100%" px="0">
           <Flex flex="1" h="100%" align="center" justify="space-between" gap={4} mx={{ base: 5, sm: 9, md: 14 }}>
             <LogoLink href={home.href} label={home.label} alignSelf="center" />
-            <HStack as="nav" aria-label="Main" display={{ base: 'none', lg: 'flex' }} gap={6}>
+            <HStack as="nav" aria-label="Main" display={{ base: 'none', lg: 'flex' }} gap="clamp(17px, 2.1vw, 32px)">
               {links.map(({ key, href, label }) => (
                 <NavLink key={key} href={href} active={isActive(href)}>
                   {label}
@@ -128,19 +128,17 @@ function NavBarView({
                 positioning={{ placement: 'bottom-start' }}
               >
                 <Menu.Trigger asChild>
-                  <Button
-                    variant="plain"
+                  <ChakraLink
+                    as="button"
                     color="fg"
-                    h="auto"
-                    p={0}
                     cursor="pointer"
                     fontSize="md"
                     fontWeight="normal"
-                    _hover={{ bg: 'transparent' }}
+                    _hover={{ textDecoration: 'underline' }}
                   >
                     {locations.label}
                     <LuChevronDown />
-                  </Button>
+                  </ChakraLink>
                 </Menu.Trigger>
                 <Portal>
                   <Menu.Positioner>
@@ -243,6 +241,13 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
     { value: 'dark', label: darkLabel, icon: <LuMoon /> },
   ];
 
+  // Chakra tints a focused card, which looked like "selected" on whichever card kept focus; only the checked card gets a fill
+  const radioItemProps = {
+    _focus: { bg: 'transparent' },
+    _checked: { _focus: { bg: 'colorPalette.subtle' } },
+    _focusVisible: { outline: '2px solid', outlineColor: 'colorPalette.focusRing', outlineOffset: '1px' },
+  } as const;
+
   const pathFor = (locale: string) => {
     const rest = pathname.split('/').slice(2).join('/');
     return `/${locale}${rest ? `/${rest}` : ''}`;
@@ -289,6 +294,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
               <Stack gap={5}>
                 <RadioCard.Root
                   size="sm"
+                  variant="surface"
                   colorPalette="secondary"
                   value={resolvedTheme ?? null}
                   onValueChange={(e) => e.value && setTheme(e.value)}
@@ -296,7 +302,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
                   <RadioCard.Label>{themeLabel}</RadioCard.Label>
                   <SimpleGrid columns={2} gap={3}>
                     {themes.map((item) => (
-                      <RadioCard.Item key={item.value} value={item.value}>
+                      <RadioCard.Item key={item.value} value={item.value} {...radioItemProps}>
                         <RadioCard.ItemHiddenInput />
                         <RadioCard.ItemControl>
                           <RadioCard.ItemContent>
@@ -314,6 +320,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
                 {languages.length > 0 && (
                   <RadioCard.Root
                     size="sm"
+                    variant="surface"
                     colorPalette="secondary"
                     value={lang}
                     onValueChange={(e) => e.value && changeLanguage(e.value)}
@@ -321,7 +328,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
                     <RadioCard.Label>{languageLabel}</RadioCard.Label>
                     <SimpleGrid columns={2} gap={3}>
                       {languages.map(({ locale, label }) => (
-                        <RadioCard.Item key={locale} value={locale}>
+                        <RadioCard.Item key={locale} value={locale} {...radioItemProps}>
                           <RadioCard.ItemHiddenInput />
                           <RadioCard.ItemControl>
                             <RadioCard.ItemContent>
@@ -409,7 +416,7 @@ function MobileMenu({
                       lineHeight="inherit"
                       fontWeight="normal"
                       borderRadius="md"
-                      _hover={{ bg: 'bg.muted' }}
+                      _hover={{ textDecoration: 'underline' }}
                     >
                       {locations.label}
                       <Accordion.ItemIndicator>
@@ -451,21 +458,20 @@ function MobileNavLink({
   children: React.ReactNode;
 }) {
   return (
-    <Button
+    <ChakraLink
       asChild
-      variant="ghost"
-      w="100%"
-      justifyContent="flex-start"
+      display="block"
       px={3}
+      py={2}
       fontSize="md"
       color="fg"
       fontWeight={active ? 'bold' : 'normal'}
       textDecoration={active ? 'underline' : 'none'}
-      _hover={{ bg: 'bg.muted' }}
+      _hover={{ textDecoration: 'underline' }}
     >
       <Link href={href} aria-current={active ? 'page' : undefined} onClick={onClick}>
         {children}
       </Link>
-    </Button>
+    </ChakraLink>
   );
 }
