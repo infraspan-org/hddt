@@ -33,7 +33,6 @@ export type SiteTextKey =
   | 'location_bar_dismiss'
   | 'projects_heading'
   | 'contact_us_heading'
-  | 'gallery_heading'
   | 'news_heading';
 
 type LocalizedValue = Partial<Record<string, string | null>> & {

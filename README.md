@@ -76,7 +76,7 @@ See `.env.example`. Set these in Vercel for preview and production:
 ## Project layout
 
 ```
-app/[lang]/        pages (home, projects, contact-us, gallery, news, news/[slug])
+app/[lang]/        pages (home, projects, contact-us, news, news/[slug])
 app/studio/        embedded Sanity Studio
 app/api/revalidate Sanity webhook endpoint
 app/sitemap.ts     sitemap with per-market hreflang

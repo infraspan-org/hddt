@@ -3,7 +3,7 @@ import { locales, marketOf } from '@/lib/i18n';
 import { SITE_ORIGIN } from '@/lib/routes';
 import { getNewsForSitemap } from '@/sanity/lib/queries';
 
-const paths = ['', '/projects', '/contact-us', '/gallery', '/news'];
+const paths = ['', '/projects', '/contact-us', '/news'];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = paths.flatMap((path) =>
