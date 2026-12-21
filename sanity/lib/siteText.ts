@@ -38,6 +38,10 @@ export type SiteTextKey =
   | 'hero_primary_button'
   | 'hero_secondary_button'
   | 'hero_image_alt'
+  | 'about_bullet'
+  | 'about_heading'
+  | 'about_description'
+  | 'about_button'
   | 'projects_heading'
   | 'contact_us_heading'
   | 'news_heading';

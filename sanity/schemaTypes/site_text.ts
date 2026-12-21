@@ -154,6 +154,10 @@ export const site_text = defineType({
       'home',
       'Describes the hero image for screen readers. Not visible on screen.'
     ),
+    text('about_bullet', 'About us: Bullet link', 'home', 'Small uppercase link above the About Us heading.'),
+    text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.'),
+    text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.'),
+    text('about_button', 'About us: Button', 'home', 'Button in the About Us section that goes to the About Us page.'),
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),
