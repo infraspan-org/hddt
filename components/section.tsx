@@ -4,7 +4,7 @@ import { Children, cloneElement, isValidElement, type ReactElement } from 'react
 export type SectionTone = 'odd' | 'even' | 'accent';
 
 const backgrounds = {
-  odd: { bg: 'secondary.subtle', color: 'fg' },
+  odd: { bg: { base: 'secondary.subtle', _dark: 'gray.900' }, color: 'fg' },
   even: { bg: { base: 'white', _dark: 'gray.950' }, color: 'fg' },
   accent: { bg: 'accent.solid', color: 'accent.contrast' },
 } as const;

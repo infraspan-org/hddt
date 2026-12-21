@@ -144,7 +144,7 @@ function NavBarView({
                   <Menu.Positioner>
                     <Menu.Content>
                       {locations.items.map(({ key, href, label }) => (
-                        <Menu.Item key={key} value={key} asChild cursor="pointer" minH="11" borderRadius="md">
+                        <Menu.Item key={key} value={key} asChild cursor="pointer" minH="11">
                           <Link href={href}>{label}</Link>
                         </Menu.Item>
                       ))}
@@ -415,7 +415,6 @@ function MobileMenu({
                       fontSize="md"
                       lineHeight="inherit"
                       fontWeight="normal"
-                      borderRadius="md"
                       _hover={{ textDecoration: 'underline' }}
                     >
                       {locations.label}

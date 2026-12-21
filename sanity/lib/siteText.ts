@@ -42,6 +42,19 @@ export type SiteTextKey =
   | 'about_heading'
   | 'about_description'
   | 'about_button'
+  | 'capabilities_bullet'
+  | 'capabilities_heading'
+  | 'capabilities_link'
+  | `capability_${1 | 2 | 3}_description`
+  | 'home_projects_bullet'
+  | 'home_projects_heading'
+  | 'home_projects_button'
+  | 'home_news_bullet'
+  | 'home_news_heading'
+  | 'home_news_button'
+  | 'home_contact_us_bullet'
+  | 'home_contact_us_heading'
+  | 'home_contact_us_button'
   | 'projects_heading'
   | 'contact_us_heading'
   | 'news_heading';
@@ -51,7 +64,11 @@ type LocalizedValue = Partial<Record<string, string | null>> & {
 };
 
 export type SiteText =
-  (Partial<Record<SiteTextKey, LocalizedValue | null>> & { hero_image?: { url: string } | null }) | null;
+  | (Partial<Record<SiteTextKey, LocalizedValue | null>> & {
+      hero_image?: { url: string } | null;
+      capability_images?: (string | null)[] | null;
+    })
+  | null;
 
 // Cached across requests and built into the prerendered pages, so visitors never wait for it.
 // The Sanity webhook (app/api/revalidate) refreshes it through the 'sanity' tag.
@@ -60,7 +77,11 @@ async function fetchSiteText() {
   'use cache';
   cacheLife('max');
   cacheTag('sanity');
-  return sanityFetch<SiteText>(`*[_id == "site_text"][0]{ ..., "hero_image": hero_image{ "url": asset->url } }`);
+  return sanityFetch<SiteText>(`*[_id == "site_text"][0]{
+    ...,
+    "hero_image": hero_image{ "url": asset->url },
+    "capability_images": [capability_1_image.asset->url, capability_2_image.asset->url, capability_3_image.asset->url]
+  }`);
 }
 
 // Deduped per request, so the nav and the page share one fetch.
