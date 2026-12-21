@@ -5,6 +5,7 @@ const groups = [
   // Overrides Sanity's built-in "All fields" tab (the name is reserved by Sanity) to hide it
   { name: 'all-fields', title: 'All fields', hidden: true },
   { name: 'menu', title: 'Menu (all pages)', default: true },
+  { name: 'footer', title: 'Footer (all pages)' },
   { name: 'projects', title: 'Projects page' },
   { name: 'contact_us', title: 'Contact Us page' },
   { name: 'gallery', title: 'Gallery page' },
@@ -26,6 +27,17 @@ export const site_text = defineType({
     text('nav_contact_us', 'Menu: Contact Us', 'menu', 'Top menu link that goes to the Contact Us page.'),
     text('nav_gallery', 'Menu: Gallery', 'menu', 'Top menu link that goes to the Gallery page.'),
     text('nav_news', 'Menu: News', 'menu', 'Top menu link that goes to the News page.'),
+    text('footer_company_name', 'Company name', 'footer', 'Name shown after the © year at the bottom of the footer.'),
+    text('footer_explore_heading', 'Explore heading', 'footer', 'Heading above the page links in the footer.'),
+    text(
+      'footer_operations_heading',
+      'International operations heading',
+      'footer',
+      'Heading above the country links in the footer.'
+    ),
+    text('footer_australia', 'Link: Australia', 'footer', 'Footer link that goes to the Australia site.'),
+    text('footer_thailand', 'Link: Thailand', 'footer', 'Footer link that goes to the Thailand site.'),
+    text('footer_guyana', 'Link: Guyana', 'footer', 'Footer link that goes to the Guyana site.'),
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
     text('gallery_heading', 'Heading', 'gallery', 'Large title at the top of the Gallery page.'),
