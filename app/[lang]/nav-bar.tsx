@@ -17,7 +17,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { LuArrowUpRight, LuChevronDown, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
 import { LogoLink } from '@/components/logo-link';
 
@@ -35,8 +35,29 @@ type NavBarProps = {
 // Exact heights from the design; no spacing token matches them
 const NAV_HEIGHT = { base: '74px', lg: '84px' };
 
-export function NavBar({ home, links, locations, contact, menuLabel, colorModeLabel }: NavBarProps) {
-  const pathname = usePathname();
+// usePathname() needs request data, so it lives inside its own Suspense boundary.
+// The fallback renders the same bar with no active link, which keeps prerendering static.
+export function NavBar(props: NavBarProps) {
+  return (
+    <Suspense fallback={<NavBarView {...props} pathname="" />}>
+      <NavBarWithPathname {...props} />
+    </Suspense>
+  );
+}
+
+function NavBarWithPathname(props: NavBarProps) {
+  return <NavBarView {...props} pathname={usePathname()} />;
+}
+
+function NavBarView({
+  home,
+  links,
+  locations,
+  contact,
+  menuLabel,
+  colorModeLabel,
+  pathname,
+}: NavBarProps & { pathname: string }) {
   const [locationsOpen, setLocationsOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
