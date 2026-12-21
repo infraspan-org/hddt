@@ -50,7 +50,7 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 ### UI and theming (Chakra UI)
 
 - We use **Chakra UI v3**. Docs: <https://chakra-ui.com/docs>. Build UI with its components and style props rather than custom CSS.
-- Colours, fonts and radii are defined in `theme/`: `colors.ts` (brand and accent scales), `fonts.ts` (`next/font` setup) and `system.ts` (tokens and semantic tokens). Use `colorPalette="brand"` or `"accent"` on components instead of hardcoded hex values.
+- Colours, fonts and radii are defined in `theme/`: `colors.ts` (brand, secondary, accent and gray scales), `fonts.ts` (`next/font` setup) and `system.ts` (tokens and semantic tokens). Use `colorPalette="brand"` (primary), `"secondary"` or `"accent"` on components instead of hardcoded hex values.
 - The design is boxy: all radii are `0`.
 - Dark mode is supported through `next-themes`. Use semantic tokens (`bg`, `fg`, `brand.solid`, `brand.fg`) so both modes work. `ColorModeToggle` is in `components/ui/provider.tsx`.
 - Chakra components that use hooks or state need `'use client'`.
