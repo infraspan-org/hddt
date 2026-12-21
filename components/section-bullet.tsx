@@ -12,7 +12,7 @@ export function SectionBullet({ href, children, ...props }: LinkProps & { href: 
       display="inline-flex"
       alignItems="center"
       gap="2"
-      _before={{ content: '""', boxSize: '2', rounded: 'full', bg: 'secondary.solid' }}
+      _before={{ content: '""', boxSize: '2', rounded: 'full', bg: 'currentColor' }}
       {...props}
     >
       {children}
