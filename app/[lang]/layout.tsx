@@ -4,6 +4,7 @@ import { fontVariables } from '@/theme/fonts';
 import { notFound } from 'next/navigation';
 import { hasLocale, locales } from '@/lib/i18n';
 import { SITE_ORIGIN } from '@/lib/routes';
+import { Footer } from './footer';
 import { Nav } from './nav';
 import '../globals.css';
 
@@ -27,6 +28,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
         <Provider>
           <Nav lang={lang} />
           {children}
+          <Footer lang={lang} />
         </Provider>
       </body>
     </html>
