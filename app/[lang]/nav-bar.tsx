@@ -7,19 +7,23 @@ import {
   Container,
   Flex,
   HStack,
+  Icon,
   IconButton,
   Link as ChakraLink,
   Menu,
   Popover,
   Portal,
+  RadioCard,
+  SimpleGrid,
   Stack,
 } from '@chakra-ui/react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useEffect, useState } from 'react';
-import { LuArrowUpRight, LuChevronDown, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
+import { LuArrowUpRight, LuChevronDown, LuGlobe, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
 import { LogoLink } from '@/components/logo-link';
+import { thaiLanguageKey } from '@/lib/i18n';
 
 export type NavLinkData = { key: string; href: string; label: string };
 
@@ -29,7 +33,17 @@ type NavBarProps = {
   locations: { label: string; items: NavLinkData[] };
   contact: NavLinkData;
   menuLabel: string;
-  colorModeLabel: string;
+  settings: SettingsData;
+};
+
+export type SettingsData = {
+  label: string;
+  themeLabel: string;
+  lightLabel: string;
+  darkLabel: string;
+  languageLabel: string;
+  lang: string;
+  languages: { locale: string; label: string }[];
 };
 
 // Exact heights from the design; no spacing token matches them
@@ -55,7 +69,7 @@ function NavBarView({
   locations,
   contact,
   menuLabel,
-  colorModeLabel,
+  settings,
   pathname,
 }: NavBarProps & { pathname: string }) {
   const [locationsOpen, setLocationsOpen] = useState(false);
@@ -141,7 +155,7 @@ function NavBarView({
                 </Portal>
               </Menu.Root>
               <ContactButton contact={contact} style={activeStyle(contact.href)} />
-              <ColorModeButton label={colorModeLabel} />
+              <SettingsMenu settings={settings} pathname={pathname} />
             </HStack>
             <HStack display={{ base: 'flex', lg: 'none' }} gap={3}>
               <MobileMenu
@@ -154,7 +168,7 @@ function NavBarView({
                 isActive={isActive}
                 activeStyle={activeStyle}
               />
-              <ColorModeButton label={colorModeLabel} />
+              <SettingsMenu settings={settings} pathname={pathname} />
             </HStack>
           </Flex>
         </Container>
@@ -219,23 +233,107 @@ function ContactButton({
   );
 }
 
-function ColorModeButton({ label }: { label: string }) {
+function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname: string }) {
   const { resolvedTheme, setTheme } = useTheme();
-  // Both icons render on the server; CSS picks one, so there's no hydration mismatch
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const { label, themeLabel, lightLabel, darkLabel, languageLabel, lang, languages } = settings;
+  const themes = [
+    { value: 'light', label: lightLabel, icon: <LuSun /> },
+    { value: 'dark', label: darkLabel, icon: <LuMoon /> },
+  ];
+
+  const pathFor = (locale: string) => {
+    const rest = pathname.split('/').slice(2).join('/');
+    return `/${locale}${rest ? `/${rest}` : ''}`;
+  };
+
+  // Thailand visitors who picked a language get it on every Thailand page, however they arrived
+  useEffect(() => {
+    if (languages.length === 0) return;
+    try {
+      const saved = localStorage.getItem(thaiLanguageKey);
+      if (saved && saved !== lang && languages.some((l) => l.locale === saved)) router.replace(pathFor(saved));
+    } catch {
+      // Storage unavailable; keep the language of the current route
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+
+  const changeLanguage = (locale: string) => {
+    try {
+      localStorage.setItem(thaiLanguageKey, locale);
+    } catch {
+      // The choice just isn't remembered
+    }
+    if (locale !== lang) router.push(pathFor(locale));
+  };
+
   return (
-    <IconButton
-      variant="solid"
-      colorPalette="secondary"
-      aria-label={label}
-      onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-    >
-      <Box as="span" display={{ base: 'inline-flex', _dark: 'none' }}>
-        <LuMoon />
-      </Box>
-      <Box as="span" display={{ base: 'none', _dark: 'inline-flex' }}>
-        <LuSun />
-      </Box>
-    </IconButton>
+    <Popover.Root lazyMount open={open} onOpenChange={(e) => setOpen(e.open)} positioning={{ placement: 'bottom-end' }}>
+      <Popover.Trigger asChild>
+        <IconButton variant={open ? 'solid' : 'surface'} rounded="full" colorPalette="secondary" aria-label={label}>
+          <LuGlobe />
+        </IconButton>
+      </Popover.Trigger>
+      <Portal>
+        <Popover.Positioner>
+          <Popover.Content w="80">
+            <Popover.Body>
+              <Stack gap={5}>
+                <RadioCard.Root
+                  size="sm"
+                  colorPalette="secondary"
+                  value={resolvedTheme ?? null}
+                  onValueChange={(e) => e.value && setTheme(e.value)}
+                >
+                  <RadioCard.Label>{themeLabel}</RadioCard.Label>
+                  <SimpleGrid columns={2} gap={3}>
+                    {themes.map((item) => (
+                      <RadioCard.Item key={item.value} value={item.value}>
+                        <RadioCard.ItemHiddenInput />
+                        <RadioCard.ItemControl>
+                          <RadioCard.ItemContent>
+                            <Icon size="xl" color="fg.muted" mb="2">
+                              {item.icon}
+                            </Icon>
+                            <RadioCard.ItemText>{item.label}</RadioCard.ItemText>
+                          </RadioCard.ItemContent>
+                          <RadioCard.ItemIndicator />
+                        </RadioCard.ItemControl>
+                      </RadioCard.Item>
+                    ))}
+                  </SimpleGrid>
+                </RadioCard.Root>
+                {languages.length > 0 && (
+                  <RadioCard.Root
+                    size="sm"
+                    colorPalette="secondary"
+                    value={lang}
+                    onValueChange={(e) => e.value && changeLanguage(e.value)}
+                  >
+                    <RadioCard.Label>{languageLabel}</RadioCard.Label>
+                    <SimpleGrid columns={2} gap={3}>
+                      {languages.map(({ locale, label }) => (
+                        <RadioCard.Item key={locale} value={locale}>
+                          <RadioCard.ItemHiddenInput />
+                          <RadioCard.ItemControl>
+                            <RadioCard.ItemContent>
+                              <RadioCard.ItemText>{label}</RadioCard.ItemText>
+                            </RadioCard.ItemContent>
+                            <RadioCard.ItemIndicator />
+                          </RadioCard.ItemControl>
+                        </RadioCard.Item>
+                      ))}
+                    </SimpleGrid>
+                  </RadioCard.Root>
+                )}
+              </Stack>
+            </Popover.Body>
+          </Popover.Content>
+        </Popover.Positioner>
+      </Portal>
+    </Popover.Root>
   );
 }
 
@@ -248,7 +346,7 @@ function MobileMenu({
   setOpen,
   isActive,
   activeStyle,
-}: Omit<NavBarProps, 'home' | 'colorModeLabel'> & {
+}: Omit<NavBarProps, 'home' | 'settings'> & {
   open: boolean;
   setOpen: (open: boolean) => void;
   isActive: (href: string) => boolean;
@@ -270,7 +368,7 @@ function MobileMenu({
       }}
     >
       <Popover.Trigger asChild>
-        <Button variant="solid" colorPalette="secondary" fontSize="md">
+        <Button variant={open ? 'solid' : 'surface'} colorPalette="secondary" fontSize="md">
           {menuLabel}
           <LuMenu />
         </Button>
@@ -283,8 +381,6 @@ function MobileMenu({
             maxH="calc(100dvh - 74px)"
             overflowY="auto"
             borderRadius="0"
-            bg="bg"
-            color="fg"
             borderColor="border.muted"
           >
             <Popover.Body pt={3} px={5} pb={6}>

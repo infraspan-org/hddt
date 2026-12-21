@@ -8,7 +8,7 @@ import { EmotionRegistry } from './emotion-registry';
 export function Provider(props: ThemeProviderProps) {
   return (
     <EmotionRegistry>
-      <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange {...props}>
+      <ThemeProvider attribute="class" defaultTheme="system" {...props}>
         <ChakraProvider value={system}>{props.children}</ChakraProvider>
       </ThemeProvider>
     </EmotionRegistry>

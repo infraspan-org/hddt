@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { pickLocaleForCountry } from '@/lib/i18n';
+import { marketOf, pickLocaleForCountry } from '@/lib/i18n';
 import { contactNavItem, navItems, operationItems } from '@/lib/routes';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { NavBar } from './nav-bar';
@@ -25,7 +25,22 @@ function NavContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
         label: t(siteText, contactNavItem.key, lang),
       }}
       menuLabel={t(siteText, 'nav_menu', lang)}
-      colorModeLabel={t(siteText, 'nav_toggle_color_mode', lang)}
+      settings={{
+        label: t(siteText, 'nav_settings', lang),
+        themeLabel: t(siteText, 'nav_settings_theme', lang),
+        lightLabel: t(siteText, 'nav_settings_light', lang),
+        darkLabel: t(siteText, 'nav_settings_dark', lang),
+        languageLabel: t(siteText, 'nav_settings_language', lang),
+        lang,
+        // Only the Thailand sites have a language choice; names are shown in their own language
+        languages:
+          marketOf(lang) === 'TH'
+            ? [
+                { locale: 'en-th', label: 'English' },
+                { locale: 'th-th', label: 'ไทย' },
+              ]
+            : [],
+      }}
     />
   );
 }
