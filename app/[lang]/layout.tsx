@@ -7,6 +7,7 @@ import { SITE_ORIGIN } from '@/lib/routes';
 import { LocationBarWithText } from './location-bar';
 import { Footer } from './footer';
 import { Nav } from './nav';
+import { SiteLoadingScreen } from './site-loading-screen';
 import '../globals.css';
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
     <html lang={lang} className={fontVariables} suppressHydrationWarning>
       <body>
         <Provider>
+          <SiteLoadingScreen />
           <Nav lang={lang} />
           {children}
           <Footer lang={lang} />
