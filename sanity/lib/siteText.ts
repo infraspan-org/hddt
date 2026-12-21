@@ -1,4 +1,6 @@
+import { cacheLife, cacheTag } from 'next/cache';
 import { unstable_rethrow } from 'next/navigation';
+import { connection } from 'next/server';
 import { cache } from 'react';
 import { toLanguageId } from '../env';
 import { marketOf } from '@/lib/i18n';
@@ -41,13 +43,26 @@ type LocalizedValue = Partial<Record<string, string | null>> & {
 
 export type SiteText = Partial<Record<SiteTextKey, LocalizedValue | null>> | null;
 
+// Cached across requests and built into the prerendered pages, so visitors never wait for it.
+// The Sanity webhook (app/api/revalidate) refreshes it through the 'sanity' tag.
+// Errors aren't cached, so a failed fetch is retried on the next request.
+async function fetchSiteText() {
+  'use cache';
+  cacheLife('max');
+  cacheTag('sanity');
+  return sanityFetch<SiteText>(`*[_id == "site_text"][0]`);
+}
+
 // Deduped per request, so the nav and the page share one fetch.
 // On failure the page still renders, showing the keys instead of text.
 export const getSiteText = cache(() =>
-  sanityFetch<SiteText>(`*[_id == "site_text"][0]`).catch((error) => {
+  fetchSiteText().catch(async (error) => {
     // Let Next.js handle its own errors, e.g. requests cancelled at the end of a prerender
     unstable_rethrow(error);
     console.error('Failed to load site text from Sanity', error);
+    // During a prerender this never resolves, so the failure isn't built into the page and the
+    // text is fetched again on each request instead (behind the loading screen)
+    await connection();
     return null;
   })
 );

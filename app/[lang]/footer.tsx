@@ -1,4 +1,5 @@
 import { Box, Container, Link as ChakraLink, Stack, Text } from '@chakra-ui/react';
+import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { pickLocaleForCountry } from '@/lib/i18n';
@@ -78,9 +79,16 @@ function LinkColumn({ heading, links }: { heading: string; links: { key: string;
   );
 }
 
+// Cached so it can be prerendered with the rest of the footer; it's at most a day late after New Year
+async function getCurrentYear() {
+  'use cache';
+  cacheLife('days');
+  return new Date().getFullYear();
+}
+
 async function CmsFooter({ lang }: { lang: string }) {
-  const siteText = await getSiteText();
-  return <FooterContent lang={lang} siteText={siteText} year={new Date().getFullYear()} />;
+  const [siteText, year] = await Promise.all([getSiteText(), getCurrentYear()]);
+  return <FooterContent lang={lang} siteText={siteText} year={year} />;
 }
 
 export function Footer({ lang }: { lang: string }) {
