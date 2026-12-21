@@ -5,6 +5,14 @@ export const defaultLocale: Locale = 'en-au';
 
 export const localeCookie = 'NEXT_LOCALE';
 
+// Visitor's country from the IP address, set by the proxy so the browser can read it
+export const geoCookie = 'HDDT_COUNTRY';
+
+// Query parameter added when redirecting from a retired domain such as hddthailand.com
+export const legacyFlag = 'from_legacy';
+
+export const thaiLanguageKey = 'hddt:thai-locale';
+
 export const hasLocale = (value: string): value is Locale => (locales as readonly string[]).includes(value);
 
 // Country code of a locale, e.g. "th-th" -> "TH". Matches the `markets` values in Sanity

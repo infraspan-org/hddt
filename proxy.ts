@@ -1,6 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { mapLegacyPath } from '@/lib/routes';
-import { detectLocale, hasLocale, legacyDomains, localeCookie, pickLocaleForCountry } from '@/lib/i18n';
+import {
+  detectLocale,
+  geoCookie,
+  hasLocale,
+  legacyDomains,
+  legacyFlag,
+  localeCookie,
+  pickLocaleForCountry,
+} from '@/lib/i18n';
 
 const CANONICAL_ORIGIN = 'https://hddt.co';
 
@@ -13,7 +21,10 @@ export function proxy(request: NextRequest) {
   if (legacy) {
     const locale = pickLocaleForCountry(legacy.country, acceptLanguage) ?? 'en-th';
     const { path, keepQuery } = mapLegacyPath(pathname);
-    return NextResponse.redirect(new URL(`/${locale}${path}${keepQuery ? search : ''}`, CANONICAL_ORIGIN), 308);
+    const target = new URL(`/${locale}${path}${keepQuery ? search : ''}`, CANONICAL_ORIGIN);
+    // Tells the location bar this visitor chose Thailand, wherever they are (it removes the flag)
+    target.searchParams.set(legacyFlag, '1');
+    return NextResponse.redirect(target, 308);
   }
 
   const [first] = pathname.split('/').filter(Boolean);
@@ -25,6 +36,10 @@ export function proxy(request: NextRequest) {
   }
   if (first && hasLocale(first)) {
     const response = NextResponse.next();
+    const country = request.headers.get('x-vercel-ip-country');
+    if (country && /^[A-Z]{2}$/.test(country) && request.cookies.get(geoCookie)?.value !== country) {
+      response.cookies.set(geoCookie, country, { path: '/', maxAge: 60 * 60 * 24, sameSite: 'lax' });
+    }
     if (request.cookies.get(localeCookie)?.value !== first) {
       response.cookies.set(localeCookie, first, {
         path: '/',

@@ -6,14 +6,21 @@ const groups = [
   { name: 'all-fields', title: 'All fields', hidden: true },
   { name: 'menu', title: 'Menu (all pages)', default: true },
   { name: 'footer', title: 'Footer (all pages)' },
+  { name: 'location_bar', title: 'Location bar (all pages)' },
   { name: 'projects', title: 'Projects page' },
   { name: 'contact_us', title: 'Contact Us page' },
   { name: 'gallery', title: 'Gallery page' },
   { name: 'news', title: 'News page' },
 ];
 
-const text = (name: string, title: string, group: string, description: string) =>
-  defineField({ name, title, description, group, type: 'localized_string' });
+const text = (name: string, title: string, group: string, description: string, perMarket = false) =>
+  defineField({
+    name,
+    title,
+    description: perMarket ? `${description} Can be different per country.` : description,
+    group,
+    type: perMarket ? 'market_localized_string' : 'localized_string',
+  });
 
 // Singleton: fixed site text the client can edit. Field names are the keys used in code.
 export const site_text = defineType({
@@ -40,13 +47,39 @@ export const site_text = defineType({
       'Text on the button that opens the menu on small screens (shown beside the menu icon).'
     ),
     text(
-      'nav_toggle_color_mode',
-      'Light/dark mode button',
+      'nav_settings',
+      'Settings button',
       'menu',
-      'Screen reader label for the sun/moon button that switches between light and dark mode. Not visible on screen.'
+      'Screen reader label for the globe button that opens the settings menu. Not visible on screen.'
     ),
-    text('footer_brand_text', 'Brand text', 'footer', 'Large text at the top left of the footer. Shown in uppercase.'),
-    text('footer_company_name', 'Company name', 'footer', 'Name shown after the © year at the bottom of the footer.'),
+    text(
+      'nav_settings_theme',
+      'Settings: Theme',
+      'menu',
+      'Heading of the light/dark mode choice in the settings menu.'
+    ),
+    text('nav_settings_light', 'Settings: Light', 'menu', 'Light mode option in the settings menu.'),
+    text('nav_settings_dark', 'Settings: Dark', 'menu', 'Dark mode option in the settings menu.'),
+    text(
+      'nav_settings_language',
+      'Settings: Language',
+      'menu',
+      'Heading of the language choice in the settings menu. Only shown on the Thailand sites.'
+    ),
+    text(
+      'footer_brand_text',
+      'Brand text',
+      'footer',
+      'Large text at the top left of the footer. Shown in uppercase.',
+      true
+    ),
+    text(
+      'footer_company_name',
+      'Company name',
+      'footer',
+      'Name shown after the © year at the bottom of the footer.',
+      true
+    ),
     text('footer_explore_heading', 'Explore heading', 'footer', 'Heading above the page links in the footer.'),
     text(
       'footer_operations_heading',
@@ -67,6 +100,37 @@ export const site_text = defineType({
       'Link to the Thailand site, in the footer and the Locations menu.'
     ),
     text('footer_guyana', 'Link: Guyana', 'footer', 'Link to the Guyana site, in the footer and the Locations menu.'),
+    text(
+      'location_bar_current_site',
+      'Current site message',
+      'location_bar',
+      'Shown when we could not detect the visitor’s location. Use {site} for the name of the site they are on, e.g. "You are currently on the {site} website."'
+    ),
+    text(
+      'location_bar_detected',
+      'Different country message',
+      'location_bar',
+      'Shown when the visitor is in a different country to the site they are on. Use {site} for the current site and {country} for the country they are in, e.g. "You are currently on the {site} website, but we noticed you are in {country}."'
+    ),
+    text(
+      'location_bar_proceed',
+      'Proceed button',
+      'location_bar',
+      'Button that takes the visitor to their country’s site. Use {country} for the country name, e.g. "Proceed to {country}".'
+    ),
+    text('location_bar_go', 'Go button', 'location_bar', 'Button next to the country dropdown.'),
+    text(
+      'location_bar_select_label',
+      'Country dropdown label',
+      'location_bar',
+      'Screen reader label for the country dropdown. Not visible on screen.'
+    ),
+    text(
+      'location_bar_dismiss',
+      'Dismiss button',
+      'location_bar',
+      'Screen reader label for the close (X) button. Not visible on screen.'
+    ),
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
     text('gallery_heading', 'Heading', 'gallery', 'Large title at the top of the Gallery page.'),
