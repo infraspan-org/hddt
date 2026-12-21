@@ -3,13 +3,15 @@ import { defaultLocale, locales, marketOf, type Locale } from './i18n';
 
 export const SITE_ORIGIN = 'https://hddt.co';
 
+export const contactNavItem = { href: '/contact-us', key: 'nav_contact_us' } as const;
+
 // `key` is the Site text field in Sanity that holds the link label
 export const navItems = [
   { href: '', key: 'nav_home' },
+  { href: '/about-us', key: 'nav_about_us' },
   { href: '/projects', key: 'nav_projects' },
-  { href: '/contact-us', key: 'nav_contact_us' },
-  { href: '/gallery', key: 'nav_gallery' },
   { href: '/news', key: 'nav_news' },
+  contactNavItem,
 ] as const;
 
 // Country sites linked from the footer. `key` is the Site text field that holds the label.

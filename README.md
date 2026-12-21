@@ -52,7 +52,7 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 - We use **Chakra UI v3**. Docs: <https://chakra-ui.com/docs>. Build UI with its components and style props rather than custom CSS.
 - Colours, fonts and radii are defined in `theme/`: `colors.ts` (brand, secondary, accent and gray scales), `fonts.ts` (`next/font` setup) and `system.ts` (tokens and semantic tokens). Use `colorPalette="brand"` (primary), `"secondary"` or `"accent"` on components instead of hardcoded hex values.
 - The design is boxy: all radii are `0`.
-- Dark mode is supported through `next-themes`. Use semantic tokens (`bg`, `fg`, `brand.solid`, `brand.fg`) so both modes work. `ColorModeToggle` is in `components/ui/provider.tsx`.
+- Dark mode is supported through `next-themes`. Use semantic tokens (`bg`, `fg`, `brand.solid`, `brand.fg`) so both modes work. The light/dark toggle is in the navbar (`app/[lang]/nav-bar.tsx`). Icons come from `react-icons` (Lucide set, `react-icons/lu`).
 - Chakra components that use hooks or state need `'use client'`.
 
 ### Text that stays in the repo
@@ -80,7 +80,8 @@ app/[lang]/        pages (home, projects, contact-us, gallery, news, news/[slug]
 app/studio/        embedded Sanity Studio
 app/api/revalidate Sanity webhook endpoint
 app/sitemap.ts     sitemap with per-market hreflang
-components/ui/     Chakra provider and colour mode toggle
+components/ui/     Chakra provider and Emotion SSR registry
+components/        shared components (logo link)
 theme/             Chakra theme: colours, fonts, radii
 lib/i18n.ts        locales and locale detection
 lib/routes.ts      nav items, hreflang helpers, legacy URL map

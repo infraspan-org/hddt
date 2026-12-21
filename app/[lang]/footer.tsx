@@ -1,4 +1,4 @@
-import { Box, Container, Link as ChakraLink, Image, Stack, Text } from '@chakra-ui/react';
+import { Box, Container, Link as ChakraLink, Stack, Text } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { pickLocaleForCountry } from '@/lib/i18n';
@@ -8,31 +8,12 @@ import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 function FooterContent({ lang, siteText, year }: { lang: string; siteText?: SiteText; year?: number }) {
   return (
     <Box as="footer" role="contentinfo" bg="secondary.900" color="primary.50">
-      <Container maxW="6xl" pt={{ base: 10, md: 14 }} pb={6} px="0">
+      <Container maxW="6xl" pt={{ base: 10, md: 14 }} mx="0" px="0" pb={6}>
         <Box mx={{ base: 5, sm: 9, md: 14 }}>
           <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" gap={{ base: 6, md: 10 }}>
-            <Box
-              asChild
-              bg="white"
-              p={3}
-              alignSelf="flex-start"
-              maxW="100%"
-              borderRadius="16px"
-              boxShadow="0px 8px 24px {colors.white/33}"
-            >
-              <Link href={`/${lang}`} aria-label={t(siteText, 'nav_home', lang)}>
-                <Image
-                  src="/logo.png"
-                  alt="HDDT International"
-                  h="auto"
-                  maxH={10}
-                  w="auto"
-                  maxW="100%"
-                  objectFit="contain"
-                  display="block"
-                />
-              </Link>
-            </Box>
+            <Text as="p" fontWeight="bold" textTransform="uppercase" fontSize="2xl" color="white">
+              {t(siteText, 'footer_brand_text', lang)}
+            </Text>
             <Stack
               as="nav"
               aria-label="Footer"

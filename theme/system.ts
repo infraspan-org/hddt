@@ -21,8 +21,9 @@ const palette = (name: string, o: { solid: [Step, Step]; fg: [Step, Step]; contr
   };
 };
 
+// `md` keeps Chakra's default 6px; buttons use it (see the button recipe below)
 const squareRadii = Object.fromEntries(
-  ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'].map((k) => [k, { value: '0px' }])
+  ['2xs', 'xs', 'sm', 'lg', 'xl', '2xl', '3xl', '4xl'].map((k) => [k, { value: '0px' }])
 );
 
 const config = defineConfig({
@@ -31,6 +32,9 @@ const config = defineConfig({
     'h1, h2, h3, h4, h5, h6': { fontFamily: 'heading', fontWeight: 'bold' },
   },
   theme: {
+    recipes: {
+      button: { base: { borderRadius: 'md' } },
+    },
     tokens: {
       colors: {
         brand: toTokens(brand),
@@ -49,7 +53,7 @@ const config = defineConfig({
       radii: {
         l1: { value: '{radii.xs}' },
         l2: { value: '{radii.sm}' },
-        l3: { value: '{radii.md}' },
+        l3: { value: '{radii.lg}' },
       },
       colors: {
         // Used by colorPalette="brand" / "secondary" / "accent" on Button, Badge, etc.

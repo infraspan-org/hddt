@@ -6,10 +6,14 @@ import { sanityFetch } from './client';
 // Keep in sync with the field names in sanity/schemaTypes/site_text.ts
 export type SiteTextKey =
   | 'nav_home'
+  | 'nav_about_us'
   | 'nav_projects'
   | 'nav_contact_us'
-  | 'nav_gallery'
   | 'nav_news'
+  | 'nav_locations'
+  | 'nav_menu'
+  | 'nav_toggle_color_mode'
+  | 'footer_brand_text'
   | 'footer_company_name'
   | 'footer_explore_heading'
   | 'footer_operations_heading'
