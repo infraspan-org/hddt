@@ -7,6 +7,8 @@ export async function POST(request: NextRequest) {
   if (!secret || request.headers.get('x-revalidate-secret') !== secret) {
     return NextResponse.json({ message: 'Invalid secret' }, { status: 401 });
   }
-  revalidateTag('sanity', 'max');
+  // Expire immediately: 'max' would serve the old content once more (stale-while-revalidate),
+  // so the first refresh after publishing would still show the previous text
+  revalidateTag('sanity', { expire: 0 });
   return NextResponse.json({ revalidated: true });
 }

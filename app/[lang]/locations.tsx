@@ -1,4 +1,4 @@
-import { Box, type BoxProps, Card, Flex, IconButton, Link as ChakraLink, Tooltip } from '@chakra-ui/react';
+import { Box, type BoxProps, Card, Flex, IconButton, Link as ChakraLink } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuArrowUpRight } from 'react-icons/lu';
@@ -96,25 +96,38 @@ function WorldMap({ locations, label, hereLabel }: { locations: Location[]; labe
           boxSize: '0',
         };
         return current ? (
-          <Tooltip.Root
-            key={country}
-            open
-            positioning={{ placement: labelAbove ? 'bottom' : 'top', offset: { mainAxis: 16 } }}
-          >
-            <Tooltip.Trigger asChild>
-              <Box {...position} aria-current="location">
-                {marker}
-              </Box>
-            </Tooltip.Trigger>
-            <Tooltip.Positioner>
-              <Tooltip.Content zIndex="docked">
-                <Tooltip.Arrow>
-                  <Tooltip.ArrowTip />
-                </Tooltip.Arrow>
-                {hereLabel}
-              </Tooltip.Content>
-            </Tooltip.Positioner>
-          </Tooltip.Root>
+          <Box key={country} {...position} aria-current="location">
+            {marker}
+            {/* Styled like a tooltip, but placed with CSS so it's in the right spot from the first paint */}
+            <Box
+              position="absolute"
+              left="50%"
+              {...(labelAbove ? { top: '4' } : { bottom: '4' })}
+              transform="translateX(-50%)"
+              zIndex="docked"
+              bg="bg.inverted"
+              color="fg.inverted"
+              px="2.5"
+              py="1"
+              borderRadius="l2"
+              fontWeight="medium"
+              textStyle="xs"
+              boxShadow="md"
+              whiteSpace="nowrap"
+              _before={{
+                content: '""',
+                position: 'absolute',
+                left: '50%',
+                ...(labelAbove ? { top: '-1' } : { bottom: '-1' }),
+                boxSize: '2',
+                bg: 'inherit',
+                transform: 'translateX(-50%) rotate(45deg)',
+                zIndex: '-1',
+              }}
+            >
+              {hereLabel}
+            </Box>
+          </Box>
         ) : (
           <ChakraLink
             asChild

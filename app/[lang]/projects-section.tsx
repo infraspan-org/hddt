@@ -69,8 +69,8 @@ function SmallProjectCard(props: CardProps) {
   const { project, lang } = props;
   return (
     <Card.Root className="group" position="relative" flexDirection="row" overflow="hidden">
-      <Box position="relative" flexShrink={0} w="50" maxW="2/5" bg="bg.muted">
-        {project.image && <Image src={project.image} alt="" fill sizes="200px" style={{ objectFit: 'cover' }} />}
+      <Box position="relative" flexShrink={0} w="48" maxW="2/5" bg="bg.muted">
+        {project.image && <Image src={project.image} alt="" fill sizes="192px" style={{ objectFit: 'cover' }} />}
       </Box>
       <Flex direction="column" flex="1" minW="0">
         <Card.Body gap="2">
