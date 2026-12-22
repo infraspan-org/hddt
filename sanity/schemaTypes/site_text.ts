@@ -252,6 +252,7 @@ export const site_text = defineType({
     ...(
       [
         ['home', 'Home page', 'Leave empty to show just the site name.'],
+        ['about_us', 'About Us page', 'Leave empty to use the page heading.'],
         ['projects', 'Projects page', 'Leave empty to use the page heading.'],
         ['news', 'News page', 'Leave empty to use the page heading.'],
         ['contact_us', 'Contact Us page', 'Leave empty to use the page heading.'],

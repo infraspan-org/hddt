@@ -5,7 +5,7 @@ import { marketOf } from '@/lib/i18n';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
 import { getProjects } from '@/sanity/lib/queries';
-import { PageHeading } from '../page-heading';
+import { PageHeader } from '../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>): Promise<Metadata> {
   const { lang } = await params;
@@ -32,7 +32,12 @@ async function ProjectList({ params }: Pick<PageProps<'/[lang]/projects'>, 'para
 export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
   return (
     <main>
-      <PageHeading params={props.params} textKey="projects_heading" />
+      <PageHeader
+        params={props.params}
+        crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_projects' }]}
+        bulletKey="home_projects_bullet"
+        heading={{ textKey: 'home_projects_heading' }}
+      />
       <Suspense>
         <ProjectList params={props.params} />
       </Suspense>

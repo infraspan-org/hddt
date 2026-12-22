@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { fixedPageMetadata } from '@/lib/metadata';
-import { PageHeading } from '../page-heading';
+import { PageHeader } from '../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/contact-us'>): Promise<Metadata> {
   const { lang } = await params;
@@ -13,7 +13,12 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/contact-us
 export default function ContactUsPage({ params }: PageProps<'/[lang]/contact-us'>) {
   return (
     <main>
-      <PageHeading params={params} textKey="contact_us_heading" />
+      <PageHeader
+        params={params}
+        crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_contact_us' }]}
+        bulletKey="home_contact_us_bullet"
+        heading={{ textKey: 'home_contact_us_heading' }}
+      />
     </main>
   );
 }

@@ -7,6 +7,7 @@ import { pageMetadata } from '@/lib/metadata';
 import { localesForMarkets } from '@/lib/routes';
 import { localize } from '@/sanity/lib/localize';
 import { getProject } from '@/sanity/lib/queries';
+import { PageHeader } from '../../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/projects/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -30,7 +31,16 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
 
   return (
     <main>
-      <h1>{localize(project.title, lang)}</h1>
+      <PageHeader
+        params={params}
+        crumbs={[
+          { textKey: 'nav_home', href: '/' },
+          { textKey: 'nav_projects', href: '/projects' },
+          { text: localize(project.title, lang) },
+        ]}
+        bulletKey="home_projects_bullet"
+        heading={{ text: localize(project.title, lang) }}
+      />
       {project.image && (
         <div style={{ position: 'relative', aspectRatio: '16 / 9' }}>
           <Image src={project.image} alt="" fill sizes="100vw" style={{ objectFit: 'cover' }} priority />

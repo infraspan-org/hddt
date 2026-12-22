@@ -69,7 +69,7 @@ export type SiteTextKey =
   | 'news_heading'
   | 'meta_site_name'
   | 'meta_default_description'
-  | `meta_${'home' | 'projects' | 'news' | 'contact_us'}_${'title' | 'description'}`;
+  | `meta_${'home' | 'about_us' | 'projects' | 'news' | 'contact_us'}_${'title' | 'description'}`;
 
 type LocalizedValue = Partial<Record<string, string | null>> & {
   market_overrides?: Partial<Record<string, Partial<Record<string, string | null>> | null>> | null;

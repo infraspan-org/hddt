@@ -8,6 +8,7 @@ import { localesForMarkets } from '@/lib/routes';
 import { localize } from '@/sanity/lib/localize';
 import { toLanguageId } from '@/sanity/env';
 import { getNewsArticle } from '@/sanity/lib/queries';
+import { PageHeader } from '../../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/news/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -34,7 +35,16 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
   const body = post.body?.[toLanguageId(lang)]?.length ? post.body[toLanguageId(lang)] : post.body?.en;
   return (
     <main>
-      <h1>{localize(post.title, lang)}</h1>
+      <PageHeader
+        params={params}
+        crumbs={[
+          { textKey: 'nav_home', href: '/' },
+          { textKey: 'nav_news', href: '/news' },
+          { text: localize(post.title, lang) },
+        ]}
+        bulletKey="home_news_bullet"
+        heading={{ text: localize(post.title, lang) }}
+      />
       {body && <PortableText value={body} />}
     </main>
   );
