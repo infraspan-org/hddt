@@ -125,7 +125,7 @@ export function LocationBar({
       }}
     >
       <Portal>
-        <ActionBar.Positioner>
+        <ActionBar.Positioner zIndex="banner">
           <ActionBar.Content gap="3" flexWrap="wrap" justifyContent="center">
             {banner?.kind === 'detected' ? (
               <>
