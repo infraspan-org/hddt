@@ -21,11 +21,8 @@ function FooterContent({ lang, siteText, year }: { lang: string; siteText?: Site
                 color="gray.50"
                 _hover={{ textDecoration: 'underline' }}
               >
-                <Link href={`/${lang}`}>{t(siteText, 'footer_company_name', lang)}</Link>
+                <Link href={`/${lang}`}>{t(siteText, 'footer_brand_text', lang)}</Link>
               </ChakraLink>
-              <Text as="p" fontSize="sm" color="gray.50">
-                {t(siteText, 'footer_brand_text', lang)}
-              </Text>
             </Box>
             <Stack
               as="nav"
