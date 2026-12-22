@@ -46,8 +46,7 @@ export type SettingsData = {
   languages: { locale: string; label: string }[];
 };
 
-// Exact heights from the design; no spacing token matches them
-const NAV_HEIGHT = { base: '74px', lg: '84px' };
+const NAV_HEIGHT = '20';
 
 // usePathname() needs request data, so it lives inside its own Suspense boundary.
 // The fallback renders the same bar with no active link, which keeps prerendering static.
@@ -77,7 +76,7 @@ function NavBarView({
 
   // Close both overlays whenever the viewport crosses the desktop/mobile breakpoint
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 62em)');
+    const mq = window.matchMedia('(min-width: 64em)');
     const reset = () => {
       setLocationsOpen(false);
       setMobileOpen(false);
@@ -100,23 +99,24 @@ function NavBarView({
         zIndex="sticky"
         h={NAV_HEIGHT}
         bg={{ base: 'white/60', _dark: 'gray.950/60' }}
-        backgroundImage={{
-          base: 'linear-gradient(180deg, {colors.white/90} 0%, {colors.white/40} 100%)',
-          _dark: 'linear-gradient(180deg, {colors.white/12} 0%, {colors.white/3} 100%)',
-        }}
-        backdropFilter="blur(16px) saturate(180%)"
-        borderBottomWidth="1px"
+        bgGradient="to-b"
+        gradientFrom={{ base: 'white/90', _dark: 'white/12' }}
+        gradientTo={{ base: 'white/40', _dark: 'white/3' }}
+        backdropFilter="auto"
+        backdropBlur="xl"
+        backdropSaturate="1.8"
+        borderBottom="sm"
         borderColor={{ base: 'white/70', _dark: 'white/15' }}
         boxShadow={{
-          base: 'inset 0 1px 0 {colors.white}, 0 8px 24px {colors.black/35}',
-          _dark: 'inset 0 1px 0 {colors.white/20}, 0 8px 24px {colors.black/60}',
+          base: 'inset 0 {spacing.0.5} 0 {colors.white}, 0 {spacing.2} {spacing.6} {colors.black/35}',
+          _dark: 'inset 0 {spacing.0.5} 0 {colors.white/20}, 0 {spacing.2} {spacing.6} {colors.black/60}',
         }}
         color="fg"
       >
-        <Container maxW="none" h="100%" px="0">
-          <Flex flex="1" h="100%" align="center" justify="space-between" gap={4} mx={{ base: 5, sm: 9, md: 14 }}>
+        <Container maxW="none" h="full" px="0">
+          <Flex flex="1" h="full" align="center" justify="space-between" gap={4} mx={{ base: 5, sm: 9, md: 14 }}>
             <LogoLink href={home.href} label={home.label} alignSelf="center" />
-            <HStack as="nav" aria-label="Main" display={{ base: 'none', lg: 'flex' }} gap={6}>
+            <HStack as="nav" aria-label="Main" display={{ base: 'none', lg: 'flex' }} gap={{ lg: 5, xl: 7, '2xl': 8 }}>
               {links.map(({ key, href, label }) => (
                 <NavLink key={key} href={href} active={isActive(href)}>
                   {label}
@@ -128,25 +128,23 @@ function NavBarView({
                 positioning={{ placement: 'bottom-start' }}
               >
                 <Menu.Trigger asChild>
-                  <Button
-                    variant="plain"
+                  <ChakraLink
+                    as="button"
                     color="fg"
-                    h="auto"
-                    p={0}
                     cursor="pointer"
                     fontSize="md"
                     fontWeight="normal"
-                    _hover={{ bg: 'transparent' }}
+                    _hover={{ textDecoration: 'underline' }}
                   >
                     {locations.label}
                     <LuChevronDown />
-                  </Button>
+                  </ChakraLink>
                 </Menu.Trigger>
                 <Portal>
                   <Menu.Positioner>
                     <Menu.Content>
                       {locations.items.map(({ key, href, label }) => (
-                        <Menu.Item key={key} value={key} asChild cursor="pointer" minH="11" borderRadius="md">
+                        <Menu.Item key={key} value={key} asChild cursor="pointer" minH="11">
                           <Link href={href}>{label}</Link>
                         </Menu.Item>
                       ))}
@@ -222,7 +220,7 @@ function ContactButton({
       colorPalette="secondary"
       fontSize="md"
       h={fullWidth ? '12' : undefined}
-      w={fullWidth ? '100%' : undefined}
+      w={fullWidth ? 'full' : undefined}
       {...style}
     >
       <Link href={contact.href} onClick={onClick}>
@@ -242,6 +240,13 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
     { value: 'light', label: lightLabel, icon: <LuSun /> },
     { value: 'dark', label: darkLabel, icon: <LuMoon /> },
   ];
+
+  // Chakra tints a focused card, which looked like "selected" on whichever card kept focus; only the checked card gets a fill
+  const radioItemProps = {
+    _focus: { bg: 'transparent' },
+    _checked: { _focus: { bg: 'colorPalette.subtle' } },
+    _focusVisible: { outline: 'md', outlineColor: 'colorPalette.focusRing', outlineOffset: '0.5' },
+  } as const;
 
   const pathFor = (locale: string) => {
     const rest = pathname.split('/').slice(2).join('/');
@@ -289,6 +294,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
               <Stack gap={5}>
                 <RadioCard.Root
                   size="sm"
+                  variant="surface"
                   colorPalette="secondary"
                   value={resolvedTheme ?? null}
                   onValueChange={(e) => e.value && setTheme(e.value)}
@@ -296,7 +302,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
                   <RadioCard.Label>{themeLabel}</RadioCard.Label>
                   <SimpleGrid columns={2} gap={3}>
                     {themes.map((item) => (
-                      <RadioCard.Item key={item.value} value={item.value}>
+                      <RadioCard.Item key={item.value} value={item.value} {...radioItemProps}>
                         <RadioCard.ItemHiddenInput />
                         <RadioCard.ItemControl>
                           <RadioCard.ItemContent>
@@ -314,6 +320,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
                 {languages.length > 0 && (
                   <RadioCard.Root
                     size="sm"
+                    variant="surface"
                     colorPalette="secondary"
                     value={lang}
                     onValueChange={(e) => e.value && changeLanguage(e.value)}
@@ -321,7 +328,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
                     <RadioCard.Label>{languageLabel}</RadioCard.Label>
                     <SimpleGrid columns={2} gap={3}>
                       {languages.map(({ locale, label }) => (
-                        <RadioCard.Item key={locale} value={locale}>
+                        <RadioCard.Item key={locale} value={locale} {...radioItemProps}>
                           <RadioCard.ItemHiddenInput />
                           <RadioCard.ItemControl>
                             <RadioCard.ItemContent>
@@ -370,7 +377,7 @@ function MobileMenu({
         sameWidth: true,
         offset: { mainAxis: 0 },
         // Anchor to the full-width header so the popover spans the viewport
-        getAnchorRect: () => ({ x: 0, y: 0, width: document.documentElement.clientWidth, height: 74 }),
+        getAnchorRect: () => ({ x: 0, y: 0, width: document.documentElement.clientWidth, height: 80 }),
       }}
     >
       <Popover.Trigger asChild>
@@ -382,9 +389,9 @@ function MobileMenu({
       <Portal>
         <Popover.Positioner>
           <Popover.Content
-            w="100%"
+            w="full"
             maxW="none"
-            maxH="calc(100dvh - 74px)"
+            maxH="calc(100dvh - {sizes.20})"
             overflowY="auto"
             borderRadius="0"
             borderColor="border.muted"
@@ -408,8 +415,7 @@ function MobileMenu({
                       fontSize="md"
                       lineHeight="inherit"
                       fontWeight="normal"
-                      borderRadius="md"
-                      _hover={{ bg: 'bg.muted' }}
+                      _hover={{ textDecoration: 'underline' }}
                     >
                       {locations.label}
                       <Accordion.ItemIndicator>
@@ -451,21 +457,20 @@ function MobileNavLink({
   children: React.ReactNode;
 }) {
   return (
-    <Button
+    <ChakraLink
       asChild
-      variant="ghost"
-      w="100%"
-      justifyContent="flex-start"
+      display="block"
       px={3}
+      py={2}
       fontSize="md"
       color="fg"
       fontWeight={active ? 'bold' : 'normal'}
       textDecoration={active ? 'underline' : 'none'}
-      _hover={{ bg: 'bg.muted' }}
+      _hover={{ textDecoration: 'underline' }}
     >
       <Link href={href} aria-current={active ? 'page' : undefined} onClick={onClick}>
         {children}
       </Link>
-    </Button>
+    </ChakraLink>
   );
 }

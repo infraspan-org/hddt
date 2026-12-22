@@ -7,6 +7,7 @@ const groups = [
   { name: 'menu', title: 'Menu (all pages)', default: true },
   { name: 'footer', title: 'Footer (all pages)' },
   { name: 'location_bar', title: 'Location bar (all pages)' },
+  { name: 'home', title: 'Home page' },
   { name: 'projects', title: 'Projects page' },
   { name: 'contact_us', title: 'Contact Us page' },
   { name: 'news', title: 'News page' },
@@ -130,6 +131,98 @@ export const site_text = defineType({
       'location_bar',
       'Screen reader label for the close (X) button. Not visible on screen.'
     ),
+    text('hero_bullet', 'Hero: Bullet link', 'home', 'Small uppercase link above the hero heading.'),
+    text('hero_heading', 'Hero: Heading', 'home', 'Large heading of the hero section.', true),
+    text(
+      'hero_primary_button',
+      'Hero: Primary button',
+      'home',
+      'Highlighted hero button that goes to the Contact Us page.'
+    ),
+    text('hero_secondary_button', 'Hero: Secondary button', 'home', 'Hero button that goes to the Projects page.'),
+    defineField({
+      name: 'hero_image',
+      title: 'Hero: Image',
+      description: 'Image beside the hero heading. It is cropped to fill its space, so keep the subject centred.',
+      group: 'home',
+      type: 'image',
+      options: { hotspot: true },
+    }),
+    text(
+      'hero_image_alt',
+      'Hero: Image description',
+      'home',
+      'Describes the hero image for screen readers. Not visible on screen.'
+    ),
+    text('about_bullet', 'About us: Bullet link', 'home', 'Small uppercase link above the About Us heading.'),
+    text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.'),
+    text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.'),
+    text('about_button', 'About us: Button', 'home', 'Button in the About Us section that goes to the About Us page.'),
+    text('capabilities_bullet', 'Capabilities: Bullet link', 'home', 'Small uppercase link above the heading.'),
+    text('capabilities_heading', 'Capabilities: Heading', 'home', 'Heading of the Capabilities section.'),
+    text(
+      'capabilities_link',
+      'Capabilities: Card link',
+      'home',
+      'Link at the bottom of each capability card. It goes to that capability on the About Us page.'
+    ),
+    ...[1, 2, 3].flatMap((n) => [
+      defineField({
+        name: `capability_${n}_image`,
+        title: `Capability ${n}: Image`,
+        description: 'Shown at the top of the card. It is cropped to a wide shape, so keep the subject centred.',
+        group: 'home',
+        type: 'image',
+        options: { hotspot: true },
+      }),
+      text(`capability_${n}_description`, `Capability ${n}: Description`, 'home', 'Text on the card.'),
+    ]),
+    text('specialties_bullet', 'Specialties: Bullet link', 'home', 'Small uppercase link above the heading.'),
+    text('specialties_heading', 'Specialties: Heading', 'home', 'Heading of the Specialties section.'),
+    defineField({
+      name: 'specialties_image',
+      title: 'Specialties: Image',
+      description: 'Large image beside the specialties. It is cropped to fill its space, so keep the subject centred.',
+      group: 'home',
+      type: 'image',
+      options: { hotspot: true },
+    }),
+    ...[1, 2, 3].map((n) => text(`specialty_${n}_title`, `Specialty ${n}: Title`, 'home', 'Title on the card.')),
+    text('home_projects_bullet', 'Projects: Bullet link', 'home', 'Small uppercase link above the heading.'),
+    text('home_projects_heading', 'Projects: Heading', 'home', 'Heading of the Projects section.'),
+    text('home_projects_button', 'Projects: Button', 'home', 'Button in the Projects section.'),
+    text(
+      'home_projects_card_link',
+      'Projects: Card link',
+      'home',
+      'Link at the bottom of each featured project. It goes to that project’s page.'
+    ),
+    text('home_locations_bullet', 'Locations: Bullet link', 'home', 'Small uppercase link above the heading.'),
+    text('home_locations_heading', 'Locations: Heading', 'home', 'Heading of the Locations section.'),
+    text(
+      'home_locations_map_label',
+      'Locations: Map description',
+      'home',
+      'Read aloud by screen readers to describe the world map.'
+    ),
+    text(
+      'home_locations_region',
+      'Locations: Card label',
+      'home',
+      'Word after the number on each location card, e.g. “Region” in “1 / Region”.'
+    ),
+    text(
+      'home_locations_you_are_here',
+      'Locations: “You are here” tooltip',
+      'home',
+      'Tooltip shown on the map marker of the country the visitor is on.'
+    ),
+    text('home_news_bullet', 'News: Bullet link', 'home', 'Small uppercase link above the heading.'),
+    text('home_news_heading', 'News: Heading', 'home', 'Heading of the News section.'),
+    text('home_news_button', 'News: Button', 'home', 'Button in the News section.'),
+    text('home_contact_us_bullet', 'Contact Us: Bullet link', 'home', 'Small uppercase link above the heading.'),
+    text('home_contact_us_heading', 'Contact Us: Heading', 'home', 'Heading of the Contact Us section.'),
+    text('home_contact_us_button', 'Contact Us: Button', 'home', 'Button in the Contact Us section.'),
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),

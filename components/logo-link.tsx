@@ -12,7 +12,7 @@ export function LogoLink({
   alignSelf?: string;
 }) {
   return (
-    <Box asChild alignSelf={alignSelf} maxW="100%">
+    <Box asChild alignSelf={alignSelf} maxW="full">
       <Link href={href} aria-label={label}>
         <Image
           src="/logo.png"
@@ -20,7 +20,7 @@ export function LogoLink({
           h="auto"
           maxH={10}
           w="auto"
-          maxW="100%"
+          maxW="full"
           objectFit="contain"
           display="block"
         />

@@ -21,9 +21,9 @@ const palette = (name: string, o: { solid: [Step, Step]; fg: [Step, Step]; contr
   };
 };
 
-// `md` keeps Chakra's default 6px; buttons use it (see the button recipe below)
-const squareRadii = Object.fromEntries(
-  ['2xs', 'xs', 'sm', 'lg', 'xl', '2xl', '3xl', '4xl'].map((k) => [k, { value: '0px' }])
+// Every radius step is 6px (Chakra's `md`), so components share one corner size; `full` stays round
+const uniformRadii = Object.fromEntries(
+  ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'].map((k) => [k, { value: '6px' }])
 );
 
 const config = defineConfig({
@@ -32,9 +32,6 @@ const config = defineConfig({
     'h1, h2, h3, h4, h5, h6': { fontFamily: 'heading', fontWeight: 'bold' },
   },
   theme: {
-    recipes: {
-      button: { base: { borderRadius: 'md' } },
-    },
     // Used by the loading screen (components/loading-screen.tsx)
     keyframes: {
       loadingTextCycle: {
@@ -50,7 +47,7 @@ const config = defineConfig({
         accent: toTokens(accent),
         gray: toTokens(gray),
       },
-      radii: squareRadii,
+      radii: { ...uniformRadii, tiny: { value: '2px' } },
       fonts: {
         heading: { value: 'var(--font-heading), Arial, Helvetica, sans-serif' },
         body: { value: 'var(--font-body), Arial, Helvetica, sans-serif' },

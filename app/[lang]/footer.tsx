@@ -8,7 +8,7 @@ import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
 function FooterContent({ lang, siteText, year }: { lang: string; siteText?: SiteText; year?: number }) {
   return (
-    <Box as="footer" role="contentinfo" bg="secondary.900" color="primary.50">
+    <Box as="footer" role="contentinfo" bg="secondary.950" color="gray.50">
       <Container maxW="none" pt={{ base: 10, md: 14 }} px="0" pb={6}>
         <Box mx={{ base: 5, sm: 9, md: 14 }}>
           <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" gap={{ base: 6, md: 10 }}>
@@ -18,12 +18,12 @@ function FooterContent({ lang, siteText, year }: { lang: string; siteText?: Site
                 fontWeight="800"
                 textTransform="uppercase"
                 fontSize="2xl"
-                color="white"
+                color="gray.50"
                 _hover={{ textDecoration: 'underline' }}
               >
                 <Link href={`/${lang}`}>{t(siteText, 'footer_company_name', lang)}</Link>
               </ChakraLink>
-              <Text as="p" fontWeight="bold" fontSize="sm" color="accent.50">
+              <Text as="p" fontSize="sm" color="gray.50">
                 {t(siteText, 'footer_brand_text', lang)}
               </Text>
             </Box>
@@ -32,7 +32,7 @@ function FooterContent({ lang, siteText, year }: { lang: string; siteText?: Site
               aria-label="Footer"
               direction={{ base: 'column', sm: 'row' }}
               gap={{ base: 6, md: 10 }}
-              w={{ base: '100%', md: 'auto' }}
+              w={{ base: 'full', md: 'auto' }}
             >
               <LinkColumn
                 heading={t(siteText, 'footer_explore_heading', lang)}
@@ -52,7 +52,7 @@ function FooterContent({ lang, siteText, year }: { lang: string; siteText?: Site
               />
             </Stack>
           </Stack>
-          <Text as="small" display="block" color="whiteAlpha.800" fontSize="xs" mt={10} pt={3.5}>
+          <Text as="small" display="block" color="gray.400" fontSize="xs" mt={10} pt={3.5}>
             © {year ? `${year} ` : ''}
             {t(siteText, 'footer_company_name', lang)}
           </Text>
@@ -65,12 +65,12 @@ function FooterContent({ lang, siteText, year }: { lang: string; siteText?: Site
 function LinkColumn({ heading, links }: { heading: string; links: { key: string; href: string; label: string }[] }) {
   return (
     <Stack gap={3} flex={{ sm: 1, md: 'none' }} minW={{ md: '40' }}>
-      <Text fontWeight="semibold" fontSize="md" color="accent.50">
+      <Text fontWeight="semibold" fontSize="md" color="gray.50">
         {heading}
       </Text>
       {links.map(({ key, href, label }) => (
         <Box key={key}>
-          <ChakraLink asChild color="white" fontSize="sm" _hover={{ textDecoration: 'underline' }}>
+          <ChakraLink asChild color="gray.50" fontSize="sm" _hover={{ textDecoration: 'underline' }}>
             <Link href={href}>{label}</Link>
           </ChakraLink>
         </Box>

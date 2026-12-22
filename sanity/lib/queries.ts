@@ -1,3 +1,5 @@
+import { unstable_rethrow } from 'next/navigation';
+import { connection } from 'next/server';
 import { sanityFetch } from './client';
 
 export type Localized = Record<string, string | null> | null;
@@ -20,6 +22,15 @@ export type ProjectSummary = {
   slug: string;
   title: Localized;
   summary: Localized;
+};
+
+export type FeaturedProject = {
+  _id: string;
+  slug: string;
+  title: Localized;
+  markets: string[] | null;
+  featured_rank: number;
+  image: string | null;
 };
 
 // Every query filters on `$market in markets` so content never leaks to other countries
@@ -52,3 +63,39 @@ export const getProjects = (market: string) =>
       {_id, "slug": slug.current, title, summary}`,
     { market }
   );
+
+// Only used by `next dev` when Sanity can't be reached, so the layout can still be developed offline
+const devSampleProjects = (market: string): FeaturedProject[] =>
+  [
+    'Sample project one, a long title to check how the large card wraps',
+    'Sample project two',
+    'Sample project three',
+  ].map((title, i) => ({
+    _id: `dev-sample-${i + 1}`,
+    slug: `sample-project-${i + 1}`,
+    title: { en: title },
+    markets: [market],
+    featured_rank: i + 1,
+    image: null,
+  }));
+
+// Featured #1 to #3 for the home page. Never throws: if Sanity is down the section just shows no projects.
+export async function getFeaturedProjects(market: string): Promise<FeaturedProject[]> {
+  try {
+    const projects = await sanityFetch<FeaturedProject[] | null>(
+      `*[_type == "project" && defined(slug.current) && $market in markets && featured_rank in [1, 2, 3]]
+        | order(featured_rank asc)
+        {_id, "slug": slug.current, title, markets, featured_rank, "image": main_image.asset->url}`,
+      { market }
+    );
+    return projects ?? [];
+  } catch (error) {
+    // Let Next.js handle its own errors, e.g. requests cancelled at the end of a prerender
+    unstable_rethrow(error);
+    console.warn('Failed to load featured projects from Sanity', error instanceof Error ? error.message : error);
+    if (process.env.NODE_ENV === 'development') return devSampleProjects(market);
+    // During a prerender this never resolves, so the failure isn't built into the page
+    await connection();
+    return [];
+  }
+}
