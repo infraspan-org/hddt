@@ -1,25 +1,19 @@
 'use client';
 
 import { Box, Flex, Image, ProgressCircle } from '@chakra-ui/react';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
-// Keep in sync with the #loading-screen transitions in app/globals.css
 const FADE_MS = 600;
-// Remove the screen anyway if the done marker never arrives, e.g. the stream breaks
+const FADE_IN_MS = 200;
+// How long the screen stays up at least, so a fast switch doesn't flicker
+const MIN_VISIBLE_MS = 3000;
+// Remove the screen anyway if the new page never shows, e.g. the navigation fails
 const SAFETY_TIMEOUT_MS = 15000;
 // One full in-and-out cycle per text; the second text starts halfway through
 const TEXT_CYCLE_S = 5;
 const TEXTS = ['Loading...', 'กำลังโหลด...'];
 
-// Shared look of the initial and navigation loading screens
+// Shared look of the loading screen
 const coverProps = {
   role: 'status',
   'aria-live': 'polite',
@@ -86,49 +80,11 @@ function LoadingScreenContent() {
   );
 }
 
-const DoneContext = createContext<() => void>(() => {});
-
-// Render inside a Suspense boundary of <LoadingScreen>. Its marker element hides the screen with CSS
-// (see app/globals.css) as soon as it is in the page, before any JS runs. When it is part of the
-// prerendered HTML, the screen is never seen at all.
-export function LoadingScreenDone() {
-  const done = useContext(DoneContext);
-  useEffect(done, [done]);
-  return <span id="loading-screen-done" hidden />;
-}
-
-// A full-page cover in the static shell, shown until <LoadingScreenDone> is on the page
-export function LoadingScreen({ children }: { children: ReactNode }) {
-  const [gone, setGone] = useState(false);
-  const [done, setDone] = useState(false);
-  const markDone = useCallback(() => setDone(true), []);
-
-  // Unmount once the CSS fade has finished
-  useEffect(() => {
-    const timer = setTimeout(() => setGone(true), done ? FADE_MS : SAFETY_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [done]);
-
-  return (
-    <DoneContext.Provider value={markDone}>
-      {children}
-      {!gone && (
-        <Flex id="loading-screen" {...coverProps}>
-          {/* With JS disabled the streamed done marker is never inserted, so don't hide the page */}
-          <noscript>
-            <style>{'#loading-screen{display:none}'}</style>
-          </noscript>
-          <LoadingScreenContent />
-        </Flex>
-      )}
-    </DoneContext.Provider>
-  );
-}
-
-// Language/country switches load the next page before showing it, which can take a moment the first time.
+// Language switches load the next page before showing it, which can take a moment the first time.
 // The previous page is kept (hidden) for back navigation, so the pending state lives outside React:
 // the old page shows the screen while waiting, and the new page starts with it up and fades it out.
 let pendingLang: string | null = null;
+let startedAt = 0;
 const listeners = new Set<() => void>();
 const setPendingLang = (lang: string | null) => {
   pendingLang = lang;
@@ -139,9 +95,12 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-// Call right before navigating to another locale's route
-export function startNavigationLoading(targetLang: string) {
+// Shows the screen, then calls `navigate` once it fully covers the page. Anything closing underneath
+// (e.g. the settings popover) has finished by then, so it can't get stuck on the page kept for back navigation.
+export function startNavigationLoading(targetLang: string, navigate: () => void) {
+  startedAt = Date.now();
   setPendingLang(targetLang);
+  setTimeout(navigate, FADE_IN_MS + 50);
 }
 
 export function NavigationLoadingScreen({ lang }: { lang: string }) {
@@ -152,9 +111,10 @@ export function NavigationLoadingScreen({ lang }: { lang: string }) {
   );
   const active = pending !== null;
   const [mounted, setMounted] = useState(false);
-  // The arriving page shows it straight away instead of fading in again
-  const [arrived, setArrived] = useState(() => pendingLang === lang);
+  // The arriving page (new, or the hidden one shown again on going back) shows it straight away instead of fading in again
+  const [arrived, setArrived] = useState(false);
   if (active && !mounted) setMounted(true);
+  if (pending === lang && !arrived) setArrived(true);
 
   // Drop it when this page gets hidden, so it doesn't reappear when navigating back
   useEffect(
@@ -165,11 +125,12 @@ export function NavigationLoadingScreen({ lang }: { lang: string }) {
     []
   );
 
-  // This is the page being navigated to: it's on screen now, so fade out
+  // This is the page being navigated to: it's on screen now, so fade out once the minimum time is up
   useEffect(() => {
     if (pending !== lang) return;
-    const frame = requestAnimationFrame(() => setPendingLang(null));
-    return () => cancelAnimationFrame(frame);
+    // At least a frame, so the page is painted with the screen up before the fade starts
+    const timer = setTimeout(() => setPendingLang(null), Math.max(50, startedAt + MIN_VISIBLE_MS - Date.now()));
+    return () => clearTimeout(timer);
   }, [pending, lang]);
 
   // Locks scrolling (see globals.css)
@@ -203,7 +164,7 @@ export function NavigationLoadingScreen({ lang }: { lang: string }) {
       opacity={active ? 1 : 0}
       pointerEvents={active ? 'auto' : 'none'}
       transition={`opacity ${FADE_MS}ms ease-in-out`}
-      animation={arrived ? undefined : 'fade-in 200ms ease-out'}
+      animation={arrived ? undefined : `fade-in ${FADE_IN_MS}ms ease-out`}
       _motionReduce={{ transition: 'none', animation: 'none' }}
     >
       <Box

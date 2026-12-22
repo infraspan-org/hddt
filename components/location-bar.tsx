@@ -3,15 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ActionBar, Button, CloseButton, NativeSelect, Portal, Text } from '@chakra-ui/react';
-import {
-  defaultLocale,
-  geoCookie,
-  hasLocale,
-  legacyFlag,
-  marketOf,
-  pickLocaleForCountry,
-  type Locale,
-} from '@/lib/i18n';
+import { geoCookie, hasLocale, legacyFlag, marketOf, pickLocaleForCountry, type Locale } from '@/lib/i18n';
 import { fill } from '@/lib/template';
 
 const STORAGE_KEY = 'hddt:preferred-locale';
@@ -113,13 +105,8 @@ export function LocationBar({
     // Deferred so the bar state isn't set synchronously inside the effect
     const timer = setTimeout(() => {
       if (!country || !supportedCountries.includes(country)) {
-        if (!firstVisit) return;
-        // Outside AU/TH/GY: send them to the default site
-        if (country && lang !== defaultLocale) {
-          router.replace(pathname.replace(`/${lang}`, `/${defaultLocale}`));
-          return;
-        }
-        setBanner({ kind: 'manual' });
+        // Outside AU/TH/GY (or unknown): stay on the site they opened and let them pick one
+        if (firstVisit) setBanner({ kind: 'manual' });
         return;
       }
       if (marketOf(lang) === country) return;
@@ -127,7 +114,7 @@ export function LocationBar({
       setBanner(target ? { kind: 'detected', target, country } : null);
     });
     return () => clearTimeout(timer);
-  }, [lang, pathname, router]);
+  }, [lang, pathname]);
 
   return (
     <ActionBar.Root
