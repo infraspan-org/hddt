@@ -66,7 +66,10 @@ export type SiteTextKey =
   | 'home_contact_us_button'
   | 'projects_heading'
   | 'contact_us_heading'
-  | 'news_heading';
+  | 'news_heading'
+  | 'meta_site_name'
+  | 'meta_default_description'
+  | `meta_${'home' | 'projects' | 'news' | 'contact_us'}_${'title' | 'description'}`;
 
 type LocalizedValue = Partial<Record<string, string | null>> & {
   market_overrides?: Partial<Record<string, Partial<Record<string, string | null>> | null>> | null;
@@ -77,6 +80,7 @@ export type SiteText =
       hero_image?: { url: string } | null;
       capability_images?: (string | null)[] | null;
       specialties_image?: { url: string } | null;
+      share_image?: { url: string } | null;
     })
   | null;
 
@@ -91,7 +95,8 @@ async function fetchSiteText() {
     ...,
     "hero_image": hero_image{ "url": asset->url },
     "capability_images": [capability_1_image.asset->url, capability_2_image.asset->url, capability_3_image.asset->url],
-    "specialties_image": specialties_image{ "url": asset->url }
+    "specialties_image": specialties_image{ "url": asset->url },
+    "share_image": share_image{ "url": asset->url }
   }`);
 }
 
@@ -109,10 +114,11 @@ export const getSiteText = cache(() =>
   })
 );
 
-// The text for the route locale (the country's own wording first), or the key itself when it hasn't been filled in
-export function t(siteText: SiteText | undefined, key: SiteTextKey, locale: string): string {
+// The text for the route locale (the country's own wording first), or `fallback` (the key itself by default)
+// when it hasn't been filled in
+export function t(siteText: SiteText | undefined, key: SiteTextKey, locale: string, fallback: string = key): string {
   const value = siteText?.[key];
   const language = toLanguageId(locale);
   const override = value?.market_overrides?.[marketOf(locale)]?.[language];
-  return override || (value?.[language] as string | null | undefined) || key;
+  return override || (value?.[language] as string | null | undefined) || fallback;
 }

@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { marketOf } from '@/lib/i18n';
-import { localeAlternates } from '@/lib/routes';
+import { fixedPageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
 import { getNewsList } from '@/sanity/lib/queries';
 import { PageHeading } from '../page-heading';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/news'>): Promise<Metadata> {
   const { lang } = await params;
-  return { title: 'News', alternates: localeAlternates(lang, '/news') };
+  return fixedPageMetadata(lang, 'news', '/news', { headingKey: 'news_heading', title: 'News' });
 }
 
 async function NewsList({ params }: Pick<PageProps<'/[lang]/news'>, 'params'>) {

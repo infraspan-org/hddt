@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import { Sections } from '@/components/section';
+import { fixedPageMetadata } from '@/lib/metadata';
 import { AboutUs } from './about-us';
 import { Capabilities } from './capabilities';
 import { ContactUsSection } from './contact-us-section';
@@ -7,6 +9,11 @@ import { NewsSection } from './news-section';
 import { ProjectsSection } from './projects-section';
 import { Specialties } from './specialties';
 import { Hero } from './hero';
+
+export async function generateMetadata({ params }: PageProps<'/[lang]'>): Promise<Metadata> {
+  const { lang } = await params;
+  return fixedPageMetadata(lang, 'home', '');
+}
 
 export default async function Home({ params }: PageProps<'/[lang]'>) {
   const { lang } = await params;

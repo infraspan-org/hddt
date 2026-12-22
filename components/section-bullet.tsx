@@ -10,7 +10,7 @@ export function SectionBullet({ href, children, ...props }: LinkProps & { href: 
       textTransform="uppercase"
       fontSize="xs"
       letterSpacing="widest"
-      color="inherit"
+      color="accent.fg"
       display="inline-flex"
       alignItems="center"
       gap="2"

@@ -31,7 +31,8 @@ body {
 }
 
 /* No scrolling the page behind it */
-html:has(#loading-screen):not(:has(#loading-screen-done)) {
+html:has(#loading-screen):not(:has(#loading-screen-done)),
+html[data-navigation-loading] {
   overflow: hidden;
 }
 

@@ -48,7 +48,14 @@ function HeroContent({ lang, siteText, tone }: { lang: string; siteText?: SiteTe
           </Button>
         </Flex>
       </Flex>
-      <Box flex="1" maxW={{ sm: '1/2' }} position="relative" minH={{ base: '72', sm: '0' }} overflow="hidden">
+      <Box
+        flex="1"
+        maxW={{ sm: '1/2' }}
+        position="relative"
+        minH={{ base: '72', sm: '0' }}
+        overflow="hidden"
+        borderRadius="md"
+      >
         {siteText?.hero_image?.url && (
           <Image
             src={siteText.hero_image.url}
