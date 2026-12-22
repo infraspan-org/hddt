@@ -11,6 +11,7 @@ const groups = [
   { name: 'projects', title: 'Projects page' },
   { name: 'contact_us', title: 'Contact Us page' },
   { name: 'news', title: 'News page' },
+  { name: 'seo', title: 'Search & sharing (SEO)' },
 ];
 
 const text = (name: string, title: string, group: string, description: string, perMarket = false) =>
@@ -226,6 +227,51 @@ export const site_text = defineType({
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),
+    text(
+      'meta_site_name',
+      'Site name',
+      'seo',
+      'Added to the end of every page title in the browser tab and Google results, e.g. "Projects | HDDT International". Leave empty to use "HDDT International".',
+      true
+    ),
+    text(
+      'meta_default_description',
+      'Default description',
+      'seo',
+      'Short summary shown under the title in Google results, for pages without their own description (e.g. a news post without an excerpt). Aim for 150–160 characters.',
+      true
+    ),
+    defineField({
+      name: 'share_image',
+      title: 'Default share image',
+      description:
+        'Shown when a page is shared on Facebook, LINE, LinkedIn, etc., unless the page has its own image (projects and news posts use their main image). Best at 1200 × 630 pixels. Leave empty to use the hero image.',
+      group: 'seo',
+      type: 'image',
+    }),
+    ...(
+      [
+        ['home', 'Home page', 'Leave empty to show just the site name.'],
+        ['projects', 'Projects page', 'Leave empty to use the page heading.'],
+        ['news', 'News page', 'Leave empty to use the page heading.'],
+        ['contact_us', 'Contact Us page', 'Leave empty to use the page heading.'],
+      ] as const
+    ).flatMap(([page, title, emptyTitle]) => [
+      text(
+        `meta_${page}_title`,
+        `${title}: Title`,
+        'seo',
+        `Title in the browser tab and Google results; the site name is added after it. Keep it under about 50 characters. ${emptyTitle}`,
+        true
+      ),
+      text(
+        `meta_${page}_description`,
+        `${title}: Description`,
+        'seo',
+        'Short summary shown under the title in Google results and when the page is shared. Aim for 150–160 characters. Leave empty to use the default description.',
+        true
+      ),
+    ]),
   ],
   preview: { prepare: () => ({ title: 'Site text' }) },
 });

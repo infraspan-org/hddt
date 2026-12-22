@@ -3,7 +3,8 @@ import { PortableText } from 'next-sanity';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { marketOf } from '@/lib/i18n';
-import { localeAlternates, localesForMarkets } from '@/lib/routes';
+import { pageMetadata } from '@/lib/metadata';
+import { localesForMarkets } from '@/lib/routes';
 import { localize } from '@/sanity/lib/localize';
 import { toLanguageId } from '@/sanity/env';
 import { getNewsArticle } from '@/sanity/lib/queries';
@@ -12,11 +13,16 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/news/[slug
   const { lang, slug } = await params;
   const post = await getNewsArticle(marketOf(lang), slug);
   if (!post) return {};
-  return {
+  return pageMetadata({
+    lang,
+    path: `/news/${slug}`,
     title: localize(post.title, lang),
-    description: localize(post.excerpt, lang) || undefined,
-    alternates: localeAlternates(lang, `/news/${slug}`, localesForMarkets(post.markets)),
-  };
+    description: localize(post.excerpt, lang),
+    image: post.image,
+    type: 'article',
+    available: localesForMarkets(post.markets),
+    publishedTime: post.published_at,
+  });
 }
 
 async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'params'>) {

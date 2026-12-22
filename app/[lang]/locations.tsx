@@ -107,7 +107,7 @@ function WorldMap({ locations, label, hereLabel }: { locations: Location[]; labe
               </Box>
             </Tooltip.Trigger>
             <Tooltip.Positioner>
-              <Tooltip.Content>
+              <Tooltip.Content zIndex="docked">
                 <Tooltip.Arrow>
                   <Tooltip.ArrowTip />
                 </Tooltip.Arrow>

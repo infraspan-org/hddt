@@ -22,6 +22,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useEffect, useState } from 'react';
 import { LuArrowUpRight, LuChevronDown, LuGlobe, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
+import { startNavigationLoading } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
 import { thaiLanguageKey } from '@/lib/i18n';
 
@@ -258,7 +259,10 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
     if (languages.length === 0) return;
     try {
       const saved = localStorage.getItem(thaiLanguageKey);
-      if (saved && saved !== lang && languages.some((l) => l.locale === saved)) router.replace(pathFor(saved));
+      if (saved && saved !== lang && languages.some((l) => l.locale === saved)) {
+        startNavigationLoading(saved);
+        router.replace(pathFor(saved));
+      }
     } catch {
       // Storage unavailable; keep the language of the current route
     }
@@ -271,11 +275,26 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
     } catch {
       // The choice just isn't remembered
     }
-    if (locale !== lang) router.push(pathFor(locale));
+    if (locale === lang) return;
+    setOpen(false);
+    // Covers the page until the new language's page is shown
+    startNavigationLoading(locale);
+    router.push(pathFor(locale));
+  };
+
+  // Start loading the other languages as soon as the menu opens, so switching is quicker
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next) languages.filter((l) => l.locale !== lang).forEach((l) => router.prefetch(pathFor(l.locale)));
   };
 
   return (
-    <Popover.Root lazyMount open={open} onOpenChange={(e) => setOpen(e.open)} positioning={{ placement: 'bottom-end' }}>
+    <Popover.Root
+      lazyMount
+      open={open}
+      onOpenChange={(e) => onOpenChange(e.open)}
+      positioning={{ placement: 'bottom-end' }}
+    >
       <Popover.Trigger asChild>
         <IconButton
           size="sm"

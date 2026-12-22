@@ -14,6 +14,7 @@ export type NewsSummary = {
 
 export type NewsArticle = NewsSummary & {
   markets: string[] | null;
+  image: string | null;
   body: Record<string, import('next-sanity').PortableTextBlock[] | null> | null;
 };
 
@@ -22,6 +23,11 @@ export type ProjectSummary = {
   slug: string;
   title: Localized;
   summary: Localized;
+};
+
+export type Project = ProjectSummary & {
+  markets: string[] | null;
+  image: string | null;
 };
 
 export type FeaturedProject = {
@@ -45,7 +51,7 @@ export const getNewsList = (market: string) =>
 export const getNewsArticle = (market: string, slug: string) =>
   sanityFetch<NewsArticle | null>(
     `*[_type == "news_post" && slug.current == $slug && $market in markets][0]
-      {_id, "slug": slug.current, title, excerpt, published_at, body, markets}`,
+      {_id, "slug": slug.current, title, excerpt, published_at, body, markets, "image": main_image.asset->url}`,
     { market, slug }
   );
 
@@ -62,6 +68,20 @@ export const getProjects = (market: string) =>
       | order(_createdAt desc)
       {_id, "slug": slug.current, title, summary}`,
     { market }
+  );
+
+export const getProject = (market: string, slug: string) =>
+  sanityFetch<Project | null>(
+    `*[_type == "project" && slug.current == $slug && $market in markets][0]
+      {_id, "slug": slug.current, title, summary, markets, "image": main_image.asset->url}`,
+    { market, slug }
+  );
+
+// For the sitemap: every project with the markets it is published for
+export const getProjectsForSitemap = () =>
+  sanityFetch<{ slug: string; markets: string[] | null; updatedAt: string }[]>(
+    `*[_type == "project" && defined(slug.current)]
+      {"slug": slug.current, markets, "updatedAt": _updatedAt}`
   );
 
 // Only used by `next dev` when Sanity can't be reached, so the layout can still be developed offline

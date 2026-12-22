@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { locales, marketOf } from '@/lib/i18n';
 import { SITE_ORIGIN } from '@/lib/routes';
-import { getNewsForSitemap } from '@/sanity/lib/queries';
+import { getNewsForSitemap, getProjectsForSitemap } from '@/sanity/lib/queries';
 
 const paths = ['', '/projects', '/contact-us', '/news'];
 
@@ -15,18 +15,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  // Articles are listed only under the locales of the markets they're published for
-  const posts = (await getNewsForSitemap()) ?? [];
-  const articles = posts.flatMap((post) => {
-    const available = locales.filter((l) => post.markets?.includes(marketOf(l)));
-    return available.map((lang) => ({
-      url: `${SITE_ORIGIN}/${lang}/news/${post.slug}`,
-      lastModified: post.updatedAt,
-      alternates: {
-        languages: Object.fromEntries(available.map((l) => [l, `${SITE_ORIGIN}/${l}/news/${post.slug}`])),
-      },
-    }));
-  });
+  // Articles and projects are listed only under the locales of the markets they're published for
+  const documentPages = (path: string, docs: { slug: string; markets: string[] | null; updatedAt: string }[]) =>
+    docs.flatMap((doc) => {
+      const available = locales.filter((l) => doc.markets?.includes(marketOf(l)));
+      return available.map((lang) => ({
+        url: `${SITE_ORIGIN}/${lang}${path}/${doc.slug}`,
+        lastModified: doc.updatedAt,
+        alternates: {
+          languages: Object.fromEntries(available.map((l) => [l, `${SITE_ORIGIN}/${l}${path}/${doc.slug}`])),
+        },
+      }));
+    });
+  const [posts, projects] = await Promise.all([getNewsForSitemap(), getProjectsForSitemap()]);
 
-  return [...pages, ...articles];
+  return [...pages, ...documentPages('/news', posts ?? []), ...documentPages('/projects', projects ?? [])];
 }
