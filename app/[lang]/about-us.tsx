@@ -14,20 +14,19 @@ function AboutUsContent({ lang, siteText, tone }: { lang: string; siteText?: Sit
       contentProps={{
         direction: { base: 'column', lg: 'row' },
         gap: { base: 7, lg: 12 },
-        py: { base: 14, sm: '20' },
-        pb: { sm: '22' },
+        py: { base: 14, sm: 20 },
       }}
     >
-      <Flex flex="1" maxW={{ lg: '50%' }} direction="column" align="flex-start" minW="0">
+      <Flex flex="1" maxW={{ lg: '1/2' }} direction="column" align="flex-start" minW="0">
         <SectionBullet href="#about-us" mb="4">
           {t(siteText, 'about_bullet', lang)}
         </SectionBullet>
-        <Box as="h2" fontSize="clamp(2rem, 3.5vw, 3.3rem)" mb="7">
+        <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }} mb="7">
           {t(siteText, 'about_heading', lang)}
         </Box>
       </Flex>
-      <Flex flex="1" maxW={{ lg: '50%' }} direction="column" align="flex-start" minW="0">
-        <Text fontSize="clamp(1.24rem, 2.15vw, 1.75rem)" mb="6">
+      <Flex flex="1" maxW={{ lg: '1/2' }} direction="column" align="flex-start" minW="0">
+        <Text fontSize={{ base: 'xl', xl: '3xl' }} mb="6">
           {t(siteText, 'about_description', lang)}
         </Text>
         <ChakraLink

@@ -32,7 +32,7 @@ function FooterContent({ lang, siteText, year }: { lang: string; siteText?: Site
               aria-label="Footer"
               direction={{ base: 'column', sm: 'row' }}
               gap={{ base: 6, md: 10 }}
-              w={{ base: '100%', md: 'auto' }}
+              w={{ base: 'full', md: 'auto' }}
             >
               <LinkColumn
                 heading={t(siteText, 'footer_explore_heading', lang)}

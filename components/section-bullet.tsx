@@ -8,11 +8,13 @@ export function SectionBullet({ href, children, ...props }: LinkProps & { href: 
       mb="6"
       fontWeight="bold"
       textTransform="uppercase"
-      fontSize="md"
+      fontSize="xs"
+      letterSpacing="widest"
+      color="inherit"
       display="inline-flex"
       alignItems="center"
       gap="2"
-      _before={{ content: '""', boxSize: '2', rounded: 'full', bg: 'currentColor' }}
+      _before={{ content: '""', boxSize: '2', borderRadius: 'tiny', bg: 'currentColor' }}
       {...props}
     >
       {children}

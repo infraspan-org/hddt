@@ -45,7 +45,7 @@ function LargeProjectCard(props: CardProps) {
   const { project, lang } = props;
   return (
     <Card.Root className="group" position="relative" overflow="hidden" h="100%" gridRow={{ md: 'span 2' }}>
-      <Box position="relative" aspectRatio={16 / 9} bg="bg.muted">
+      <Box position="relative" aspectRatio="wide" bg="bg.muted">
         {project.image && (
           <Image src={project.image} alt="" fill sizes="(min-width: 48em) 50vw, 100vw" style={{ objectFit: 'cover' }} />
         )}
@@ -54,7 +54,7 @@ function LargeProjectCard(props: CardProps) {
         <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase">
           {marketNames(props)}
         </Card.Title>
-        <Card.Description asChild color="fg" fontSize="clamp(1.5rem, 2.1vw, 2rem)" fontWeight="bold">
+        <Card.Description asChild color="fg" fontSize={{ base: '2xl', '2xl': '3xl' }} fontWeight="bold">
           <h3>{localize(project.title, lang)}</h3>
         </Card.Description>
       </Card.Body>
@@ -69,7 +69,7 @@ function SmallProjectCard(props: CardProps) {
   const { project, lang } = props;
   return (
     <Card.Root className="group" position="relative" flexDirection="row" overflow="hidden">
-      <Box position="relative" flexShrink={0} w="200px" maxW="40%" bg="bg.muted">
+      <Box position="relative" flexShrink={0} w="50" maxW="2/5" bg="bg.muted">
         {project.image && <Image src={project.image} alt="" fill sizes="200px" style={{ objectFit: 'cover' }} />}
       </Box>
       <Flex direction="column" flex="1" minW="0">
@@ -77,7 +77,7 @@ function SmallProjectCard(props: CardProps) {
           <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase">
             {marketNames(props)}
           </Card.Title>
-          <Card.Description asChild color="fg" fontSize="clamp(1.5rem, 2.1vw, 2rem)" fontWeight="bold">
+          <Card.Description asChild color="fg" fontSize={{ base: '2xl', '2xl': '3xl' }} fontWeight="bold">
             <h3>{localize(project.title, lang)}</h3>
           </Card.Description>
         </Card.Body>
@@ -102,17 +102,13 @@ function ProjectsSectionContent({
 }) {
   const [first, ...rest] = [...projects].sort((a, b) => a.featured_rank - b.featured_rank);
   return (
-    <Section
-      tone={tone}
-      id="projects"
-      contentProps={{ direction: 'column', py: { base: 14, sm: '20' }, pb: { sm: '22' } }}
-    >
+    <Section tone={tone} id="projects" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }}>
         <Flex direction="column" align="flex-start" minW="0">
           <SectionBullet href="#projects" mb="4">
             {t(siteText, 'home_projects_bullet', lang)}
           </SectionBullet>
-          <Box as="h2" fontSize="clamp(2rem, 3.5vw, 3.3rem)">
+          <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
             {t(siteText, 'home_projects_heading', lang)}
           </Box>
         </Flex>

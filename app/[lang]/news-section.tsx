@@ -15,15 +15,14 @@ function NewsSectionContent({ lang, siteText, tone }: { lang: string; siteText?:
         direction: { base: 'column', md: 'row' },
         align: { md: 'flex-end' },
         gap: { base: 6, md: 12 },
-        py: { base: 14, sm: '20' },
-        pb: { sm: '22' },
+        py: { base: 14, sm: 20 },
       }}
     >
       <Flex direction="column" align="flex-start" minW="0">
         <SectionBullet href="#news" mb="4">
           {t(siteText, 'home_news_bullet', lang)}
         </SectionBullet>
-        <Box as="h2" fontSize="clamp(1.7rem, 2.5vw, 2.5rem)">
+        <Box as="h2" fontSize={{ base: '3xl', '2xl': '4xl' }}>
           {t(siteText, 'home_news_heading', lang)}
         </Box>
       </Flex>

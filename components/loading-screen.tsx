@@ -69,15 +69,15 @@ export function LoadingScreen({ children }: { children: ReactNode }) {
             />
             <Flex direction="column" align="center" gap={3}>
               <ProgressCircle.Root value={null} size="md" colorPalette="brand" aria-label="Loading">
-                <ProgressCircle.Circle css={{ '--thickness': '2px' }}>
+                <ProgressCircle.Circle css={{ '--thickness': '{sizes.0.5}' }}>
                   <ProgressCircle.Track />
                   <ProgressCircle.Range />
                 </ProgressCircle.Circle>
               </ProgressCircle.Root>
               <Box
                 position="relative"
-                w="16rem"
-                h="2em"
+                w="64"
+                h="9"
                 overflow="hidden"
                 fontSize="lg"
                 fontWeight="medium"

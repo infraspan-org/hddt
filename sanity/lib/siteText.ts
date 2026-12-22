@@ -46,6 +46,9 @@ export type SiteTextKey =
   | 'capabilities_heading'
   | 'capabilities_link'
   | `capability_${1 | 2 | 3}_description`
+  | 'specialties_bullet'
+  | 'specialties_heading'
+  | `specialty_${1 | 2 | 3}_title`
   | 'home_projects_bullet'
   | 'home_projects_heading'
   | 'home_projects_button'
@@ -68,6 +71,7 @@ export type SiteText =
   | (Partial<Record<SiteTextKey, LocalizedValue | null>> & {
       hero_image?: { url: string } | null;
       capability_images?: (string | null)[] | null;
+      specialties_image?: { url: string } | null;
     })
   | null;
 
@@ -81,7 +85,8 @@ async function fetchSiteText() {
   return sanityFetch<SiteText>(`*[_id == "site_text"][0]{
     ...,
     "hero_image": hero_image{ "url": asset->url },
-    "capability_images": [capability_1_image.asset->url, capability_2_image.asset->url, capability_3_image.asset->url]
+    "capability_images": [capability_1_image.asset->url, capability_2_image.asset->url, capability_3_image.asset->url],
+    "specialties_image": specialties_image{ "url": asset->url }
   }`);
 }
 

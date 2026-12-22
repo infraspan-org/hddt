@@ -47,7 +47,7 @@ const config = defineConfig({
         accent: toTokens(accent),
         gray: toTokens(gray),
       },
-      radii: uniformRadii,
+      radii: { ...uniformRadii, tiny: { value: '2px' } },
       fonts: {
         heading: { value: 'var(--font-heading), Arial, Helvetica, sans-serif' },
         body: { value: 'var(--font-body), Arial, Helvetica, sans-serif' },

@@ -12,8 +12,8 @@ function HeroContent({ lang, siteText, tone }: { lang: string; siteText?: SiteTe
     <Section
       tone={tone}
       id="home"
-      minH={{ base: '100dvh', sm: '0' }}
-      h={{ sm: '140' }}
+      minH={{ base: 'dvh', sm: '0' }}
+      h={{ sm: 'xl' }}
       contentProps={{
         direction: { base: 'column', sm: 'row' },
         gap: { base: 7, sm: 12 },
@@ -21,19 +21,19 @@ function HeroContent({ lang, siteText, tone }: { lang: string; siteText?: SiteTe
         pb: { base: 14, sm: 16 },
       }}
     >
-      <Flex flex="1" maxW={{ sm: '50%' }} direction="column" align="flex-start" minW="0">
+      <Flex flex="1" maxW={{ sm: '1/2' }} direction="column" align="flex-start" minW="0">
         <SectionBullet href="#home">{t(siteText, 'hero_bullet', lang)}</SectionBullet>
         <Box
           as="h1"
           fontWeight="bold"
-          fontSize="clamp(2.7rem, 4.6vw, 4.6rem)"
+          fontSize={{ base: '5xl', xl: '6xl', '2xl': '7xl' }}
           maxW="13ch"
           lineHeight="none"
           overflowWrap="normal"
         >
           {t(siteText, 'hero_heading', lang)}
         </Box>
-        <Flex mt="8" gap="3" direction={{ base: 'column', sm: 'row' }} w={{ base: '100%', sm: 'auto' }}>
+        <Flex mt="8" gap="3" direction={{ base: 'column', sm: 'row' }} w={{ base: 'full', sm: 'auto' }}>
           <Button asChild colorPalette="secondary" size="lg">
             <Link href={`/${lang}/contact-us`}>
               {t(siteText, 'hero_primary_button', lang)}
@@ -48,7 +48,7 @@ function HeroContent({ lang, siteText, tone }: { lang: string; siteText?: SiteTe
           </Button>
         </Flex>
       </Flex>
-      <Box flex="1" maxW={{ sm: '50%' }} position="relative" minH={{ base: '72', sm: '0' }} overflow="hidden">
+      <Box flex="1" maxW={{ sm: '1/2' }} position="relative" minH={{ base: '72', sm: '0' }} overflow="hidden">
         {siteText?.hero_image?.url && (
           <Image
             src={siteText.hero_image.url}

@@ -11,15 +11,11 @@ const CAPABILITIES = [1, 2, 3] as const;
 
 function CapabilitiesContent({ lang, siteText, tone }: { lang: string; siteText?: SiteText; tone?: SectionTone }) {
   return (
-    <Section
-      tone={tone}
-      id="capabilities"
-      contentProps={{ direction: 'column', py: { base: 14, sm: '20' }, pb: { sm: '22' } }}
-    >
+    <Section tone={tone} id="capabilities" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <SectionBullet href="#capabilities" mb="4">
         {t(siteText, 'capabilities_bullet', lang)}
       </SectionBullet>
-      <Box as="h2" fontSize="clamp(2rem, 3.5vw, 3.3rem)">
+      <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
         {t(siteText, 'capabilities_heading', lang)}
       </Box>
       <Flex mt={{ base: 6, md: 8 }} gap="6" direction={{ base: 'column', md: 'row' }}>
@@ -27,7 +23,7 @@ function CapabilitiesContent({ lang, siteText, tone }: { lang: string; siteText?
           const image = siteText?.capability_images?.[n - 1];
           return (
             <Card.Root key={n} className="group" position="relative" flex="1" overflow="hidden">
-              <Box position="relative" aspectRatio={16 / 9}>
+              <Box position="relative" aspectRatio="wide">
                 {image && (
                   <Image src={image} alt="" fill sizes="(min-width: 48em) 33vw, 100vw" style={{ objectFit: 'cover' }} />
                 )}

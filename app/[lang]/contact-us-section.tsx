@@ -15,15 +15,14 @@ function ContactUsSectionContent({ lang, siteText, tone }: { lang: string; siteT
         direction: { base: 'column', md: 'row' },
         align: { md: 'flex-end' },
         gap: { base: 6, md: 12 },
-        py: { base: 14, sm: '20' },
-        pb: { sm: '22' },
+        py: { base: 14, sm: 20 },
       }}
     >
       <Flex direction="column" align="flex-start" minW="0">
         <SectionBullet href="#contact-us" mb="4">
           {t(siteText, 'home_contact_us_bullet', lang)}
         </SectionBullet>
-        <Box as="h2" fontSize="clamp(2rem, 3.5vw, 3.3rem)">
+        <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
           {t(siteText, 'home_contact_us_heading', lang)}
         </Box>
       </Flex>
