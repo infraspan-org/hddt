@@ -185,12 +185,30 @@ export const site_text = defineType({
       'home',
       'Describes the hero image for screen readers. Not visible on screen.'
     ),
-    text('about_bullet', 'About us: Bullet link', 'home', 'Small uppercase link above the About Us heading.'),
-    text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.'),
-    text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.'),
-    text('about_button', 'About us: Button', 'home', 'Button in the About Us section that goes to the About Us page.'),
-    text('capabilities_bullet', 'Capabilities: Bullet link', 'home', 'Small uppercase link above the heading.'),
-    text('capabilities_heading', 'Capabilities: Heading', 'home', 'Heading of the Capabilities section.'),
+    text('about_bullet', 'About us: Bullet link', 'home', 'Small uppercase link above the About Us heading.', true),
+    text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.', true),
+    text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.', true),
+    text(
+      'about_button',
+      'About us: Button',
+      'home',
+      'Button in the About Us section that goes to the About Us page.',
+      true
+    ),
+    text(
+      'capabilities_bullet',
+      'Capabilities: Bullet link',
+      'home',
+      'Small uppercase link above the heading. Also used on the About Us page.',
+      true
+    ),
+    text(
+      'capabilities_heading',
+      'Capabilities: Heading',
+      'home',
+      'Heading of the Capabilities section. Also used on the About Us page.',
+      true
+    ),
     text(
       'capabilities_link',
       'Capabilities: Card link',
@@ -201,12 +219,19 @@ export const site_text = defineType({
       defineField({
         name: `capability_${n}_image`,
         title: `Capability ${n}: Image`,
-        description: 'Shown at the top of the card. It is cropped to a wide shape, so keep the subject centred.',
+        description:
+          'Shown at the top of the card, and beside the capability on the About Us page. It is cropped, so keep the subject centred.',
         group: 'home',
         type: 'image',
         options: { hotspot: true },
       }),
-      text(`capability_${n}_description`, `Capability ${n}: Description`, 'home', 'Text on the card.'),
+      text(
+        `capability_${n}_description`,
+        `Capability ${n}: Description`,
+        'home',
+        'Text on the card. Also the title of the capability on the About Us page.',
+        true
+      ),
     ]),
     text('specialties_bullet', 'Specialties: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('specialties_heading', 'Specialties: Heading', 'home', 'Heading of the Specialties section.'),

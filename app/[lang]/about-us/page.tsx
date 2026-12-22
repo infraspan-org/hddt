@@ -1,18 +1,71 @@
-import { Container, Text } from '@chakra-ui/react';
+import { Box, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { Section } from '@/components/section';
+import { SectionBullet } from '@/components/section-bullet';
+import { marketOf } from '@/lib/i18n';
 import { fixedPageMetadata } from '@/lib/metadata';
+import { localize } from '@/sanity/lib/localize';
+import { getAboutPage } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../page-header';
+import { AboutCapabilities, AboutCapabilitiesSkeleton } from './about-capabilities';
+import { AboutImages, AboutImagesSkeleton } from './about-images';
+import { AboutTabs, AboutTabsSkeleton } from './about-tabs';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/about-us'>): Promise<Metadata> {
   const { lang } = await params;
   return fixedPageMetadata(lang, 'about_us', '/about-us', { headingKey: 'about_heading', title: 'About Us' });
 }
 
-async function AboutDescription({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
+async function AboutIntro({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
   const { lang } = await params;
-  return <Text fontSize={{ base: 'xl', xl: '3xl' }}>{t(await getSiteText(), 'about_description', lang)}</Text>;
+  const [siteText, about] = await Promise.all([getSiteText(), getAboutPage(marketOf(lang))]);
+  const images = (about?.images ?? []).map((image) => ({ url: image.url, alt: localize(image.alt, lang) }));
+  return (
+    <>
+      <Text fontSize="2xl" mt={{ base: '6', md: '8' }} mb={{ base: '6', md: '10' }}>
+        {t(siteText, 'about_description', lang)}
+      </Text>
+      {images.length > 0 && <AboutImages images={images} />}
+    </>
+  );
+}
+
+async function AboutTabsContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
+  const { lang } = await params;
+  const about = await getAboutPage(marketOf(lang));
+  const tabs = (about?.tabs ?? []).map((tab) => ({
+    key: tab._key,
+    title: localize(tab.title, lang),
+    content: localize(tab.content, lang),
+  }));
+  return <AboutTabs tabs={tabs} />;
+}
+
+const CAPABILITIES = [1, 2, 3] as const;
+
+async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
+  const { lang } = await params;
+  const [siteText, about] = await Promise.all([getSiteText(), getAboutPage(marketOf(lang))]);
+  const capabilities = CAPABILITIES.map((n) => ({
+    title: t(siteText, `capability_${n}_description`, lang),
+    image: siteText?.capability_images?.[n - 1],
+    content: localize(about?.capabilities?.[n - 1], lang),
+  }));
+  return (
+    <>
+      <Box>
+        <SectionBullet href="#capabilities" mb="4">
+          {t(siteText, 'capabilities_bullet', lang)}
+        </SectionBullet>
+      </Box>
+      <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }} mb={{ base: 6, md: 8 }}>
+        {t(siteText, 'capabilities_heading', lang)}
+      </Box>
+      <AboutCapabilities capabilities={capabilities} />
+    </>
+  );
 }
 
 export default function AboutUsPage({ params }: PageProps<'/[lang]/about-us'>) {
@@ -23,12 +76,41 @@ export default function AboutUsPage({ params }: PageProps<'/[lang]/about-us'>) {
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_about_us' }]}
         bulletKey="about_bullet"
         heading={{ textKey: 'about_heading' }}
-      />
-      <Container maxW="none" px={{ base: 5, sm: 9, md: 14 }} py={{ base: 8, sm: 12 }}>
-        <Suspense>
-          <AboutDescription params={params} />
+      >
+        <Suspense
+          fallback={
+            <>
+              <SkeletonText
+                noOfLines={2}
+                h="7"
+                gap="2"
+                rootProps={{ mt: { base: '6', md: '8' }, mb: { base: '6', md: '10' } }}
+              />
+              <AboutImagesSkeleton />
+            </>
+          }
+        >
+          <AboutIntro params={params} />
         </Suspense>
-      </Container>
+      </PageHeader>
+      <Section tone="odd" contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
+        <Suspense fallback={<AboutTabsSkeleton />}>
+          <AboutTabsContent params={params} />
+        </Suspense>
+      </Section>
+      <Section tone="even" id="capabilities" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
+        <Suspense
+          fallback={
+            <>
+              <Skeleton h="4" w="28" mb="4" />
+              <Skeleton h={{ base: '8', lg: '9', xl: '12' }} w={{ base: '3/5', md: '1/3' }} mb={{ base: 6, md: 8 }} />
+              <AboutCapabilitiesSkeleton />
+            </>
+          }
+        >
+          <CapabilitiesContent params={params} />
+        </Suspense>
+      </Section>
     </main>
   );
 }

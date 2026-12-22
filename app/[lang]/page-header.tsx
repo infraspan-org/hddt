@@ -1,4 +1,4 @@
-import { Box, Breadcrumb, Flex } from '@chakra-ui/react';
+import { Box, Breadcrumb, Flex, HStack, Skeleton } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Fragment, Suspense } from 'react';
 import { Section } from '@/components/section';
@@ -15,6 +15,8 @@ type Props = {
   bulletKey: SiteTextKey;
   // Literal heading text, or a Site text key
   heading: { textKey: SiteTextKey } | { text: string };
+  // Extra content shown under the heading, in the same section
+  children?: React.ReactNode;
 };
 
 const text = (siteText: SiteText | undefined, lang: string, value: { textKey: SiteTextKey } | { text: string }) =>
@@ -26,6 +28,7 @@ function PageHeaderContent({
   bulletKey,
   heading,
   siteText,
+  children,
 }: Omit<Props, 'params'> & { lang: string; siteText?: SiteText }) {
   return (
     <Section tone="even" id="page-header" contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
@@ -59,6 +62,25 @@ function PageHeaderContent({
           {text(siteText, lang, heading)}
         </Box>
       </Flex>
+      {children}
+    </Section>
+  );
+}
+
+// Same layout as PageHeaderContent, shown while the Site text loads
+function PageHeaderSkeleton({ crumbs, children }: Pick<Props, 'crumbs' | 'children'>) {
+  return (
+    <Section tone="even" id="page-header" contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
+      <HStack pt="9" pb="7" gap="2" h="5" boxSizing="content-box">
+        {crumbs.map((_, index) => (
+          <Skeleton key={index} h="4" w="20" />
+        ))}
+      </HStack>
+      <Flex direction="column" align="flex-start" minW="0">
+        <Skeleton h="4" w="28" mb="4" />
+        <Skeleton h={{ base: '8', lg: '9', xl: '12' }} w={{ base: '4/5', md: '1/2' }} />
+      </Flex>
+      {children}
     </Section>
   );
 }
@@ -71,11 +93,7 @@ async function CmsPageHeader({ params, ...props }: Props) {
 // Breadcrumbs, section bullet and page title shared by every page except home
 export function PageHeader(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <PageHeaderContent crumbs={props.crumbs} bulletKey={props.bulletKey} heading={props.heading} lang="en" />
-      }
-    >
+    <Suspense fallback={<PageHeaderSkeleton crumbs={props.crumbs}>{props.children}</PageHeaderSkeleton>}>
       <CmsPageHeader {...props} />
     </Suspense>
   );

@@ -54,6 +54,60 @@ async function listOrEmpty<T>(label: string, fetch: () => Promise<T[] | null>): 
   }
 }
 
+export type AboutPage = {
+  images: { url: string; alt: Localized }[] | null;
+  tabs: { _key: string; title: Localized; content: Localized }[] | null;
+  // Details for capabilities 1 to 3, in order
+  capabilities: Localized[] | null;
+};
+
+const sampleImage = (from: string, to: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/></svg>`
+  )}`;
+
+// Only used by `next dev` when Sanity isn't set up or can't be reached, so the page can still be developed offline
+const devSampleAboutPage = (): AboutPage => ({
+  images: [
+    { url: sampleImage('#0f766e', '#134e4a'), alt: { en: 'Sample image one' } },
+    { url: sampleImage('#b45309', '#78350f'), alt: { en: 'Sample image two' } },
+    { url: sampleImage('#1d4ed8', '#1e3a8a'), alt: { en: 'Sample image three' } },
+  ],
+  tabs: ['Our mission', 'Our people', 'Our safety', 'Our history'].map((title, i) => ({
+    _key: `dev-sample-${i + 1}`,
+    title: { en: title },
+    content: {
+      en: `Sample text for "${title}". Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.`,
+    },
+  })),
+  capabilities: [1, 2, 3].map((n) => ({
+    en: `Sample details for capability ${n}. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.`,
+  })),
+});
+
+// Never throws: if Sanity is down the page just shows no images or tabs
+export async function getAboutPage(market: string): Promise<AboutPage | null> {
+  try {
+    const page = await sanityFetch<AboutPage | null>(
+      `*[_type == "about_page" && market == $market][0]{
+        "images": images[defined(image.asset)][0...3]{"url": image.asset->url, alt},
+        "tabs": tabs[]{_key, title, content},
+        "capabilities": capabilities[0...3].content
+      }`,
+      { market }
+    );
+    return page ?? (process.env.NODE_ENV === 'development' ? devSampleAboutPage() : null);
+  } catch (error) {
+    // Let Next.js handle its own errors, e.g. requests cancelled at the end of a prerender
+    unstable_rethrow(error);
+    console.warn('Failed to load About Us page from Sanity', error instanceof Error ? error.message : error);
+    if (process.env.NODE_ENV === 'development') return devSampleAboutPage();
+    // During a prerender this never resolves, so the failure isn't built into the page
+    await connection();
+    return null;
+  }
+}
+
 // Every query filters on `$market in markets` so content never leaks to other countries
 export const getNewsList = (market: string) =>
   listOrEmpty('news', () =>

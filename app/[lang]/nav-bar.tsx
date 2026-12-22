@@ -109,8 +109,8 @@ function NavBarView({
         borderBottom="sm"
         borderColor={{ base: 'white/70', _dark: 'white/15' }}
         boxShadow={{
-          base: 'inset 0 {spacing.0.5} 0 {colors.white}, 0 {spacing.2} {spacing.6} {colors.black/35}',
-          _dark: 'inset 0 {spacing.0.5} 0 {colors.white/20}, 0 {spacing.2} {spacing.6} {colors.black/60}',
+          base: 'inset 0 {spacing.0.5} 0 {colors.white}, 0 {spacing.1.5} {spacing.5} {colors.black/30}',
+          _dark: 'inset 0 {spacing.0.5} 0 {colors.white/20}, 0 {spacing.1.5} {spacing.5} {colors.black/50}',
         }}
         color="fg"
       >
