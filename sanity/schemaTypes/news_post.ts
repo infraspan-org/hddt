@@ -29,6 +29,13 @@ export const news_post = defineType({
     }),
     defineField({ name: 'excerpt', type: 'localized_text' }),
     defineField({ name: 'main_image', type: 'image', options: { hotspot: true } }),
+    defineField({
+      name: 'images',
+      title: 'Image gallery',
+      type: 'array',
+      of: [{ type: 'image', options: { hotspot: true } }],
+      options: { layout: 'grid' },
+    }),
     defineField({ name: 'body', type: 'localized_blocks' }),
   ],
   orderings: [{ title: 'Newest first', name: 'newest', by: [{ field: 'published_at', direction: 'desc' }] }],

@@ -78,6 +78,7 @@ type LocalizedValue = Partial<Record<string, string | null>> & {
 export type SiteText =
   | (Partial<Record<SiteTextKey, LocalizedValue | null>> & {
       hero_image?: { url: string } | null;
+      hero_country_logos?: { market: string | null; url: string | null }[] | null;
       capability_images?: (string | null)[] | null;
       specialties_image?: { url: string } | null;
       share_image?: { url: string } | null;
@@ -94,6 +95,7 @@ async function fetchSiteText() {
   return sanityFetch<SiteText>(`*[_id == "site_text"][0]{
     ...,
     "hero_image": hero_image{ "url": asset->url },
+    "hero_country_logos": hero_country_logos[]{ market, "url": logo.asset->url },
     "capability_images": [capability_1_image.asset->url, capability_2_image.asset->url, capability_3_image.asset->url],
     "specialties_image": specialties_image{ "url": asset->url },
     "share_image": share_image{ "url": asset->url }

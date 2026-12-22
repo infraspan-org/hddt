@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ActionBar, Button, CloseButton, NativeSelect, Portal, Text } from '@chakra-ui/react';
+import { ActionBar, Button, NativeSelect, Portal, Text } from '@chakra-ui/react';
 import { geoCookie, hasLocale, legacyFlag, marketOf, pickLocaleForCountry, type Locale } from '@/lib/i18n';
 import { fill } from '@/lib/template';
 
@@ -125,8 +125,8 @@ export function LocationBar({
       }}
     >
       <Portal>
-        <ActionBar.Positioner zIndex="banner">
-          <ActionBar.Content gap="3" flexWrap="wrap" justifyContent="center">
+        <ActionBar.Positioner zIndex="banner" px="4">
+          <ActionBar.Content gap="3" flexWrap="wrap" justifyContent="center" maxW="full" boxShadow="sm">
             {banner?.kind === 'detected' ? (
               <>
                 <Text textStyle="sm">
@@ -159,7 +159,9 @@ export function LocationBar({
               </>
             )}
             <ActionBar.CloseTrigger asChild>
-              <CloseButton size="sm" aria-label={text.dismiss} />
+              <Button size="sm" variant="ghost" colorPalette="secondary">
+                {text.dismiss}
+              </Button>
             </ActionBar.CloseTrigger>
           </ActionBar.Content>
         </ActionBar.Positioner>

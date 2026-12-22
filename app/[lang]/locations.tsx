@@ -185,7 +185,7 @@ function LocationCard({ location, index, region }: { location: Location; index: 
           <IconButton
             asChild
             rounded="full"
-            variant="outline"
+            variant="subtle"
             colorPalette="secondary"
             transition="background-color 0.2s, color 0.2s"
             _groupHover={solid}

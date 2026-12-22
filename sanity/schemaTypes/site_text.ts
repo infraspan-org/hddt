@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { markets } from './markets';
 
 // Each group is a tab in the Studio. Add a group per page as pages get built.
 const groups = [
@@ -130,7 +131,7 @@ export const site_text = defineType({
       'location_bar_dismiss',
       'Dismiss button',
       'location_bar',
-      'Screen reader label for the close (X) button. Not visible on screen.'
+      'Text of the button that closes the bar, e.g. "Dismiss".'
     ),
     text('hero_bullet', 'Hero: Bullet link', 'home', 'Small uppercase link above the hero heading.'),
     text('hero_heading', 'Hero: Heading', 'home', 'Large heading of the hero section.', true),
@@ -148,6 +149,35 @@ export const site_text = defineType({
       group: 'home',
       type: 'image',
       options: { hotspot: true },
+    }),
+    defineField({
+      name: 'hero_country_logos',
+      title: 'Hero: Country logos',
+      description:
+        'Optional logo per country, shown at the bottom right corner of the hero image on that country’s sites. Shown at 150 × 150 pixels, so use a square image.',
+      group: 'home',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'country_logo',
+          fields: [
+            defineField({
+              name: 'market',
+              type: 'string',
+              options: { list: markets, layout: 'radio' },
+              validation: (r) => r.required(),
+            }),
+            defineField({ name: 'logo', type: 'image', validation: (r) => r.required() }),
+          ],
+          preview: { select: { title: 'market', media: 'logo' } },
+        },
+      ],
+      validation: (r) =>
+        r.custom((logos?: { market?: string }[]) => {
+          const used = (logos ?? []).map((l) => l.market);
+          return new Set(used).size === used.length ? true : 'Add only one logo per country.';
+        }),
     }),
     text(
       'hero_image_alt',

@@ -5,9 +5,11 @@ import { Suspense } from 'react';
 import { LuArrowUpRight } from 'react-icons/lu';
 import { Section, type SectionTone } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
+import { marketOf } from '@/lib/i18n';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
 function HeroContent({ lang, siteText, tone }: { lang: string; siteText?: SiteText; tone?: SectionTone }) {
+  const countryLogo = siteText?.hero_country_logos?.find((l) => l.market === marketOf(lang))?.url;
   return (
     <Section
       tone={tone}
@@ -48,23 +50,33 @@ function HeroContent({ lang, siteText, tone }: { lang: string; siteText?: SiteTe
           </Button>
         </Flex>
       </Flex>
-      <Box
-        flex="1"
-        maxW={{ sm: '1/2' }}
-        position="relative"
-        minH={{ base: '72', sm: '0' }}
-        overflow="hidden"
-        borderRadius="md"
-      >
-        {siteText?.hero_image?.url && (
-          <Image
-            src={siteText.hero_image.url}
-            alt={t(siteText, 'hero_image_alt', lang)}
-            fill
-            preload
-            sizes="(min-width: 480px) 50vw, 100vw"
-            style={{ objectFit: 'cover' }}
-          />
+      <Box flex="1" maxW={{ sm: '1/2' }} position="relative" minH={{ base: '72', sm: '0' }}>
+        <Box position="absolute" inset="0" overflow="hidden" borderRadius="md">
+          {siteText?.hero_image?.url && (
+            <Image
+              src={siteText.hero_image.url}
+              alt={t(siteText, 'hero_image_alt', lang)}
+              fill
+              preload
+              sizes="(min-width: 480px) 50vw, 100vw"
+              style={{ objectFit: 'cover' }}
+            />
+          )}
+        </Box>
+        {countryLogo && (
+          <Box
+            position="absolute"
+            right="-3.5"
+            bottom="-3.5"
+            boxSize="36"
+            borderWidth="xl"
+            borderColor="white"
+            borderRadius="md"
+            overflow="hidden"
+            bg="white"
+          >
+            <Image src={countryLogo} alt="" fill sizes="144px" style={{ objectFit: 'cover' }} />
+          </Box>
         )}
       </Box>
     </Section>
