@@ -29,7 +29,12 @@ const uniformRadii = Object.fromEntries(
 const config = defineConfig({
   globalCss: {
     body: { bg: 'bg', color: 'fg' },
-    'h1, h2, h3, h4, h5, h6': { fontFamily: 'heading', fontWeight: 'bold', lineHeight: '1.04' },
+    'h1, h2, h3, h4, h5, h6': {
+      fontFamily: 'heading',
+      fontWeight: 'bold',
+      letterSpacing: '-.045em',
+      lineHeight: '1.04',
+    },
   },
   theme: {
     // Used by the loading screen (components/loading-screen.tsx)
