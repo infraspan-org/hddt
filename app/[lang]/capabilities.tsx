@@ -26,18 +26,30 @@ function CapabilitiesContent({ lang, siteText, tone }: { lang: string; siteText?
         {CAPABILITIES.map((n) => {
           const image = siteText?.capability_images?.[n - 1];
           return (
-            <Card.Root key={n} flex="1" overflow="hidden">
+            <Card.Root key={n} className="group" position="relative" flex="1" overflow="hidden">
               <Box position="relative" aspectRatio={16 / 9}>
                 {image && (
                   <Image src={image} alt="" fill sizes="(min-width: 48em) 33vw, 100vw" style={{ objectFit: 'cover' }} />
                 )}
               </Box>
               <Card.Body gap="2">
-                <Card.Title>{n}</Card.Title>
-                <Card.Description>{t(siteText, `capability_${n}_description`, lang)}</Card.Description>
+                <Card.Title fontSize="xs" fontWeight="medium" color="fg.muted">
+                  {n}
+                </Card.Title>
+                <Card.Description asChild color="fg" fontSize="2xl" fontWeight="bold">
+                  <h3>{t(siteText, `capability_${n}_description`, lang)}</h3>
+                </Card.Description>
               </Card.Body>
               <Card.Footer>
-                <ChakraLink asChild fontWeight="bold" color="secondary.fg" _hover={{ textDecoration: 'underline' }}>
+                <ChakraLink
+                  asChild
+                  fontSize="sm"
+                  fontWeight="bold"
+                  color="secondary.fg"
+                  _groupHover={{ textDecoration: 'underline' }}
+                  _hover={{ textDecoration: 'underline' }}
+                  _after={{ content: '""', position: 'absolute', inset: 0 }}
+                >
                   <Link href={`/${lang}/about-us#capability-${n}`}>
                     {t(siteText, 'capabilities_link', lang)}
                     <LuArrowUpRight />

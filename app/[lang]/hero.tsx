@@ -21,7 +21,7 @@ function HeroContent({ lang, siteText, tone }: { lang: string; siteText?: SiteTe
         pb: { base: 14, sm: 16 },
       }}
     >
-      <Flex flex="1" direction="column" align="flex-start" minW="0">
+      <Flex flex="1" maxW={{ sm: '50%' }} direction="column" align="flex-start" minW="0">
         <SectionBullet href="#home">{t(siteText, 'hero_bullet', lang)}</SectionBullet>
         <Box
           as="h1"
@@ -48,7 +48,7 @@ function HeroContent({ lang, siteText, tone }: { lang: string; siteText?: SiteTe
           </Button>
         </Flex>
       </Flex>
-      <Box flex="1" position="relative" minH={{ base: '72', sm: '0' }} overflow="hidden">
+      <Box flex="1" maxW={{ sm: '50%' }} position="relative" minH={{ base: '72', sm: '0' }} overflow="hidden">
         {siteText?.hero_image?.url && (
           <Image
             src={siteText.hero_image.url}

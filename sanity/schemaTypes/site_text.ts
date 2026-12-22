@@ -180,6 +180,12 @@ export const site_text = defineType({
     text('home_projects_bullet', 'Projects: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_projects_heading', 'Projects: Heading', 'home', 'Heading of the Projects section.'),
     text('home_projects_button', 'Projects: Button', 'home', 'Button in the Projects section.'),
+    text(
+      'home_projects_card_link',
+      'Projects: Card link',
+      'home',
+      'Link at the bottom of each featured project. It goes to that project’s page.'
+    ),
     text('home_news_bullet', 'News: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_news_heading', 'News: Heading', 'home', 'Heading of the News section.'),
     text('home_news_button', 'News: Button', 'home', 'Button in the News section.'),

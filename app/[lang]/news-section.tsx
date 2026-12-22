@@ -23,7 +23,7 @@ function NewsSectionContent({ lang, siteText, tone }: { lang: string; siteText?:
         <SectionBullet href="#news" mb="4">
           {t(siteText, 'home_news_bullet', lang)}
         </SectionBullet>
-        <Box as="h2" fontSize="clamp(2rem, 3.5vw, 3.3rem)">
+        <Box as="h2" fontSize="clamp(1.7rem, 2.5vw, 2.5rem)">
           {t(siteText, 'home_news_heading', lang)}
         </Box>
       </Flex>

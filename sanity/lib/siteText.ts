@@ -49,6 +49,7 @@ export type SiteTextKey =
   | 'home_projects_bullet'
   | 'home_projects_heading'
   | 'home_projects_button'
+  | 'home_projects_card_link'
   | 'home_news_bullet'
   | 'home_news_heading'
   | 'home_news_button'
