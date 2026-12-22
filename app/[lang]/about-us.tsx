@@ -21,7 +21,7 @@ function AboutUsContent({ lang, siteText, tone }: { lang: string; siteText?: Sit
         <SectionBullet href="#about-us" mb="4">
           {t(siteText, 'about_bullet', lang)}
         </SectionBullet>
-        <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }} mb="7">
+        <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
           {t(siteText, 'about_heading', lang)}
         </Box>
       </Flex>

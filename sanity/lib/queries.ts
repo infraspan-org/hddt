@@ -39,13 +39,30 @@ export type FeaturedProject = {
   image: string | null;
 };
 
+// Lists never throw: if Sanity is down the page just shows no items instead of an error page
+async function listOrEmpty<T>(label: string, fetch: () => Promise<T[] | null>): Promise<T[]> {
+  try {
+    return (await fetch()) ?? [];
+  } catch (error) {
+    // Let Next.js handle its own errors, e.g. requests cancelled at the end of a prerender
+    unstable_rethrow(error);
+    console.warn(`Failed to load ${label} from Sanity`, error instanceof Error ? error.message : error);
+    if (process.env.NODE_ENV === 'development') return [];
+    // During a prerender this never resolves, so the failure isn't built into the page
+    await connection();
+    return [];
+  }
+}
+
 // Every query filters on `$market in markets` so content never leaks to other countries
 export const getNewsList = (market: string) =>
-  sanityFetch<NewsSummary[]>(
-    `*[_type == "news_post" && defined(slug.current) && $market in markets]
-      | order(published_at desc)
-      {_id, "slug": slug.current, title, excerpt, published_at}`,
-    { market }
+  listOrEmpty('news', () =>
+    sanityFetch<NewsSummary[]>(
+      `*[_type == "news_post" && defined(slug.current) && $market in markets]
+        | order(published_at desc)
+        {_id, "slug": slug.current, title, excerpt, published_at}`,
+      { market }
+    )
   );
 
 export const getNewsArticle = (market: string, slug: string) =>
@@ -63,11 +80,13 @@ export const getNewsForSitemap = () =>
   );
 
 export const getProjects = (market: string) =>
-  sanityFetch<ProjectSummary[]>(
-    `*[_type == "project" && defined(slug.current) && $market in markets]
-      | order(_createdAt desc)
-      {_id, "slug": slug.current, title, summary}`,
-    { market }
+  listOrEmpty('projects', () =>
+    sanityFetch<ProjectSummary[]>(
+      `*[_type == "project" && defined(slug.current) && $market in markets]
+        | order(_createdAt desc)
+        {_id, "slug": slug.current, title, summary}`,
+      { market }
+    )
   );
 
 export const getProject = (market: string, slug: string) =>
