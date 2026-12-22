@@ -260,7 +260,6 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
     try {
       const saved = localStorage.getItem(thaiLanguageKey);
       if (saved && saved !== lang && languages.some((l) => l.locale === saved)) {
-        startNavigationLoading(saved);
         router.replace(pathFor(saved));
       }
     } catch {
@@ -278,8 +277,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
     if (locale === lang) return;
     setOpen(false);
     // Covers the page until the new language's page is shown
-    startNavigationLoading(locale);
-    router.push(pathFor(locale));
+    startNavigationLoading(locale, () => router.push(pathFor(locale)));
   };
 
   // Start loading the other languages as soon as the menu opens, so switching is quicker
@@ -291,6 +289,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
   return (
     <Popover.Root
       lazyMount
+      unmountOnExit
       open={open}
       onOpenChange={(e) => onOpenChange(e.open)}
       positioning={{ placement: 'bottom-end' }}
@@ -347,7 +346,13 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
                     <RadioCard.Label>{languageLabel}</RadioCard.Label>
                     <SimpleGrid columns={2} gap={3}>
                       {languages.map(({ locale, label }) => (
-                        <RadioCard.Item key={locale} value={locale} {...radioItemProps}>
+                        <RadioCard.Item
+                          key={locale}
+                          value={locale}
+                          {...radioItemProps}
+                          // Picking the current language changes nothing, so just close the menu
+                          onClick={locale === lang ? () => setOpen(false) : undefined}
+                        >
                           <RadioCard.ItemHiddenInput />
                           <RadioCard.ItemControl>
                             <RadioCard.ItemContent>

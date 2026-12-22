@@ -9,7 +9,6 @@ import { SITE_ORIGIN } from '@/lib/routes';
 import { LocationBarWithText } from './location-bar';
 import { Footer } from './footer';
 import { Nav } from './nav';
-import { SiteLoadingScreen } from './site-loading-screen';
 import '../globals.css';
 
 // Defaults for every page; each page sets its own title (the template adds the site name), description,
@@ -38,8 +37,6 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
     <html lang={lang} className={fontVariables} suppressHydrationWarning>
       <body>
         <Provider>
-          {/* Keyed so a client-side language switch shows it again while the new site text loads */}
-          <SiteLoadingScreen key={lang} />
           <NavigationLoadingScreen lang={lang} />
           <Nav lang={lang} />
           {children}
