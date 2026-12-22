@@ -12,9 +12,11 @@ const CAPABILITIES = [1, 2, 3] as const;
 function CapabilitiesContent({ lang, siteText, tone }: { lang: string; siteText?: SiteText; tone?: SectionTone }) {
   return (
     <Section tone={tone} id="capabilities" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
-      <SectionBullet href="#capabilities" mb="4">
-        {t(siteText, 'capabilities_bullet', lang)}
-      </SectionBullet>
+      <Box>
+        <SectionBullet href="#capabilities" mb="4">
+          {t(siteText, 'capabilities_bullet', lang)}
+        </SectionBullet>
+      </Box>
       <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
         {t(siteText, 'capabilities_heading', lang)}
       </Box>

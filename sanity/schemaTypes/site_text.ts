@@ -197,6 +197,26 @@ export const site_text = defineType({
       'home',
       'Link at the bottom of each featured project. It goes to that project’s page.'
     ),
+    text('home_locations_bullet', 'Locations: Bullet link', 'home', 'Small uppercase link above the heading.'),
+    text('home_locations_heading', 'Locations: Heading', 'home', 'Heading of the Locations section.'),
+    text(
+      'home_locations_map_label',
+      'Locations: Map description',
+      'home',
+      'Read aloud by screen readers to describe the world map.'
+    ),
+    text(
+      'home_locations_region',
+      'Locations: Card label',
+      'home',
+      'Word after the number on each location card, e.g. “Region” in “1 / Region”.'
+    ),
+    text(
+      'home_locations_you_are_here',
+      'Locations: “You are here” tooltip',
+      'home',
+      'Tooltip shown on the map marker of the country the visitor is on.'
+    ),
     text('home_news_bullet', 'News: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_news_heading', 'News: Heading', 'home', 'Heading of the News section.'),
     text('home_news_button', 'News: Button', 'home', 'Button in the News section.'),
