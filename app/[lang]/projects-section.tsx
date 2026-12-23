@@ -2,6 +2,7 @@ import { Box, Button, Card, Flex, Grid, Link as ChakraLink } from '@chakra-ui/re
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { LuArrowUpRight } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
@@ -24,7 +25,10 @@ function ProjectLink({ project, lang, siteText }: CardProps) {
       _hover={{ textDecoration: 'underline' }}
       _after={{ content: '""', position: 'absolute', inset: 0 }}
     >
-      <Link href={`/${lang}/projects/${project.slug}`}>{t(siteText, 'home_projects_card_link', lang)}</Link>
+      <Link href={`/${lang}/projects/${project.slug}`}>
+        {t(siteText, 'home_projects_card_link', lang)}
+        <LuArrowUpRight />
+      </Link>
     </ChakraLink>
   );
 }
@@ -99,7 +103,10 @@ function ProjectsSectionContent({
           </Box>
         </Flex>
         <Button asChild colorPalette="secondary" variant="subtle" size="lg" ml={{ md: 'auto' }}>
-          <Link href={`/${lang}/projects`}>{t(siteText, 'home_projects_button', lang)}</Link>
+          <Link href={`/${lang}/projects`}>
+            {t(siteText, 'home_projects_button', lang)}
+            <LuArrowUpRight />
+          </Link>
         </Button>
       </Flex>
       {first && (

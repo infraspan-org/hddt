@@ -139,9 +139,9 @@ const devSampleAboutPage = (): AboutPage => ({
 export async function getAboutPage(): Promise<AboutPage | null> {
   try {
     const page = await sanityFetch<AboutPage | null>(
-      `*[_type == "about_page"][0]{
-        "tabs": tabs[]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}},
-        "capabilities": capabilities[0...3]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}}
+      `*[_id == "site_text"][0]{
+        "tabs": about_story[]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}},
+        "capabilities": about_capabilities[0...3]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}}
       }`
     );
     return page ?? (process.env.NODE_ENV === 'development' ? devSampleAboutPage() : null);

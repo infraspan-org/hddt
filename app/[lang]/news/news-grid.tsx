@@ -95,21 +95,22 @@ export function NewsGrid({ items, categories, labels }: Props) {
   const [loading, setLoading] = useState(false);
   const batch = useBatchSize();
   const sentinel = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const matching = category === ALL ? items : items.filter((item) => item.category === category);
   const visible = matching.slice(0, pages * batch);
   const hasMore = visible.length < matching.length;
 
-  // Reveals the next batch after a short spinner once the end of the list scrolls near the viewport
+  // Reveals the next batch after a short spinner once the end of the list scrolls near the viewport.
+  // The timer lives in a ref because setting `loading` re-runs this effect, which must not cancel it.
   useEffect(() => {
     const el = sentinel.current;
     if (!el || !hasMore || loading) return;
-    let timeout: ReturnType<typeof setTimeout>;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
         setLoading(true);
-        timeout = setTimeout(() => {
+        timer.current = setTimeout(() => {
           setPages((value) => value + 1);
           setLoading(false);
         }, LOAD_DELAY_MS);
@@ -117,11 +118,10 @@ export function NewsGrid({ items, categories, labels }: Props) {
       { rootMargin: '0px 0px 200px 0px' }
     );
     observer.observe(el);
-    return () => {
-      observer.disconnect();
-      clearTimeout(timeout);
-    };
+    return () => observer.disconnect();
   }, [hasMore, loading, pages]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // No articles for this country at all, so the filter would be pointless
   if (items.length === 0) return <NoNews text={labels.empty} />;
@@ -136,6 +136,8 @@ export function NewsGrid({ items, categories, labels }: Props) {
             value={category}
             onChange={(event) => {
               setCategory(event.target.value);
+              clearTimeout(timer.current);
+              setLoading(false);
               setPages(1);
             }}
           >

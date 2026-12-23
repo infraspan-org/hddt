@@ -1,6 +1,7 @@
 import { Badge, Box, Card, Flex, Link as ChakraLink, Text, type CardRootProps } from '@chakra-ui/react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { LuLink } from 'react-icons/lu';
 import { categoryPalettes, type NewsCategory } from './news-meta';
 
 export type NewsGridItem = {
@@ -30,7 +31,7 @@ export function NewsCard({
             {item.date}
           </Text>
           {item.categoryLabel && (
-            <Badge colorPalette={item.category ? categoryPalettes[item.category] : undefined} textTransform="uppercase">
+            <Badge colorPalette={item.category ? categoryPalettes[item.category] : undefined}>
               {item.categoryLabel}
             </Badge>
           )}
@@ -50,7 +51,10 @@ export function NewsCard({
           _hover={{ textDecoration: 'underline' }}
           _after={{ content: '""', position: 'absolute', inset: 0 }}
         >
-          <Link href={item.href}>{cardLink}</Link>
+          <Link href={item.href}>
+            <LuLink />
+            {cardLink}
+          </Link>
         </ChakraLink>
       </Card.Body>
     </Card.Root>

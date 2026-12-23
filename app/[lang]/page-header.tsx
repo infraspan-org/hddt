@@ -1,6 +1,7 @@
 import { Box, Breadcrumb, Flex, HStack, Skeleton } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Fragment, Suspense } from 'react';
+import { LuHardHat, LuHouse, LuMapPin, LuNewspaper, LuPhone, LuUser } from 'react-icons/lu';
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
 import { fill } from '@/lib/template';
@@ -19,6 +20,15 @@ type Props = {
   heading: { textKey: SiteTextKey; fill?: Record<string, SiteTextKey> } | { text: string };
   // Extra content shown under the heading, in the same section
   children?: React.ReactNode;
+};
+
+const crumbIcons: Partial<Record<SiteTextKey, React.ReactNode>> = {
+  nav_home: <LuHouse />,
+  nav_about_us: <LuUser />,
+  nav_projects: <LuHardHat />,
+  nav_news: <LuNewspaper />,
+  nav_locations: <LuMapPin />,
+  nav_contact_us: <LuPhone />,
 };
 
 const text = (
@@ -44,20 +54,33 @@ function PageHeaderContent({
   children,
 }: Omit<Props, 'params'> & { lang: string; siteText?: SiteText }) {
   return (
-    <Section id="page-header" contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
+    <Section id="page-header" reveal={false} contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
       <Breadcrumb.Root pt="9" pb="7">
         <Breadcrumb.List>
           {crumbs.map((crumb, index) => {
             const label = text(siteText, lang, crumb);
+            const icon = 'textKey' in crumb ? crumbIcons[crumb.textKey] : undefined;
             const isLast = index === crumbs.length - 1;
             return (
               <Fragment key={index}>
                 <Breadcrumb.Item>
                   {isLast || !crumb.href ? (
-                    <Breadcrumb.CurrentLink>{label}</Breadcrumb.CurrentLink>
+                    <Breadcrumb.CurrentLink display="inline-flex" alignItems="center" gap="1.5">
+                      {icon}
+                      {label}
+                    </Breadcrumb.CurrentLink>
                   ) : (
-                    <Breadcrumb.Link asChild textDecoration="underline">
-                      <Link href={`/${lang}${crumb.href === '/' ? '' : crumb.href}`}>{label}</Link>
+                    <Breadcrumb.Link
+                      asChild
+                      textDecoration="underline"
+                      display="inline-flex"
+                      alignItems="center"
+                      gap="1.5"
+                    >
+                      <Link href={`/${lang}${crumb.href === '/' ? '' : crumb.href}`}>
+                        {icon}
+                        {label}
+                      </Link>
                     </Breadcrumb.Link>
                   )}
                 </Breadcrumb.Item>
@@ -83,7 +106,7 @@ function PageHeaderContent({
 // Same layout as PageHeaderContent, shown while the Site text loads
 export function PageHeaderSkeleton({ crumbs, children }: Pick<Props, 'crumbs' | 'children'>) {
   return (
-    <Section id="page-header" contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
+    <Section id="page-header" reveal={false} contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
       <HStack pt="9" pb="7" gap="2" h="5" boxSizing="content-box">
         {crumbs.map((_, index) => (
           <Skeleton key={index} h="4" w="20" />

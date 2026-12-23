@@ -82,7 +82,7 @@ export default function AboutUsPage({ params }: PageProps<'/[lang]/about-us'>) {
           <AboutIntro params={params} />
         </Suspense>
       </PageHeader>
-      <Section contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
+      <Section reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
         <Suspense fallback={<AboutStorySkeleton />}>
           <AboutStoryContent params={params} />
         </Suspense>

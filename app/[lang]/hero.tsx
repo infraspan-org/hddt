@@ -1,7 +1,8 @@
-import { Box, Button, Flex } from '@chakra-ui/react';
+import { Box, Button, Flex, Text } from '@chakra-ui/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { LuMessagesSquare } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
@@ -32,12 +33,15 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
         >
           {t(siteText, 'hero_heading', lang)}
         </Box>
+        <Text mt="5" fontSize={{ base: 'lg', xl: 'xl' }} color="fg.muted" maxW="32ch">
+          {t(siteText, 'hero_subheading', lang)}
+        </Text>
         <Flex mt="8" gap="3" direction={{ base: 'column', sm: 'row' }} w={{ base: 'full', sm: 'auto' }}>
-          <Button asChild colorPalette="secondary" size="lg">
-            <Link href={`/${lang}/contact-us`}>{t(siteText, 'hero_primary_button', lang)}</Link>
-          </Button>
-          <Button asChild colorPalette="secondary" variant="subtle" size="lg">
-            <Link href={`/${lang}/projects`}>{t(siteText, 'hero_secondary_button', lang)}</Link>
+          <Button asChild colorPalette="secondary" size="xl">
+            <Link href={`/${lang}/contact-us`}>
+              <LuMessagesSquare />
+              {t(siteText, 'hero_primary_button', lang)}
+            </Link>
           </Button>
         </Flex>
       </Flex>

@@ -1,6 +1,7 @@
 import { Box, Button, Flex } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { LuArrowUpRight } from 'react-icons/lu';
 
 import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
@@ -15,6 +16,14 @@ import { categoryKeys, formatNewsDate } from './news/news-meta';
 const LATEST_COUNT = 10;
 
 function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?: SiteText; items?: NewsGridItem[] }) {
+  const allNewsButton = (
+    <Button asChild colorPalette="secondary" variant="subtle" size="lg">
+      <Link href={`/${lang}/news`}>
+        {t(siteText, 'home_news_button', lang)}
+        <LuArrowUpRight />
+      </Link>
+    </Button>
+  );
   return (
     <Section id="news" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }} mb="8">
@@ -26,9 +35,9 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?
             {t(siteText, 'home_news_heading', lang)}
           </Box>
         </Flex>
-        <Button asChild colorPalette="secondary" variant="subtle" size="lg" ml={{ md: 'auto' }}>
-          <Link href={`/${lang}/news`}>{t(siteText, 'home_news_button', lang)}</Link>
-        </Button>
+        <Box display={{ base: 'none', md: 'block' }} ml="auto">
+          {allNewsButton}
+        </Box>
       </Flex>
       {!items ? (
         <CardCarouselSkeleton height="80" />
@@ -54,6 +63,9 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?
           </CardCarousel>
         )
       )}
+      <Box display={{ base: 'block', md: 'none' }} mt="6">
+        {allNewsButton}
+      </Box>
     </Section>
   );
 }

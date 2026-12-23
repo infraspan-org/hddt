@@ -7,6 +7,7 @@ const groups = [
   { name: 'menu', title: 'Menu (all pages)', default: true },
   { name: 'footer', title: 'Footer (all pages)' },
   { name: 'home', title: 'Home page' },
+  { name: 'about_us', title: 'About Us page' },
   { name: 'projects', title: 'Projects page' },
   { name: 'contact_us', title: 'Contact Us page' },
   { name: 'news', title: 'News page' },
@@ -60,13 +61,13 @@ export const site_text = defineType({
     ),
     text('hero_bullet', 'Hero: Bullet link', 'home', 'Small uppercase link above the hero heading.'),
     text('hero_heading', 'Hero: Heading', 'home', 'Large heading of the hero section.'),
+    text('hero_subheading', 'Hero: Subheading', 'home', 'Short line below the heading.'),
     text(
       'hero_primary_button',
       'Hero: Primary button',
       'home',
       'Highlighted hero button that goes to the Contact Us page.'
     ),
-    text('hero_secondary_button', 'Hero: Secondary button', 'home', 'Hero button that goes to the Projects page.'),
     defineField({
       name: 'hero_image',
       title: 'Hero: Image',
@@ -97,6 +98,62 @@ export const site_text = defineType({
       'home',
       'Heading of the Capabilities section. Also used on the About Us page.'
     ),
+    defineField({
+      name: 'about_story',
+      title: 'About Us: Timeline',
+      description:
+        'Each item has a title, an image and the text shown after it. The title appears over the image as you scroll.',
+      group: 'about_us',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'about_tab',
+          fields: [
+            defineField({ name: 'title', type: 'localized_string', validation: (r) => r.required() }),
+            defineField({
+              name: 'image',
+              description:
+                'Optional. Shown full screen behind the title, so use a large landscape image and keep the subject centred.',
+              type: 'image',
+              options: { hotspot: true },
+            }),
+            defineField({ name: 'content', type: 'localized_blocks' }),
+          ],
+          preview: { select: { title: 'title.en', media: 'image' } },
+        },
+      ],
+    }),
+    defineField({
+      name: 'about_capabilities',
+      title: 'About Us: Capabilities',
+      description: 'Up to three capabilities in order, shown as a carousel of cards on the About Us page.',
+      group: 'about_us',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'about_capability',
+          fields: [
+            defineField({ name: 'title', type: 'localized_string', validation: (r) => r.required() }),
+            defineField({
+              name: 'image',
+              description: 'Shown at the top of the card. It is cropped, so keep the subject centred.',
+              type: 'image',
+              options: { hotspot: true },
+            }),
+            defineField({
+              name: 'content',
+              title: 'Details',
+              description: 'Text shown on the card.',
+              type: 'localized_blocks',
+            }),
+          ],
+          preview: { select: { title: 'title.en', media: 'image' } },
+        },
+      ],
+      validation: (r) => r.max(3),
+    }),
     text('specialties_bullet', 'Specialties: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('specialties_heading', 'Specialties: Heading', 'home', 'Heading of the Specialties section.'),
     defineField({

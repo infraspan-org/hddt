@@ -58,7 +58,7 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
             <time dateTime={post.published_at}>{formatNewsDate(lang, post.published_at)}</time>
           </Text>
           {post.category && (
-            <Badge colorPalette={categoryPalettes[post.category]} textTransform="uppercase">
+            <Badge colorPalette={categoryPalettes[post.category]}>
               {t(siteText, categoryKeys[post.category], lang)}
             </Badge>
           )}
@@ -74,7 +74,10 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
         </Box>
       </PageHeader>
       {(post.image || body) && (
-        <Section contentProps={{ direction: 'column', gap: { base: 8, sm: 10 }, py: { base: 10, sm: 14 } }}>
+        <Section
+          reveal={false}
+          contentProps={{ direction: 'column', gap: { base: 8, sm: 10 }, py: { base: 10, sm: 14 } }}
+        >
           {post.image && (
             <Box
               position="relative"
@@ -98,7 +101,7 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
           {body && <RichText value={body} maxW="4xl" fontSize={{ base: 'md', md: 'lg' }} lineHeight="tall" />}
         </Section>
       )}
-      <Section contentProps={{ direction: 'column', align: 'flex-start', py: { base: 10, sm: 14 } }}>
+      <Section reveal={false} contentProps={{ direction: 'column', align: 'flex-start', py: { base: 10, sm: 14 } }}>
         {gallery.length > 0 && (
           <NewsGallery
             images={gallery}
@@ -131,11 +134,14 @@ function ArticleSkeleton() {
         </Flex>
         <Skeleton h="10" w="32" mt="4" />
       </PageHeaderSkeleton>
-      <Section contentProps={{ direction: 'column', gap: { base: 8, sm: 10 }, py: { base: 10, sm: 14 } }}>
+      <Section
+        reveal={false}
+        contentProps={{ direction: 'column', gap: { base: 8, sm: 10 }, py: { base: 10, sm: 14 } }}
+      >
         <Skeleton w="full" maxW="4xl" aspectRatio="wide" rounded="md" />
         <SkeletonText noOfLines={6} h="5" gap="3" maxW="4xl" />
       </Section>
-      <Section contentProps={{ direction: 'column', align: 'flex-start', py: { base: 10, sm: 14 } }}>
+      <Section reveal={false} contentProps={{ direction: 'column', align: 'flex-start', py: { base: 10, sm: 14 } }}>
         <Skeleton h="6" w="40" />
       </Section>
     </main>

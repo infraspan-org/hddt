@@ -58,7 +58,7 @@ export default function NewsPage(props: PageProps<'/[lang]/news'>) {
       <Suspense fallback={<PageHeaderSkeleton crumbs={crumbs} />}>
         <NewsHeader params={props.params} />
       </Suspense>
-      <Section contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
+      <Section reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
         <Suspense fallback={<NewsGridSkeleton />}>
           <NewsList params={props.params} />
         </Suspense>

@@ -37,6 +37,23 @@ const config = defineConfig({
     },
   },
   theme: {
+    slotRecipes: {
+      card: {
+        slots: ['root', 'header', 'body', 'footer', 'title', 'description'],
+        variants: {
+          variant: {
+            // In dark mode subtle cards look like outline cards
+            subtle: {
+              root: {
+                bg: { base: 'bg.muted', _dark: 'bg.panel' },
+                borderWidth: '1px',
+                borderColor: { base: 'transparent', _dark: 'border' },
+              },
+            },
+          },
+        },
+      },
+    },
     // Used by the loading screen (components/loading-screen.tsx)
     keyframes: {
       loadingTextCycle: {

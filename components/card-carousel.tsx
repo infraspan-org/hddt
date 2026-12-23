@@ -93,7 +93,13 @@ export function CardCarousel({
         gap={GAP}
         overflowX="auto"
         scrollSnapType="x mandatory"
-        css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
+        css={{
+          scrollbarWidth: 'none',
+          '&::-webkit-scrollbar': { display: 'none' },
+          // Own compositing layer so iOS Safari doesn't repaint the cards during vertical page scroll
+          transform: 'translateZ(0)',
+          WebkitOverflowScrolling: 'touch',
+        }}
       >
         {children}
       </Flex>

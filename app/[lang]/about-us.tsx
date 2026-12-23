@@ -1,5 +1,6 @@
-import { Box, Flex, Link as ChakraLink, Text } from '@chakra-ui/react';
+import { Box, Flex, Button, Text } from '@chakra-ui/react';
 import Link from 'next/link';
+import { LuUser } from 'react-icons/lu';
 import { Suspense } from 'react';
 
 import { Section } from '@/components/section';
@@ -26,15 +27,12 @@ function AboutUsContent({ lang, siteText }: { lang: string; siteText?: SiteText 
         <Text fontSize={{ base: 'xl', xl: '3xl' }} mt="8" mb="6">
           {t(siteText, 'about_description', lang)}
         </Text>
-        <ChakraLink
-          asChild
-          fontSize="lg"
-          fontWeight="bold"
-          color="secondary.fg"
-          _hover={{ textDecoration: 'underline' }}
-        >
-          <Link href={`/${lang}/about-us`}>{t(siteText, 'about_button', lang)}</Link>
-        </ChakraLink>
+        <Button asChild colorPalette="secondary" variant="subtle" size="lg">
+          <Link href={`/${lang}/about-us`}>
+            <LuUser />
+            {t(siteText, 'about_button', lang)}
+          </Link>
+        </Button>
       </Flex>
     </Section>
   );

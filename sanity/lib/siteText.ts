@@ -24,8 +24,8 @@ export type SiteTextKey =
   | 'footer_operations_heading'
   | 'hero_bullet'
   | 'hero_heading'
+  | 'hero_subheading'
   | 'hero_primary_button'
-  | 'hero_secondary_button'
   | 'hero_image_alt'
   | 'about_bullet'
   | 'about_heading'
@@ -91,6 +91,8 @@ async function fetchSiteText() {
   cacheTag('sanity');
   return sanityFetch<SiteText>(`*[_id == "site_text"][0]{
     ...,
+    "about_story": null,
+    "about_capabilities": null,
     "hero_image": hero_image{ "url": asset->url },
     "specialties_image": specialties_image{ "url": asset->url },
     "share_image": share_image{ "url": asset->url }

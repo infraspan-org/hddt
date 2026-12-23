@@ -1,6 +1,7 @@
 import { Box, Button, Flex } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { LuPhone } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
@@ -26,7 +27,10 @@ function ContactUsSectionContent({ lang, siteText }: { lang: string; siteText?: 
         </Box>
       </Flex>
       <Button asChild colorPalette="secondary" variant="solid" size="lg" ml={{ md: 'auto' }}>
-        <Link href={`/${lang}/contact-us`}>{t(siteText, 'home_contact_us_button', lang)}</Link>
+        <Link href={`/${lang}/contact-us`}>
+          <LuPhone />
+          {t(siteText, 'home_contact_us_button', lang)}
+        </Link>
       </Button>
     </Section>
   );

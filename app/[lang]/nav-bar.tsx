@@ -22,7 +22,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useEffect, useState } from 'react';
-import { LuGlobe, LuChevronDown, LuMenu, LuMoon, LuSun, LuX } from 'react-icons/lu';
+import { LuGlobe, LuChevronDown, LuMenu, LuMoon, LuPhone, LuSun, LuX } from 'react-icons/lu';
 import { navigateToLocale } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
 
@@ -101,7 +101,7 @@ function NavBarView({ home, links, locations, contact, settings, pathname }: Nav
       >
         <Container maxW="none" h="full" px="0">
           <Flex flex="1" h="full" align="center" justify="space-between" gap={4} mx={{ base: 5, sm: 9, md: 14 }}>
-            <LogoLink href={home.href} label={home.label} alignSelf="center" />
+            <LogoLink href={home.href} label={home.label} alignSelf="center" maxW={{ base: '50%', lg: 'full' }} />
             <HStack as="nav" aria-label="Main" display={{ base: 'none', lg: 'flex' }} gap={{ lg: 5, xl: 7, '2xl': 8 }}>
               {links.map(({ key, href, label }) => (
                 <NavLink key={key} href={href} active={isActive(href)}>
@@ -147,8 +147,10 @@ function NavBarView({ home, links, locations, contact, settings, pathname }: Nav
                   </Menu.Positioner>
                 </Portal>
               </Menu.Root>
-              <ContactButton contact={contact} style={activeStyle(contact.href)} />
-              <SettingsMenu settings={settings} pathname={pathname} />
+              <HStack gap={2}>
+                <ContactButton contact={contact} style={activeStyle(contact.href)} />
+                <SettingsMenu settings={settings} pathname={pathname} />
+              </HStack>
             </HStack>
             <HStack display={{ base: 'flex', lg: 'none' }} gap={3}>
               <SettingsMenu settings={settings} pathname={pathname} />
@@ -210,7 +212,7 @@ function ContactButton({
   return (
     <Button
       asChild
-      variant="solid"
+      variant={fullWidth ? 'solid' : 'subtle'}
       colorPalette="secondary"
       fontSize="md"
       w={fullWidth ? 'full' : undefined}
@@ -218,6 +220,7 @@ function ContactButton({
       {...style}
     >
       <Link href={contact.href} onClick={onClick}>
+        <LuPhone />
         {contact.label}
       </Link>
     </Button>
@@ -262,7 +265,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
       positioning={{ placement: 'bottom-end' }}
     >
       <Popover.Trigger asChild>
-        <IconButton size="sm" variant="ghost" colorPalette="secondary" borderRadius="full" aria-label={label}>
+        <IconButton variant="ghost" colorPalette="secondary" borderRadius="full" aria-label={label}>
           <LuGlobe />
         </IconButton>
       </Popover.Trigger>
@@ -298,7 +301,11 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
                   variant="surface"
                   colorPalette="secondary"
                   value={resolvedTheme ?? null}
-                  onValueChange={(e) => e.value && setTheme(e.value)}
+                  onValueChange={(e) => {
+                    if (!e.value) return;
+                    setTheme(e.value);
+                    setOpen(false);
+                  }}
                 >
                   <RadioCard.Label>{themeLabel}</RadioCard.Label>
                   <SimpleGrid columns={2} gap={3}>
@@ -346,7 +353,7 @@ function MobileMenu({
   return (
     <Drawer.Root open={open} onOpenChange={(e) => setOpen(e.open)} size="full" placement="end">
       <Drawer.Trigger asChild>
-        <IconButton size="sm" variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Menu">
+        <IconButton variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Menu">
           <LuMenu />
         </IconButton>
       </Drawer.Trigger>
@@ -356,7 +363,7 @@ function MobileMenu({
           <Drawer.Content>
             <Drawer.Header justifyContent="flex-end" px={5} h={NAV_HEIGHT} flexShrink={0}>
               <Drawer.CloseTrigger asChild position="static">
-                <IconButton size="sm" variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Close">
+                <IconButton variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Close">
                   <LuX />
                 </IconButton>
               </Drawer.CloseTrigger>

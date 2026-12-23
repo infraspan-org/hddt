@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Provider } from '@/components/ui/provider';
 import { LocaleRedirectScreen, NavigationLoadingScreen } from '@/components/loading-screen';
 import { ScrollToTop } from '@/components/scroll-to-top';
+import { ScrollReveal } from '@/components/scroll-reveal';
 import { Suspense } from 'react';
 import { fontVariables } from '@/theme/fonts';
 import { notFound } from 'next/navigation';
@@ -42,6 +43,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
           <Suspense fallback={null}>
             <ScrollToTop />
           </Suspense>
+          <ScrollReveal />
           <LocaleRedirectScreen />
           <NavigationLoadingScreen lang={lang} />
           <Nav lang={lang} />
