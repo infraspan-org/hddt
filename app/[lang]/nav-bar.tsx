@@ -21,7 +21,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useEffect, useState } from 'react';
-import { LuArrowUpRight, LuChevronDown, LuGlobe, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
+import { LuArrowUpRight, LuChevronDown, LuLanguages, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
 import { startNavigationLoading } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
 import { thaiLanguageKey } from '@/lib/i18n';
@@ -106,12 +106,6 @@ function NavBarView({
         backdropFilter="auto"
         backdropBlur="xl"
         backdropSaturate="1.8"
-        borderBottom="sm"
-        borderColor={{ base: 'white/70', _dark: 'white/15' }}
-        boxShadow={{
-          base: 'inset 0 {spacing.0.5} 0 {colors.white}, 0 {spacing.1.5} {spacing.5} {colors.black/30}',
-          _dark: 'inset 0 {spacing.0.5} 0 {colors.white/20}, 0 {spacing.1.5} {spacing.5} {colors.black/50}',
-        }}
         color="fg"
       >
         <Container maxW="none" h="full" px="0">
@@ -288,7 +282,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
           colorPalette="secondary"
           aria-label={label}
         >
-          <LuGlobe />
+          {languages.length === 0 ? <LuMoon /> : <LuLanguages />}
         </IconButton>
       </Popover.Trigger>
       <Portal>
@@ -386,6 +380,7 @@ function MobileMenu({
         placement: 'bottom-start',
         sameWidth: true,
         offset: { mainAxis: 0 },
+        overflowPadding: 0,
         // Anchor to the full-width header so the popover spans the viewport
         getAnchorRect: () => ({ x: 0, y: 0, width: document.documentElement.clientWidth, height: 80 }),
       }}
@@ -404,6 +399,9 @@ function MobileMenu({
             maxH="calc(100dvh - {sizes.20})"
             overflowY="auto"
             borderRadius="0"
+            boxShadow="none"
+            borderWidth="0"
+            borderBottomWidth="1px"
             borderColor="border.muted"
           >
             <Popover.Body pt={3} px={5} pb={6}>
