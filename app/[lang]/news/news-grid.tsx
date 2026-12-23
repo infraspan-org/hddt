@@ -79,7 +79,7 @@ function NoNews({ text }: { text: string }) {
         <EmptyState.Indicator>
           <LuBinoculars />
         </EmptyState.Indicator>
-        <EmptyState.Title>{text}</EmptyState.Title>
+        <EmptyState.Title textAlign="center">{text}</EmptyState.Title>
       </EmptyState.Content>
     </EmptyState.Root>
   );

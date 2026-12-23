@@ -61,7 +61,8 @@ export function CountryNewsLinks({ links, labels }: Props) {
       >
         <Portal>
           <Dialog.Backdrop />
-          <Dialog.Positioner>
+          {/* Keeps a gap at the sides on small screens, so the dialog's rounded corners stay visible */}
+          <Dialog.Positioner px="4">
             <Dialog.Content>
               <Dialog.Header>
                 <Dialog.Title>{labels.title}</Dialog.Title>
