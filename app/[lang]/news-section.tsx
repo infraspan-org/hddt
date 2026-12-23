@@ -17,7 +17,7 @@ const LATEST_COUNT = 10;
 
 function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?: SiteText; items?: NewsGridItem[] }) {
   const allNewsButton = (
-    <Button asChild colorPalette="secondary" variant="subtle" size="lg">
+    <Button asChild colorPalette="secondary" variant="subtle" size="lg" width="100%">
       <Link href={`/${lang}/news`}>
         {t(siteText, 'home_news_button', lang)}
         <LuArrowUpRight />
