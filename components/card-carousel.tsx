@@ -92,6 +92,7 @@ export function CardCarousel({
         position="relative"
         gap={GAP}
         overflowX="auto"
+        overflowY="hidden"
         scrollSnapType="x mandatory"
         css={{
           scrollbarWidth: 'none',
