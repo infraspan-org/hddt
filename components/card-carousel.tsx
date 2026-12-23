@@ -6,6 +6,7 @@ import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 import { carouselItemProps } from './card-carousel-item';
 
 const GAP = '4';
+const AUTO_SCROLL_MS = 4000;
 
 // Card-shaped placeholders shown while the cards load
 export function CardCarouselSkeleton({ height = '96' }: { height?: string }) {
@@ -24,14 +25,17 @@ export function CardCarousel({
   children,
   labels,
   arrowsMobileOnly = false,
+  autoScroll = false,
 }: {
   children: React.ReactNode;
   labels: { previous: string; next: string };
   arrowsMobileOnly?: boolean;
+  autoScroll?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
+  const [interacted, setInteracted] = useState(false);
 
   const update = useCallback(() => {
     const el = track.current;
@@ -49,15 +53,35 @@ export function CardCarousel({
     return () => observer.disconnect();
   }, [update]);
 
-  const move = (direction: 1 | -1) => {
+  const move = useCallback((direction: 1 | -1) => {
     const el = track.current;
     if (!el) return;
     const items = Array.from(el.children) as HTMLElement[];
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+    // Past the last card, going next wraps back to the first (only auto-scroll gets here, as the arrow is disabled)
     const target =
       direction === 1
-        ? items.find((item) => item.offsetLeft > el.scrollLeft + 1)
+        ? atEnd
+          ? undefined
+          : items.find((item) => item.offsetLeft > el.scrollLeft + 1)
         : [...items].reverse().find((item) => item.offsetLeft < el.scrollLeft - 1);
     el.scrollTo({ left: target?.offsetLeft ?? 0, behavior: 'smooth' });
+  }, []);
+
+  // Large screens only, and never for visitors who prefer reduced motion. Stops for good at the first arrow click.
+  useEffect(() => {
+    if (!autoScroll || interacted) return;
+    const largeScreen = window.matchMedia('(min-width: 48em)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const timer = setInterval(() => {
+      if (largeScreen.matches && !reducedMotion.matches) move(1);
+    }, AUTO_SCROLL_MS);
+    return () => clearInterval(timer);
+  }, [autoScroll, interacted, move]);
+
+  const onArrow = (direction: 1 | -1) => {
+    setInteracted(true);
+    move(direction);
   };
 
   return (
@@ -84,7 +108,7 @@ export function CardCarousel({
           variant="subtle"
           rounded="full"
           disabled={!canPrev}
-          onClick={() => move(-1)}
+          onClick={() => onArrow(-1)}
         >
           <LuArrowLeft />
         </IconButton>
@@ -93,7 +117,7 @@ export function CardCarousel({
           variant="subtle"
           rounded="full"
           disabled={!canNext}
-          onClick={() => move(1)}
+          onClick={() => onArrow(1)}
         >
           <LuArrowRight />
         </IconButton>

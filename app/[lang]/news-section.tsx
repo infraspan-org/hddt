@@ -36,6 +36,7 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?
       ) : (
         items.length > 0 && (
           <CardCarousel
+            autoScroll
             labels={{
               previous: t(siteText, 'news_gallery_previous', lang),
               next: t(siteText, 'news_gallery_next', lang),
