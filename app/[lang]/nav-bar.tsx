@@ -18,11 +18,11 @@ import {
   Stack,
 } from '@chakra-ui/react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useEffect, useState } from 'react';
 import { LuArrowUpRight, LuChevronDown, LuLanguages, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
-import { startNavigationLoading } from '@/components/loading-screen';
+import { navigateToLocale } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
 import { thaiLanguageKey } from '@/lib/i18n';
 
@@ -228,7 +228,6 @@ function ContactButton({
 
 function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname: string }) {
   const { resolvedTheme, setTheme } = useTheme();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const { label, themeLabel, lightLabel, darkLabel, languageLabel, lang, languages } = settings;
   const themes = [
@@ -256,15 +255,10 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
     }
     if (locale === lang) return;
     setOpen(false);
-    // Covers the page until the new language's page is shown
-    startNavigationLoading(locale, () => router.push(pathFor(locale)));
+    navigateToLocale(pathFor(locale));
   };
 
-  // Start loading the other languages as soon as the menu opens, so switching is quicker
-  const onOpenChange = (next: boolean) => {
-    setOpen(next);
-    if (next) languages.filter((l) => l.locale !== lang).forEach((l) => router.prefetch(pathFor(l.locale)));
-  };
+  const onOpenChange = (next: boolean) => setOpen(next);
 
   return (
     <Popover.Root

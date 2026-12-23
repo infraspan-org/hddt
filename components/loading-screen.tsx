@@ -123,6 +123,26 @@ export function startNavigationLoading(targetLang: string, navigate: () => void)
   setTimeout(navigate, FADE_IN_MS + 50);
 }
 
+// Set in sessionStorage while a language switch loads the next page, so that page starts with the screen up
+export const languageSwitchKey = 'hddt:language-switch';
+
+// Every locale is a separate root layout instance, so moving between them is always a full page load: soft navigations
+// kept the previous locale's tree around and its Emotion global styles could be removed from under the visible page,
+// leaving it unstyled until refresh. The loading screen only covers a change of language (e.g. Thai to English),
+// not a change of country within the same language.
+export function navigateToLocale(path: string, replace = false) {
+  const go = () => (replace ? location.replace(path) : location.assign(path));
+  const [, targetLocale] = path.split('/');
+  const [, currentLocale] = location.pathname.split('/');
+  if (targetLocale.split('-')[0] === currentLocale.split('-')[0]) return go();
+  try {
+    sessionStorage.setItem(languageSwitchKey, '1');
+  } catch {
+    // The next page just loads without the screen
+  }
+  startNavigationLoading(targetLocale, go);
+}
+
 export function NavigationLoadingScreen({ lang }: { lang: string }) {
   const pending = useSyncExternalStore(
     subscribe,
@@ -135,6 +155,34 @@ export function NavigationLoadingScreen({ lang }: { lang: string }) {
   const [arrived, setArrived] = useState(false);
   if (active && !mounted) setMounted(true);
   if (pending === lang && !arrived) setArrived(true);
+
+  // A page loaded by a language switch starts with the screen up (LocaleRedirectScreen) and hands over to this one
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(languageSwitchKey) === null) return;
+      sessionStorage.removeItem(languageSwitchKey);
+    } catch {
+      return;
+    }
+    startedAt = Date.now();
+    setPendingLang(lang);
+  }, [lang]);
+
+  // Coming back to this page from the browser's back/forward cache after a switch started: don't leave the screen up
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setPendingLang(null);
+        try {
+          sessionStorage.removeItem(languageSwitchKey);
+        } catch {
+          // Nothing to clear
+        }
+      }
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   // Drop it when this page gets hidden, so it doesn't reappear when navigating back
   useEffect(

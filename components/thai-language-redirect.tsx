@@ -1,9 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useSyncExternalStore } from 'react';
-import { locales, marketOf, thaiLanguageKey } from '@/lib/i18n';
-import { localeRedirectFlag, startNavigationLoading } from './loading-screen';
+import { hasLocale, locales, marketOf, thaiLanguageKey } from '@/lib/i18n';
+import { languageSwitchKey, localeRedirectFlag, navigateToLocale } from './loading-screen';
 
 // Thailand visitors who picked a language in the settings menu get it on every Thailand page, however they arrive,
 // without the other language ever showing. Each way of arriving needs its own handling:
@@ -29,8 +28,11 @@ function savedLanguagePath(path: string): { locale: string; path: string } | nul
 // Same check as savedLanguagePath. Shows LocaleRedirectScreen (loading-screen.tsx) until the redirect takes over,
 // or some time after the page has loaded in case it never happens.
 const script = `(function(){try{
-var thai=${JSON.stringify(thaiLocales)},current=location.pathname.split('/')[1],saved=localStorage.getItem(${JSON.stringify(thaiLanguageKey)}),html=document.documentElement;
+var html=document.documentElement;
+if(sessionStorage.getItem(${JSON.stringify(languageSwitchKey)})===null){
+var thai=${JSON.stringify(thaiLocales)},current=location.pathname.split('/')[1],saved=localStorage.getItem(${JSON.stringify(thaiLanguageKey)});
 if(thai.indexOf(current)<0||thai.indexOf(saved)<0||saved===current)return;
+}
 window.${localeRedirectFlag}=true;
 html.setAttribute('data-locale-redirect','');
 window.addEventListener('load',function(){setTimeout(function(){window.${localeRedirectFlag}=false;html.removeAttribute('data-locale-redirect')},10000)});
@@ -39,14 +41,11 @@ window.addEventListener('load',function(){setTimeout(function(){window.${localeR
 const noop = () => () => {};
 
 // Goes to `path`, or to the saved Thailand language behind the loading screen
-export function navigateInSavedLanguage(router: ReturnType<typeof useRouter>, path: string) {
-  const redirect = savedLanguagePath(path);
-  if (redirect) startNavigationLoading(redirect.locale, () => router.push(redirect.path));
-  else router.push(path);
+export function navigateInSavedLanguage(path: string) {
+  navigateToLocale(savedLanguagePath(path)?.path ?? path);
 }
 
 export function ThaiLanguageRedirect({ lang }: { lang: string }) {
-  const router = useRouter();
   // The script only matters in the HTML from the server. It's kept while hydrating so the markup matches, and never
   // created by the browser on client-side navigations (React warns about that, and it wouldn't run anyway).
   const serverHtml = useSyncExternalStore(
@@ -57,10 +56,8 @@ export function ThaiLanguageRedirect({ lang }: { lang: string }) {
 
   useEffect(() => {
     const redirect = savedLanguagePath(location.pathname);
-    if (redirect) {
-      startNavigationLoading(redirect.locale, () => router.replace(redirect.path + location.search + location.hash));
-    }
-  }, [lang, router]);
+    if (redirect) navigateToLocale(redirect.path + location.search + location.hash, true);
+  }, [lang]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -71,15 +68,17 @@ export function ThaiLanguageRedirect({ lang }: { lang: string }) {
       if (link.target && link.target !== '_self') return;
       const url = new URL(link.href);
       if (url.origin !== location.origin) return;
+      const [, linkLocale] = url.pathname.split('/');
       const redirect = savedLanguagePath(url.pathname);
-      if (!redirect) return;
+      const locale = redirect?.locale ?? linkLocale;
+      if (!hasLocale(locale) || locale === lang) return;
       // Runs before next/link's own handler (capture phase), which skips the click once it's prevented
       event.preventDefault();
-      startNavigationLoading(redirect.locale, () => router.push(redirect.path + url.search + url.hash));
+      navigateToLocale((redirect?.path ?? url.pathname) + url.search + url.hash);
     };
     window.addEventListener('click', onClick, true);
     return () => window.removeEventListener('click', onClick, true);
-  }, [router]);
+  }, [lang]);
 
   return serverHtml ? <script dangerouslySetInnerHTML={{ __html: script }} /> : null;
 }

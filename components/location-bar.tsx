@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { ActionBar, Button, NativeSelect, Portal, Text } from '@chakra-ui/react';
 import { geoCookie, hasLocale, legacyFlag, marketOf, pickLocaleForCountry, type Locale } from '@/lib/i18n';
 import { fill } from '@/lib/template';
@@ -57,7 +57,6 @@ export function LocationBar({
   text: LocationBarText;
   countries: Record<LocationBarCountry, string>;
 }) {
-  const router = useRouter();
   const pathname = usePathname();
   const [banner, setBanner] = useState<Banner | null>(null);
   const [selected, setSelected] = useState(marketOf(lang));
@@ -73,7 +72,7 @@ export function LocationBar({
     setBanner(null);
     if (locale === lang) return;
     const rest = pathname.split('/').slice(2).join('/');
-    navigateInSavedLanguage(router, `/${locale}${rest ? `/${rest}` : ''}`);
+    navigateInSavedLanguage(`/${locale}${rest ? `/${rest}` : ''}`);
   };
 
   const goToCountry = (country: string) =>
