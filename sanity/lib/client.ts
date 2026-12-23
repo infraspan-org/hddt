@@ -9,12 +9,15 @@ export const client = createClient({
   useCdn: false,
 });
 
+// `next dev` doesn't call Sanity (the queries use sample data instead). Set SANITY_IN_DEV=true to call it anyway.
+export const skipSanity = process.env.NODE_ENV === 'development' && process.env.SANITY_IN_DEV !== 'true';
+
 // Fetch with cache tags so the revalidate webhook can refresh affected pages
 export async function sanityFetch<T>(
   query: string,
   params: Record<string, unknown> = {},
   tags: string[] = ['sanity']
 ): Promise<T> {
-  if (!projectId) return null as T;
+  if (!projectId || skipSanity) return null as T;
   return client.fetch<T>(query, params, { next: { tags } });
 }

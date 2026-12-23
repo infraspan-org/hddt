@@ -265,6 +265,37 @@ export const site_text = defineType({
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),
     text(
+      'news_page_heading',
+      'Heading with country',
+      'news',
+      'Large title at the top of the News page. Use {country} for the country name, e.g. "News in {country}".'
+    ),
+    text('news_filter_label', 'Category filter label', 'news', 'Label shown above the category dropdown.'),
+    text('news_filter_all', 'Category filter: All', 'news', 'Dropdown option that shows every category.'),
+    text('news_category_hdd_crossings', 'Category: HDD Crossings', 'news', 'Name of the category.'),
+    text('news_category_hddt_social', 'Category: HDDT Social', 'news', 'Name of the category.'),
+    text(
+      'news_go_australia',
+      'Link: Australia news',
+      'news',
+      'Link to the Australia News page, e.g. "Go to Australia News".'
+    ),
+    text(
+      'news_go_thailand',
+      'Link: Thailand news',
+      'news',
+      'Link to the Thailand News page, e.g. "Go to Thailand News".'
+    ),
+    text('news_go_guyana', 'Link: Guyana news', 'news', 'Link to the Guyana News page, e.g. "Go to Guyana News".'),
+    text(
+      'news_showing_count',
+      'Showing count',
+      'news',
+      'Text above the articles. Use {n} for the number shown and {total} for all articles, e.g. "Showing {n} of {total} articles."'
+    ),
+    text('news_card_link', 'Card link', 'news', 'Link at the bottom of each article card, e.g. "Read more".'),
+    text('news_show_more', 'Show more button', 'news', 'Button under the articles that shows the rest of them.'),
+    text(
       'meta_site_name',
       'Site name',
       'seo',

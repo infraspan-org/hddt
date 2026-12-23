@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Fragment, Suspense } from 'react';
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
+import { fill } from '@/lib/template';
 import { getSiteText, t, type SiteText, type SiteTextKey } from '@/sanity/lib/siteText';
 
 // Hrefs are paths without the locale, e.g. '/projects'.
@@ -14,13 +15,25 @@ type Props = {
   crumbs: Crumb[];
   bulletKey: SiteTextKey;
   // Literal heading text, or a Site text key
-  heading: { textKey: SiteTextKey } | { text: string };
+  // `fill` replaces {placeholders} in the text with other Site text values
+  heading: { textKey: SiteTextKey; fill?: Record<string, SiteTextKey> } | { text: string };
   // Extra content shown under the heading, in the same section
   children?: React.ReactNode;
 };
 
-const text = (siteText: SiteText | undefined, lang: string, value: { textKey: SiteTextKey } | { text: string }) =>
-  'textKey' in value ? t(siteText, value.textKey, lang) : value.text;
+const text = (
+  siteText: SiteText | undefined,
+  lang: string,
+  value: { textKey: SiteTextKey; fill?: Record<string, SiteTextKey> } | { text: string }
+) => {
+  if (!('textKey' in value)) return value.text;
+  const label = t(siteText, value.textKey, lang);
+  if (!value.fill) return label;
+  return fill(
+    label,
+    Object.fromEntries(Object.entries(value.fill).map(([name, key]) => [name, t(siteText, key, lang)]))
+  );
+};
 
 function PageHeaderContent({
   lang,

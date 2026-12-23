@@ -10,11 +10,12 @@ export type NewsSummary = {
   title: Localized;
   excerpt: Localized;
   published_at: string;
+  category: 'hdd_crossings' | 'hddt_social' | null;
+  image: string | null;
 };
 
 export type NewsArticle = NewsSummary & {
   markets: string[] | null;
-  image: string | null;
   body: Record<string, import('next-sanity').PortableTextBlock[] | null> | null;
 };
 
@@ -115,22 +116,82 @@ export async function getAboutPage(market: string): Promise<AboutPage | null> {
   }
 }
 
+// Only used by `next dev` (Sanity isn't called there, or can't be reached), so the News pages can be developed offline
+const devSampleNews = (market: string): NewsArticle[] =>
+  (
+    [
+      ['Crossing completed beneath the river ahead of schedule', 'hdd_crossings', '2026-12-18', ['#0f766e', '#134e4a']],
+      ['Team celebrates a year without lost-time injuries', 'hddt_social', '2026-12-02', ['#b45309', '#78350f']],
+      ['New maxi rig joins the fleet for long-distance bores', 'hdd_crossings', '2026-11-20', ['#1d4ed8', '#1e3a8a']],
+      ['Community day: crews volunteer at the local school', 'hddt_social', '2026-11-05', ['#7c3aed', '#4c1d95']],
+      [
+        'Pipeline crossing under a major highway, a long title to check how the card wraps',
+        'hdd_crossings',
+        '2026-10-14',
+        ['#be123c', '#881337'],
+      ],
+      ['Annual safety awards night', 'hddt_social', '2026-09-28', ['#15803d', '#14532d']],
+      [
+        'Telecom conduit installed across wetland without surface disturbance',
+        'hdd_crossings',
+        '2026-09-09',
+        ['#0369a1', '#0c4a6e'],
+      ],
+    ] as const
+  ).map(([title, category, date, [from, to]], i) => ({
+    _id: `dev-sample-news-${i + 1}`,
+    slug: `sample-news-${i + 1}`,
+    title: { en: title, th: `(TH) ${title}` },
+    excerpt: { en: `Sample excerpt for "${title}". Lorem ipsum dolor sit amet, consectetur adipiscing elit.` },
+    published_at: `${date}T00:00:00Z`,
+    category,
+    image: i === 3 ? null : sampleImage(from, to),
+    markets: [market],
+    body: {
+      en: [
+        {
+          _type: 'block',
+          _key: `dev-sample-block-${i + 1}`,
+          style: 'normal',
+          markDefs: [],
+          children: [
+            {
+              _type: 'span',
+              _key: `dev-sample-span-${i + 1}`,
+              marks: [],
+              text: 'Sample article body. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+            },
+          ],
+        },
+      ],
+    },
+  }));
+
+const devNewsFallback = <T>(value: T | null, sample: () => T): T | null =>
+  value ?? (process.env.NODE_ENV === 'development' ? sample() : null);
+
 // Every query filters on `$market in markets` so content never leaks to other countries
 export const getNewsList = (market: string) =>
-  listOrEmpty('news', () =>
-    sanityFetch<NewsSummary[]>(
-      `*[_type == "news_post" && defined(slug.current) && $market in markets]
+  listOrEmpty('news', async () =>
+    devNewsFallback<NewsSummary[]>(
+      await sanityFetch<NewsSummary[] | null>(
+        `*[_type == "news_post" && defined(slug.current) && $market in markets]
         | order(published_at desc)
-        {_id, "slug": slug.current, title, excerpt, published_at}`,
-      { market }
+        {_id, "slug": slug.current, title, excerpt, published_at, category, "image": main_image.asset->url}`,
+        { market }
+      ),
+      () => devSampleNews(market)
     )
   );
 
-export const getNewsArticle = (market: string, slug: string) =>
-  sanityFetch<NewsArticle | null>(
-    `*[_type == "news_post" && slug.current == $slug && $market in markets][0]
-      {_id, "slug": slug.current, title, excerpt, published_at, body, markets, "image": main_image.asset->url}`,
-    { market, slug }
+export const getNewsArticle = async (market: string, slug: string) =>
+  devNewsFallback(
+    await sanityFetch<NewsArticle | null>(
+      `*[_type == "news_post" && slug.current == $slug && $market in markets][0]
+      {_id, "slug": slug.current, title, excerpt, published_at, category, body, markets, "image": main_image.asset->url}`,
+      { market, slug }
+    ),
+    () => devSampleNews(market).find((post) => post.slug === slug) ?? null
   );
 
 // For the sitemap: every post with the markets it is published for
@@ -188,7 +249,7 @@ export async function getFeaturedProjects(market: string): Promise<FeaturedProje
         {_id, "slug": slug.current, title, markets, featured_rank, "image": main_image.asset->url}`,
       { market }
     );
-    return projects ?? [];
+    return projects ?? (process.env.NODE_ENV === 'development' ? devSampleProjects(market) : []);
   } catch (error) {
     // Let Next.js handle its own errors, e.g. requests cancelled at the end of a prerender
     unstable_rethrow(error);
