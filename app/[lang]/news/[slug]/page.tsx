@@ -9,9 +9,7 @@ import { LuArrowLeft } from 'react-icons/lu';
 import { CopyLinkButton } from '@/components/copy-link-button';
 import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
-import { marketOf } from '@/lib/i18n';
 import { pageMetadata } from '@/lib/metadata';
-import { localesForMarkets } from '@/lib/routes';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getNewsArticle } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
@@ -21,7 +19,7 @@ import { NewsGallery } from './news-gallery';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/news/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
-  const post = await getNewsArticle(marketOf(lang), slug);
+  const post = await getNewsArticle(slug);
   if (!post) return {};
   return pageMetadata({
     lang,
@@ -30,15 +28,13 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/news/[slug
     description: localize(post.excerpt, lang),
     image: post.image,
     type: 'article',
-    available: localesForMarkets(post.markets),
     publishedTime: post.published_at,
   });
 }
 
 async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'params'>) {
   const { lang, slug } = await params;
-  const [post, siteText] = await Promise.all([getNewsArticle(marketOf(lang), slug), getSiteText()]);
-  // Also covers posts published for other markets only
+  const [post, siteText] = await Promise.all([getNewsArticle(slug), getSiteText()]);
   if (!post) notFound();
 
   const title = localize(post.title, lang);

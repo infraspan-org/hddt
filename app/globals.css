@@ -16,7 +16,7 @@ html[data-locale-redirect] {
   overflow: hidden;
 }
 
-/* Covers the page while it redirects to the visitor's saved Thailand language (app/[lang]/layout.tsx) */
+/* Covers the page while it opens after a language switch (components/loading-screen.tsx) */
 #locale-redirect-screen {
   display: none;
 }

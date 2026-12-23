@@ -11,7 +11,7 @@ export type NewsCategory = keyof typeof categoryKeys;
 // Chakra colour palette of each category badge
 export const categoryPalettes: Record<NewsCategory, string> = { hdd_crossings: 'orange', hddt_social: 'blue' };
 
-// e.g. "18 December 2026"; th-th uses Thai month names and the Buddhist year
+// e.g. "18 December 2026"; "th" uses Thai month names and the Buddhist year
 export const formatNewsDate = (lang: string, date: string) =>
   new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(date)

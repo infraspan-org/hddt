@@ -1,0 +1,51 @@
+import { defineField, defineType } from 'sanity';
+
+// Every country we operate in. Adding one here adds it to the Locations menu, the footer, the home page map
+// and gives it a /locations/<slug> page. Projects pick one country.
+export const country = defineType({
+  name: 'country',
+  title: 'Country',
+  type: 'document',
+  fields: [
+    defineField({ name: 'name', type: 'localized_string', validation: (r) => r.required() }),
+    defineField({
+      name: 'slug',
+      description: 'Used in the page address, e.g. "australia" gives /en/locations/australia.',
+      type: 'slug',
+      options: { source: 'name.en' },
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'order',
+      description: 'Countries are listed from the lowest number to the highest.',
+      type: 'number',
+      initialValue: 10,
+    }),
+    defineField({
+      name: 'map_x',
+      title: 'Map marker: distance from the left (%)',
+      description: 'Where the marker sits on the world map on the home page. 0 is the far left, 100 the far right.',
+      type: 'number',
+      validation: (r) => r.min(0).max(100),
+    }),
+    defineField({
+      name: 'map_y',
+      title: 'Map marker: distance from the top (%)',
+      description: '0 is the top of the map, 100 the bottom.',
+      type: 'number',
+      validation: (r) => r.min(0).max(100),
+    }),
+    defineField({
+      name: 'map_label_above',
+      title: 'Show the name above the marker',
+      description: 'Turn on if the name would otherwise overlap something below the marker.',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({ name: 'image', type: 'image', options: { hotspot: true } }),
+    defineField({ name: 'summary', type: 'localized_text' }),
+    defineField({ name: 'content', title: 'Details', type: 'localized_blocks' }),
+  ],
+  orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
+  preview: { select: { title: 'name.en', media: 'image' } },
+});

@@ -1,34 +1,11 @@
 import { defineField, defineType } from 'sanity';
-import { markets } from './markets';
 
-// One document per country. The page heading and description are in Site text (About us fields).
+// A single page for the whole site. The page heading and description are in Site text (About us fields).
 export const about_page = defineType({
   name: 'about_page',
   title: 'About Us page',
   type: 'document',
   fields: [
-    defineField({
-      name: 'market',
-      title: 'Country',
-      description: 'The country site this About Us content is shown on. Create one per country.',
-      type: 'string',
-      options: { list: markets, layout: 'radio' },
-      validation: (r) =>
-        r.required().custom(async (market, context) => {
-          if (!market) return true;
-          const id = context.document!._id.replace(/^drafts\./, '');
-          const taken = await context
-            .getClient({ apiVersion: '2026-12-01' })
-            .fetch<boolean>(
-              `count(*[_type == "about_page" && market == $market && !(_id in [$id, "drafts." + $id])]) > 0`,
-              {
-                market,
-                id,
-              }
-            );
-          return taken ? 'There is already an About Us page for this country.' : true;
-        }),
-    }),
     defineField({
       name: 'tabs',
       title: 'Timeline',
@@ -58,7 +35,7 @@ export const about_page = defineType({
       name: 'capabilities',
       title: 'Capabilities',
       description:
-        'Up to three capabilities for this country, in order. Shown as cards on the home page and as a list on the About Us page.',
+        'Up to three capabilities in order. Shown as cards on the home page and as a list on the About Us page.',
       type: 'array',
       of: [
         {
@@ -91,5 +68,5 @@ export const about_page = defineType({
       validation: (r) => r.max(3),
     }),
   ],
-  preview: { select: { market: 'market' }, prepare: ({ market }) => ({ title: `About Us (${market ?? '?'})` }) },
+  preview: { prepare: () => ({ title: 'About Us' }) },
 });

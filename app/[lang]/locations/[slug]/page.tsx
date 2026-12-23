@@ -1,0 +1,89 @@
+import { Box, Flex, Heading, Link as ChakraLink, Text } from '@chakra-ui/react';
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { RichText } from '@/components/rich-text';
+import { Section } from '@/components/section';
+import { pageMetadata } from '@/lib/metadata';
+import { localize, localizeBlocks } from '@/sanity/lib/localize';
+import { getCountry, getProjects } from '@/sanity/lib/queries';
+import { getSiteText, t } from '@/sanity/lib/siteText';
+import { PageHeader } from '../../page-header';
+
+export async function generateMetadata({ params }: PageProps<'/[lang]/locations/[slug]'>): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const country = await getCountry(slug);
+  if (!country) return {};
+  return pageMetadata({
+    lang,
+    path: `/locations/${slug}`,
+    title: localize(country.name, lang),
+    description: localize(country.summary, lang),
+    image: country.image,
+  });
+}
+
+async function CountryProjects({ lang, slug }: { lang: string; slug: string }) {
+  const [projects, siteText] = await Promise.all([getProjects(slug), getSiteText()]);
+  if (projects.length === 0) return null;
+  return (
+    <Flex direction="column" gap="3" mt="10">
+      <Heading as="h2" size="xl">
+        {t(siteText, 'nav_projects', lang)}
+      </Heading>
+      {projects.map((project) => (
+        <ChakraLink asChild key={project._id} fontWeight="bold" w="fit-content">
+          <Link href={`/${lang}/projects/${project.slug}`}>{localize(project.title, lang)}</Link>
+        </ChakraLink>
+      ))}
+    </Flex>
+  );
+}
+
+async function CountryDetail({ params }: Pick<PageProps<'/[lang]/locations/[slug]'>, 'params'>) {
+  const { lang, slug } = await params;
+  const country = await getCountry(slug);
+  if (!country) notFound();
+  const name = localize(country.name, lang);
+  const summary = localize(country.summary, lang);
+
+  return (
+    <main>
+      <PageHeader
+        params={params}
+        crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_locations' }, { text: name }]}
+        bulletKey="home_locations_bullet"
+        heading={{ text: name }}
+      >
+        {summary && (
+          <Text fontSize="2xl" mt={{ base: '6', md: '8' }}>
+            {summary}
+          </Text>
+        )}
+      </PageHeader>
+      <Section contentProps={{ direction: 'column', pb: { base: 14, sm: 20 } }}>
+        {country.image && (
+          <Box position="relative" aspectRatio={16 / 9} rounded="lg" overflow="hidden" mb="8">
+            <Image src={country.image} alt="" fill sizes="100vw" style={{ objectFit: 'cover' }} priority />
+          </Box>
+        )}
+        <Box fontSize={{ base: 'lg', md: 'xl' }} lineHeight="tall">
+          <RichText value={localizeBlocks(country.content, lang)} />
+        </Box>
+        <Suspense>
+          <CountryProjects lang={lang} slug={slug} />
+        </Suspense>
+      </Section>
+    </main>
+  );
+}
+
+export default function LocationPage(props: PageProps<'/[lang]/locations/[slug]'>) {
+  return (
+    <Suspense>
+      <CountryDetail params={props.params} />
+    </Suspense>
+  );
+}

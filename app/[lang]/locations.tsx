@@ -4,25 +4,14 @@ import { Suspense } from 'react';
 import { LuArrowUpRight } from 'react-icons/lu';
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
-import { marketOf } from '@/lib/i18n';
-import { operationItems } from '@/lib/routes';
+import { localize } from '@/sanity/lib/localize';
+import { getCountries, type Country } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
-// Marker positions in the 900 x 374 viewBox of /world-map.svg
+// Marker positions are percentages of the 900 x 374 /world-map.svg
 const MAP = { width: 900, height: 374 };
-const MARKERS: Record<string, { x: number; y: number; labelAbove: boolean }> = {
-  AU: { x: 785, y: 272.5, labelAbove: false },
-  TH: { x: 702.5, y: 172.5, labelAbove: true },
-  GY: { x: 302.5, y: 197.5, labelAbove: true },
-};
 
-// Country home page. Thailand keeps the visitor's language if they are already on a Thai site.
-const hrefFor = (country: string, lang: string) => {
-  if (marketOf(lang) === country) return `/${lang}`;
-  return `/en-${country.toLowerCase()}`;
-};
-
-type Location = { country: string; name: string; href: string };
+type Location = { slug: string; name: string; href: string; x: number | null; y: number | null; labelAbove: boolean };
 
 // Concentric circles of a map marker, centred on the marker's position
 function Layer({ size, bg, grow }: { size: BoxProps['boxSize']; bg: string; grow?: boolean }) {
@@ -65,18 +54,18 @@ function WorldMap({ locations, label }: { locations: Location[]; label: string }
           maskRepeat: 'no-repeat',
         }}
       />
-      {locations.map(({ country, name, href }) => {
-        const { x, y, labelAbove } = MARKERS[country];
+      {locations.map(({ slug, name, href, x, y, labelAbove }) => {
+        if (x === null || y === null) return null;
         const position = {
           position: 'absolute' as const,
-          left: `${(x / MAP.width) * 100}%`,
-          top: `${(y / MAP.height) * 100}%`,
+          left: `${x}%`,
+          top: `${y}%`,
           boxSize: '0',
         };
         return (
           <ChakraLink
             asChild
-            key={country}
+            key={slug}
             className="group"
             {...position}
             color="inherit"
@@ -151,11 +140,22 @@ function LocationCard({ location, index, region }: { location: Location; index: 
   );
 }
 
-function LocationsContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
-  const locations: Location[] = operationItems.map(({ country, key }) => ({
-    country,
-    name: t(siteText, key, lang),
-    href: hrefFor(country, lang),
+function LocationsContent({
+  lang,
+  siteText,
+  countries = [],
+}: {
+  lang: string;
+  siteText?: SiteText;
+  countries?: Country[];
+}) {
+  const locations: Location[] = countries.map((country) => ({
+    slug: country.slug,
+    name: localize(country.name, lang, country.slug),
+    href: `/${lang}/locations/${country.slug}`,
+    x: country.mapX,
+    y: country.mapY,
+    labelAbove: country.labelAbove ?? false,
   }));
   return (
     <Section id="locations" contentProps={{ direction: 'column', gap: { base: 7, md: 10 }, py: { base: 14, sm: 20 } }}>
@@ -171,7 +171,7 @@ function LocationsContent({ lang, siteText }: { lang: string; siteText?: SiteTex
       <Flex direction={{ base: 'column', md: 'row' }} gap="4">
         {locations.map((location, index) => (
           <LocationCard
-            key={location.country}
+            key={location.slug}
             location={location}
             index={index}
             region={t(siteText, 'home_locations_region', lang)}
@@ -183,7 +183,8 @@ function LocationsContent({ lang, siteText }: { lang: string; siteText?: SiteTex
 }
 
 async function CmsLocations({ lang }: { lang: string }) {
-  return <LocationsContent lang={lang} siteText={await getSiteText()} />;
+  const [siteText, countries] = await Promise.all([getSiteText(), getCountries()]);
+  return <LocationsContent lang={lang} siteText={siteText} countries={countries} />;
 }
 
 export function Locations({ lang }: { lang: string }) {

@@ -20,7 +20,6 @@ export type NewsSummary = {
 };
 
 export type NewsArticle = NewsSummary & {
-  markets: string[] | null;
   // Per language. Image blocks come with their `url`.
   body: LocalizedBlocks;
   gallery: { _key: string; url: string; caption: Localized }[] | null;
@@ -34,15 +33,15 @@ export type ProjectSummary = {
 };
 
 export type Project = ProjectSummary & {
-  markets: string[] | null;
   image: string | null;
+  country: { slug: string; name: Localized } | null;
 };
 
 export type FeaturedProject = {
   _id: string;
   slug: string;
   title: Localized;
-  markets: string[] | null;
+  country: { name: Localized } | null;
   featured_rank: number;
   image: string | null;
 };
@@ -137,14 +136,13 @@ const devSampleAboutPage = (): AboutPage => ({
 });
 
 // Never throws: if Sanity is down the page just shows no timeline
-export async function getAboutPage(market: string): Promise<AboutPage | null> {
+export async function getAboutPage(): Promise<AboutPage | null> {
   try {
     const page = await sanityFetch<AboutPage | null>(
-      `*[_type == "about_page" && market == $market][0]{
+      `*[_type == "about_page"][0]{
         "tabs": tabs[]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}},
         "capabilities": capabilities[0...3]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}}
-      }`,
-      { market }
+      }`
     );
     return page ?? (process.env.NODE_ENV === 'development' ? devSampleAboutPage() : null);
   } catch (error) {
@@ -195,7 +193,7 @@ const devSampleGallery = (n: number) =>
   }));
 
 // Only used by `next dev` (Sanity isn't called there, or can't be reached), so the News pages can be developed offline
-const devSampleNews = (market: string): NewsArticle[] =>
+const devSampleNews = (): NewsArticle[] =>
   (
     [
       ['Crossing completed beneath the river ahead of schedule', 'hdd_crossings', '2026-12-18', ['#0f766e', '#134e4a']],
@@ -224,7 +222,6 @@ const devSampleNews = (market: string): NewsArticle[] =>
     published_at: `${date}T00:00:00Z`,
     category,
     image: i === 3 ? null : sampleImage(from, to),
-    markets: [market],
     body: { en: devSampleBody(i + 1) },
     // The second post has no gallery, to check the page without one
     gallery: i === 1 ? null : devSampleGallery(i + 1),
@@ -233,67 +230,67 @@ const devSampleNews = (market: string): NewsArticle[] =>
 const devNewsFallback = <T>(value: T | null, sample: () => T): T | null =>
   value ?? (process.env.NODE_ENV === 'development' ? sample() : null);
 
-// Every query filters on `$market in markets` so content never leaks to other countries
-export const getNewsList = (market: string) =>
+export const getNewsList = () =>
   listOrEmpty('news', async () =>
     devNewsFallback<NewsSummary[]>(
       await sanityFetch<NewsSummary[] | null>(
-        `*[_type == "news_post" && defined(slug.current) && $market in markets]
+        `*[_type == "news_post" && defined(slug.current)]
         | order(published_at desc)
-        {_id, "slug": slug.current, title, excerpt, published_at, category, "image": main_image.asset->url}`,
-        { market }
+        {_id, "slug": slug.current, title, excerpt, published_at, category, "image": main_image.asset->url}`
       ),
-      () => devSampleNews(market)
+      () => devSampleNews()
     )
   );
 
-export const getNewsArticle = async (market: string, slug: string) =>
+export const getNewsArticle = async (slug: string) =>
   devNewsFallback(
     await sanityFetch<NewsArticle | null>(
-      `*[_type == "news_post" && slug.current == $slug && $market in markets][0]{
-        _id, "slug": slug.current, title, excerpt, published_at, category, markets,
+      `*[_type == "news_post" && slug.current == $slug][0]{
+        _id, "slug": slug.current, title, excerpt, published_at, category,
         "image": main_image.asset->url,
         "body": ${localizedBlocks('body')},
         "gallery": images[defined(asset)]{_key, "url": asset->url, caption}
       }`,
-      { market, slug }
+      { slug }
     ),
-    () => devSampleNews(market).find((post) => post.slug === slug) ?? null
+    () => devSampleNews().find((post) => post.slug === slug) ?? null
   );
 
-// For the sitemap: every post with the markets it is published for
+// For the sitemap
 export const getNewsForSitemap = () =>
-  sanityFetch<{ slug: string; markets: string[] | null; updatedAt: string }[]>(
+  sanityFetch<{ slug: string; updatedAt: string }[]>(
     `*[_type == "news_post" && defined(slug.current)]
-      {"slug": slug.current, markets, "updatedAt": _updatedAt}`
+      {"slug": slug.current, "updatedAt": _updatedAt}`
   );
 
-export const getProjects = (market: string) =>
+// Every project, or only the ones in the country with this slug
+export const getProjects = (countrySlug?: string) =>
   listOrEmpty('projects', () =>
     sanityFetch<ProjectSummary[]>(
-      `*[_type == "project" && defined(slug.current) && $market in markets]
+      `*[_type == "project" && defined(slug.current) && ($country == "" || country->slug.current == $country)]
         | order(_createdAt desc)
         {_id, "slug": slug.current, title, summary}`,
-      { market }
+      { country: countrySlug ?? '' }
     )
   );
 
-export const getProject = (market: string, slug: string) =>
+export const getProject = (slug: string) =>
   sanityFetch<Project | null>(
-    `*[_type == "project" && slug.current == $slug && $market in markets][0]
-      {_id, "slug": slug.current, title, summary, markets, "image": main_image.asset->url}`,
-    { market, slug }
+    `*[_type == "project" && slug.current == $slug][0]
+      {_id, "slug": slug.current, title, summary, "image": main_image.asset->url,
+       "country": country->{"slug": slug.current, "name": name}}`,
+    { slug }
   );
 
-// For the sitemap: every project with the markets it is published for
+// For the sitemap
 export const getProjectsForSitemap = () =>
-  sanityFetch<{ slug: string; markets: string[] | null; updatedAt: string }[]>(
+  sanityFetch<{ slug: string; updatedAt: string }[]>(
     `*[_type == "project" && defined(slug.current)]
-      {"slug": slug.current, markets, "updatedAt": _updatedAt}`
+      {"slug": slug.current, "updatedAt": _updatedAt}`
   );
 
 // Only used by `next dev` when Sanity can't be reached, so the layout can still be developed offline
-const devSampleProjects = (market: string): FeaturedProject[] =>
+const devSampleProjects = (): FeaturedProject[] =>
   [
     'Sample project one, a long title to check how the large card wraps',
     'Sample project two',
@@ -302,28 +299,81 @@ const devSampleProjects = (market: string): FeaturedProject[] =>
     _id: `dev-sample-${i + 1}`,
     slug: `sample-project-${i + 1}`,
     title: { en: title },
-    markets: [market],
+    country: null,
     featured_rank: i + 1,
     image: null,
   }));
 
 // Featured #1 to #3 for the home page. Never throws: if Sanity is down the section just shows no projects.
-export async function getFeaturedProjects(market: string): Promise<FeaturedProject[]> {
+export async function getFeaturedProjects(): Promise<FeaturedProject[]> {
   try {
     const projects = await sanityFetch<FeaturedProject[] | null>(
-      `*[_type == "project" && defined(slug.current) && $market in markets && featured_rank in [1, 2, 3]]
+      `*[_type == "project" && defined(slug.current) && featured_rank in [1, 2, 3]]
         | order(featured_rank asc)
-        {_id, "slug": slug.current, title, markets, featured_rank, "image": main_image.asset->url}`,
-      { market }
+        {_id, "slug": slug.current, title, "country": country->{name}, featured_rank, "image": main_image.asset->url}`
     );
-    return projects ?? (process.env.NODE_ENV === 'development' ? devSampleProjects(market) : []);
+    return projects ?? (process.env.NODE_ENV === 'development' ? devSampleProjects() : []);
   } catch (error) {
     // Let Next.js handle its own errors, e.g. requests cancelled at the end of a prerender
     unstable_rethrow(error);
     console.warn('Failed to load featured projects from Sanity', error instanceof Error ? error.message : error);
-    if (process.env.NODE_ENV === 'development') return devSampleProjects(market);
+    if (process.env.NODE_ENV === 'development') return devSampleProjects();
     // During a prerender this never resolves, so the failure isn't built into the page
     await connection();
     return [];
   }
 }
+
+export type Country = {
+  _id: string;
+  slug: string;
+  name: Localized;
+  // Marker position on the world map, in percent
+  mapX: number | null;
+  mapY: number | null;
+  labelAbove: boolean | null;
+  image: string | null;
+  summary: Localized;
+  content: LocalizedBlocks;
+};
+
+// Used until the countries are created in Sanity, so the menus and map are never empty
+const defaultCountries: Country[] = [
+  { slug: 'australia', name: 'Australia', mapX: 87.2, mapY: 72.9, labelAbove: false },
+  { slug: 'thailand', name: 'Thailand', mapX: 78, mapY: 46.1, labelAbove: true },
+  { slug: 'guyana', name: 'Guyana', mapX: 33.6, mapY: 52.9, labelAbove: true },
+].map(({ name, ...country }) => ({
+  ...country,
+  _id: `default-${country.slug}`,
+  name: { en: name, th: { Australia: 'ออสเตรเลีย', Thailand: 'ประเทศไทย', Guyana: 'กายอานา' }[name]! },
+  image: null,
+  summary: null,
+  content: null,
+}));
+
+const countryFields = `_id, "slug": slug.current, name, "mapX": map_x, "mapY": map_y, "labelAbove": map_label_above,
+  "image": image.asset->url, summary, "content": ${localizedBlocks('content')}`;
+
+export const getCountries = () =>
+  listOrEmpty('countries', async () => {
+    const countries = await sanityFetch<Country[] | null>(
+      `*[_type == "country" && defined(slug.current)] | order(order asc, name.en asc){${countryFields}}`
+    );
+    return countries?.length ? countries : defaultCountries;
+  });
+
+export async function getCountry(slug: string): Promise<Country | null> {
+  const country = await sanityFetch<Country | null>(
+    `*[_type == "country" && slug.current == $slug][0]{${countryFields}}`,
+    { slug }
+  );
+  return country ?? defaultCountries.find((c) => c.slug === slug) ?? null;
+}
+
+// For the sitemap
+export const getCountriesForSitemap = async () => {
+  const countries = await sanityFetch<{ slug: string; updatedAt: string }[] | null>(
+    `*[_type == "country" && defined(slug.current)]{"slug": slug.current, "updatedAt": _updatedAt}`
+  );
+  return countries?.length ? countries : defaultCountries.map(({ slug }) => ({ slug, updatedAt: undefined }));
+};

@@ -28,24 +28,24 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 
 ### Routing and locales
 
-- Every page lives under `app/[lang]/`. Supported locales: `en-au` (default), `en-th`, `th-th`, `en-gy` (always lowercase). The list is in `lib/i18n.ts`.
-- `proxy.ts` redirects paths without a locale (e.g. `/projects`) to the best one: saved `NEXT_LOCALE` cookie, then Vercel's country header, then `Accept-Language`, then `en-au`.
-- A locale has two parts: the language (`en`, `th`) and the market (`AU`, `TH`, `GY`). Text is stored per language. Content visibility is per market (`marketOf("th-th")` is `TH`).
+- Every page lives under `app/[lang]/`. Supported locales are languages only: `en` (default) and `th`. The list is in `lib/i18n.ts`.
+- `proxy.ts` redirects paths without a locale (e.g. `/projects`) to the saved `NEXT_LOCALE` cookie, then `Accept-Language`, then `en`. No location detection is used; the browser only remembers the language (cookie) and the theme. Old `/en-au`-style URLs redirect to `/en` or `/th`.
+- Countries are Sanity `country` documents, not routes. Each has a page at `/[lang]/locations/[slug]` and appears in the Locations menu, footer and home map. Editors can add more.
 - `/studio` and `/api` are excluded from the proxy.
 
 ### Old Thailand site (hddthailand.com)
 
-- The proxy redirects `hddthailand.com` (permanent 308) to `hddt.co/en-th` or `/th-th`, keeping the path where an equivalent page exists. The old-to-new URL map is `mapLegacyPath` in `lib/routes.ts`. Add old URLs there when the full list is available.
+- The proxy redirects `hddthailand.com` (permanent 308) to `hddt.co/th`, keeping the path where an equivalent page exists. The old-to-new URL map is `mapLegacyPath` in `lib/routes.ts`. Add old URLs there when the full list is available.
 - The old site is already indexed by Google, so keep redirects correct and don't switch the domain until the Thai pages have real content.
 
 ### Content (Sanity)
 
 - Editors work in Sanity Studio at `/studio`. Sanity provides the login, so there's no auth code to write.
 - Schemas are in `sanity/schemaTypes/`. Type and field names (the keys) are snake_case. Page text is per language (`en`, `th`). Use `localize(field, lang)` from `sanity/lib/localize.ts` for news and project content, which falls back to English.
-- News posts and projects have a required **Show in markets** field. Always query through `sanity/lib/queries.ts`, which filters on `$market in markets`, so Thai-only content never shows on other countries' routes.
+- News is global. Each project picks exactly one **country**, and the featured ranks (#1 to #3) are unique across all projects. Query through `sanity/lib/queries.ts`.
 - Menu labels and page headings come from the "Site text" document, which has one tab per page. Read them with `getSiteText()` and `t(siteText, key, lang)` from `sanity/lib/siteText.ts`. There's no fallback text: an empty value, or a failed Sanity request, shows the key (e.g. `nav_home`). To add a key, add the field with a `description` (where it appears on the page) and its tab in `site_text.ts`, and add the key to `SiteTextKey`.
 - Fetches use the `sanity` cache tag. A Sanity webhook calls `/api/revalidate` (header `x-revalidate-secret`) on publish.
-- If you add a page that depends on a market, also keep the sitemap (`app/sitemap.ts`) and `hreflang` alternates in sync. Only list the locales where the page exists, using `localeAlternates` and `localesForMarkets` in `lib/routes.ts`.
+- If you add a page, also add it to the sitemap (`app/sitemap.ts`) and use `pageMetadata` so `hreflang` alternates stay in sync.
 
 ### UI and theming (Chakra UI)
 
@@ -79,7 +79,7 @@ See `.env.example`. Set these in Vercel for preview and production:
 app/[lang]/        pages (home, projects, contact-us, news, news/[slug])
 app/studio/        embedded Sanity Studio
 app/api/revalidate Sanity webhook endpoint
-app/sitemap.ts     sitemap with per-market hreflang
+app/sitemap.ts     sitemap with hreflang
 components/ui/     Chakra provider and Emotion SSR registry
 components/        shared components (logo link)
 theme/             Chakra theme: colours, fonts, radii

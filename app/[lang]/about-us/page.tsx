@@ -4,7 +4,6 @@ import { Suspense } from 'react';
 import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
-import { marketOf } from '@/lib/i18n';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getAboutPage } from '@/sanity/lib/queries';
@@ -31,7 +30,7 @@ async function AboutIntro({ params }: Pick<PageProps<'/[lang]/about-us'>, 'param
 
 async function AboutStoryContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
   const { lang } = await params;
-  const about = await getAboutPage(marketOf(lang));
+  const about = await getAboutPage();
   const items = (about?.tabs ?? []).map((tab) => ({
     key: tab._key,
     title: localize(tab.title, lang),
@@ -43,7 +42,7 @@ async function AboutStoryContent({ params }: Pick<PageProps<'/[lang]/about-us'>,
 
 async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
   const { lang } = await params;
-  const [siteText, about] = await Promise.all([getSiteText(), getAboutPage(marketOf(lang))]);
+  const [siteText, about] = await Promise.all([getSiteText(), getAboutPage()]);
   const capabilities = (about?.capabilities ?? []).map((capability) => ({
     title: localize(capability.title, lang),
     image: capability.image,

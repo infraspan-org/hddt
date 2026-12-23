@@ -5,6 +5,7 @@ import {
   Box,
   Button,
   Container,
+  Drawer,
   Flex,
   HStack,
   Icon,
@@ -21,10 +22,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useEffect, useState } from 'react';
-import { LuLanguages, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
+import { LuGlobe, LuChevronDown, LuMenu, LuMoon, LuSun, LuX } from 'react-icons/lu';
 import { navigateToLocale } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
-import { thaiLanguageKey } from '@/lib/i18n';
 
 export type NavLinkData = { key: string; href: string; label: string };
 
@@ -122,7 +122,17 @@ function NavBarView({ home, links, locations, contact, settings, pathname }: Nav
                     fontWeight="normal"
                     _hover={{ textDecoration: 'underline' }}
                   >
-                    {locations.label}
+                    <HStack as="span" gap={1}>
+                      {locations.label}
+                      <Icon
+                        size="sm"
+                        transition="transform 0.2s"
+                        transform={locationsOpen ? 'rotate(180deg)' : 'none'}
+                        _motionReduce={{ transition: 'none' }}
+                      >
+                        <LuChevronDown />
+                      </Icon>
+                    </HStack>
                   </ChakraLink>
                 </Menu.Trigger>
                 <Portal>
@@ -203,8 +213,8 @@ function ContactButton({
       variant="solid"
       colorPalette="secondary"
       fontSize="md"
-      h={fullWidth ? '12' : undefined}
       w={fullWidth ? 'full' : undefined}
+      size={fullWidth ? 'lg' : 'sm'}
       {...style}
     >
       <Link href={contact.href} onClick={onClick}>
@@ -236,11 +246,6 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
   };
 
   const changeLanguage = (locale: string) => {
-    try {
-      localStorage.setItem(thaiLanguageKey, locale);
-    } catch {
-      // The choice just isn't remembered
-    }
     if (locale === lang) return;
     setOpen(false);
     navigateToLocale(pathFor(locale));
@@ -257,8 +262,8 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
       positioning={{ placement: 'bottom-end' }}
     >
       <Popover.Trigger asChild>
-        <IconButton size="sm" variant="ghost" colorPalette="secondary" aria-label={label}>
-          <LuLanguages />
+        <IconButton size="sm" variant="ghost" colorPalette="secondary" borderRadius="full" aria-label={label}>
+          <LuGlobe />
         </IconButton>
       </Popover.Trigger>
       <Portal>
@@ -266,12 +271,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
           <Popover.Content w="80">
             <Popover.Body>
               <Stack gap={5}>
-                <RadioCard.Root
-                  size="sm"
-                  variant="surface"
-                  colorPalette="secondary"
-                  value={lang === 'th-th' ? 'th-th' : 'en-th'}
-                >
+                <RadioCard.Root size="sm" variant="surface" colorPalette="secondary" value={lang}>
                   <RadioCard.Label>{languageLabel}</RadioCard.Label>
                   <SimpleGrid columns={2} gap={3}>
                     {languages.map(({ locale, label }) => (
@@ -344,45 +344,31 @@ function MobileMenu({
   const close = () => setOpen(false);
 
   return (
-    <Popover.Root
-      open={open}
-      onOpenChange={(e) => setOpen(e.open)}
-      positioning={{
-        strategy: 'fixed',
-        placement: 'bottom-start',
-        sameWidth: true,
-        offset: { mainAxis: 0 },
-        overflowPadding: 0,
-        // Anchor to the full-width header so the popover spans the viewport
-        getAnchorRect: () => ({ x: 0, y: 0, width: document.documentElement.clientWidth, height: 80 }),
-      }}
-    >
-      <Popover.Trigger asChild>
-        <IconButton size="sm" variant="ghost" colorPalette="secondary" aria-label="Menu">
+    <Drawer.Root open={open} onOpenChange={(e) => setOpen(e.open)} size="full" placement="end">
+      <Drawer.Trigger asChild>
+        <IconButton size="sm" variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Menu">
           <LuMenu />
         </IconButton>
-      </Popover.Trigger>
+      </Drawer.Trigger>
       <Portal>
-        <Popover.Positioner>
-          <Popover.Content
-            w="full"
-            maxW="none"
-            maxH="calc(100dvh - {sizes.20})"
-            overflowY="auto"
-            borderRadius="0"
-            boxShadow="none"
-            borderWidth="0"
-            borderBottomWidth="1px"
-            borderColor="border.muted"
-          >
-            <Popover.Body pt={3} px={5} pb={6}>
-              <Stack as="nav" aria-label="Main" gap={2}>
+        <Drawer.Backdrop />
+        <Drawer.Positioner>
+          <Drawer.Content>
+            <Drawer.Header justifyContent="flex-end" px={5} h={NAV_HEIGHT} flexShrink={0}>
+              <Drawer.CloseTrigger asChild position="static">
+                <IconButton size="sm" variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Close">
+                  <LuX />
+                </IconButton>
+              </Drawer.CloseTrigger>
+            </Drawer.Header>
+            <Drawer.Body display="flex" flexDirection="column" px={5} pt={3} pb={6}>
+              <Stack as="nav" aria-label="Main" gap={2} flex="1">
                 {links.map(({ key, href, label }) => (
                   <MobileNavLink key={key} href={href} active={isActive(href)} onClick={close}>
                     {label}
                   </MobileNavLink>
                 ))}
-                <Accordion.Root collapsible variant="plain">
+                <Accordion.Root collapsible defaultValue={['locations']} variant="plain">
                   <Accordion.Item value="locations" borderBottomWidth="0">
                     <Accordion.ItemTrigger
                       px={3}
@@ -397,6 +383,9 @@ function MobileMenu({
                       _hover={{ textDecoration: 'underline' }}
                     >
                       {locations.label}
+                      <Accordion.ItemIndicator>
+                        <LuChevronDown />
+                      </Accordion.ItemIndicator>
                     </Accordion.ItemTrigger>
                     <Accordion.ItemContent>
                       <Accordion.ItemBody pb={0} pt={2} pl={3}>
@@ -411,16 +400,15 @@ function MobileMenu({
                     </Accordion.ItemContent>
                   </Accordion.Item>
                 </Accordion.Root>
-                <ContactButton contact={contact} style={activeStyle(contact.href)} fullWidth onClick={close} />
               </Stack>
-            </Popover.Body>
-          </Popover.Content>
-        </Popover.Positioner>
+              <ContactButton contact={contact} style={activeStyle(contact.href)} fullWidth onClick={close} />
+            </Drawer.Body>
+          </Drawer.Content>
+        </Drawer.Positioner>
       </Portal>
-    </Popover.Root>
+    </Drawer.Root>
   );
 }
-
 function MobileNavLink({
   href,
   active,

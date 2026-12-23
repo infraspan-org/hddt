@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { Section } from '@/components/section';
-import { marketOf } from '@/lib/i18n';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
 import { getNewsList } from '@/sanity/lib/queries';
@@ -15,13 +14,11 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/news'>): P
   return fixedPageMetadata(lang, 'news', '/news', { headingKey: 'news_heading', title: 'News' });
 }
 
-const countryHeadingKeys = { AU: 'footer_australia', TH: 'footer_thailand', GY: 'footer_guyana' } as const;
 const crumbs: Crumb[] = [{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_news' }];
 
 async function NewsList({ params }: Pick<PageProps<'/[lang]/news'>, 'params'>) {
   const { lang } = await params;
-  const market = marketOf(lang);
-  const [posts, siteText] = await Promise.all([getNewsList(market), getSiteText()]);
+  const [posts, siteText] = await Promise.all([getNewsList(), getSiteText()]);
 
   const items = posts.map((post) => ({
     id: post._id,
@@ -50,16 +47,8 @@ async function NewsList({ params }: Pick<PageProps<'/[lang]/news'>, 'params'>) {
 }
 
 async function NewsHeader({ params }: Pick<PageProps<'/[lang]/news'>, 'params'>) {
-  const { lang } = await params;
-  const market = marketOf(lang);
-  const headingKey = countryHeadingKeys[market as keyof typeof countryHeadingKeys] ?? countryHeadingKeys.AU;
   return (
-    <PageHeader
-      params={params}
-      crumbs={crumbs}
-      bulletKey="home_news_bullet"
-      heading={{ textKey: 'news_page_heading', fill: { country: headingKey } }}
-    />
+    <PageHeader params={params} crumbs={crumbs} bulletKey="home_news_bullet" heading={{ textKey: 'news_heading' }} />
   );
 }
 

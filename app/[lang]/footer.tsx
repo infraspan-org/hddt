@@ -3,11 +3,22 @@ import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { pageBackground } from '@/components/section';
-import { pickLocaleForCountry } from '@/lib/i18n';
-import { navItems, operationItems } from '@/lib/routes';
+import { navItems } from '@/lib/routes';
+import { toLanguageId } from '@/sanity/env';
+import { getCountries, type Country } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
-function FooterContent({ lang, siteText, year }: { lang: string; siteText?: SiteText; year?: number }) {
+function FooterContent({
+  lang,
+  siteText,
+  year,
+  countries = [],
+}: {
+  lang: string;
+  siteText?: SiteText;
+  year?: number;
+  countries?: Country[];
+}) {
   return (
     <Box as="footer" role="contentinfo" bg={pageBackground} color="fg">
       <Container maxW="none" px="0" pb={6}>
@@ -47,10 +58,10 @@ function FooterContent({ lang, siteText, year }: { lang: string; siteText?: Site
               />
               <LinkColumn
                 heading={t(siteText, 'footer_operations_heading', lang)}
-                links={operationItems.map(({ country, key }) => ({
-                  key,
-                  href: `/${pickLocaleForCountry(country, lang) ?? lang}`,
-                  label: t(siteText, key, lang),
+                links={countries.map(({ slug, name }) => ({
+                  key: slug,
+                  href: `/${lang}/locations/${slug}`,
+                  label: name?.[toLanguageId(lang)] || name?.en || slug,
                 }))}
               />
             </Stack>
@@ -90,8 +101,8 @@ async function getCurrentYear() {
 }
 
 async function CmsFooter({ lang }: { lang: string }) {
-  const [siteText, year] = await Promise.all([getSiteText(), getCurrentYear()]);
-  return <FooterContent lang={lang} siteText={siteText} year={year} />;
+  const [siteText, year, countries] = await Promise.all([getSiteText(), getCurrentYear(), getCountries()]);
+  return <FooterContent lang={lang} siteText={siteText} year={year} countries={countries} />;
 }
 
 export function Footer({ lang }: { lang: string }) {

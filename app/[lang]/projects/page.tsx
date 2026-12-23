@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { marketOf } from '@/lib/i18n';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
 import { getProjects } from '@/sanity/lib/queries';
@@ -14,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>
 
 async function ProjectList({ params }: Pick<PageProps<'/[lang]/projects'>, 'params'>) {
   const { lang } = await params;
-  const projects = (await getProjects(marketOf(lang))) ?? [];
+  const projects = (await getProjects()) ?? [];
   return (
     <ul>
       {projects.map((project) => (

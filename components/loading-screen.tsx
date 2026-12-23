@@ -80,23 +80,46 @@ function LoadingScreenContent() {
   );
 }
 
-// Set on `window` by the script in thai-language-redirect.tsx while the page is waiting to redirect to the saved Thailand language
+// Set on `window` by the inline script below while the page was opened by a language switch
 export const localeRedirectFlag = '__hddtLocaleRedirect';
 type FlagWindow = Window & { [localeRedirectFlag]?: boolean };
 
-// The same screen, rendered with the page but hidden by CSS (globals.css) unless the page is about to redirect to the
-// visitor's saved Thailand language. That's decided before the first paint (see thai-language-redirect.tsx), so the
-// wrong language never shows; the redirect then hands over to NavigationLoadingScreen, which fades out on the new page.
+// Set in sessionStorage while a language switch loads the next page, so that page starts with the screen up
+export const languageSwitchKey = 'hddt:language-switch';
+
+// Runs before the first paint of a page opened by a language switch, so the screen covers it right away.
+// Removed again after a while in case the hand-over to NavigationLoadingScreen never happens.
+const script = `(function(){try{
+if(sessionStorage.getItem(${JSON.stringify(languageSwitchKey)})===null)return;
+var html=document.documentElement;
+window.${localeRedirectFlag}=true;
+html.setAttribute('data-locale-redirect','');
+window.addEventListener('load',function(){setTimeout(function(){window.${localeRedirectFlag}=false;html.removeAttribute('data-locale-redirect')},10000)});
+}catch(e){}})()`;
+
+const noop = () => () => {};
+
+// The same screen, rendered with the page but hidden by CSS (globals.css) unless the page was opened by a language
+// switch. NavigationLoadingScreen then takes over and fades it out.
 export function LocaleRedirectScreen() {
+  // The script only matters in the HTML from the server. It's kept while hydrating so the markup matches.
+  const serverHtml = useSyncExternalStore(
+    noop,
+    () => false,
+    () => true
+  );
   // React resets the <html> attributes when it hydrates, which drops the one the script set; put it back before the paint
   useLayoutEffect(() => {
     if ((window as FlagWindow)[localeRedirectFlag]) document.documentElement.setAttribute('data-locale-redirect', '');
   }, []);
 
   return (
-    <Flex id="locale-redirect-screen" {...coverProps}>
-      <LoadingScreenContent />
-    </Flex>
+    <>
+      {serverHtml && <script dangerouslySetInnerHTML={{ __html: script }} />}
+      <Flex id="locale-redirect-screen" {...coverProps}>
+        <LoadingScreenContent />
+      </Flex>
+    </>
   );
 }
 
@@ -123,18 +146,14 @@ export function startNavigationLoading(targetLang: string, navigate: () => void)
   setTimeout(navigate, FADE_IN_MS + 50);
 }
 
-// Set in sessionStorage while a language switch loads the next page, so that page starts with the screen up
-export const languageSwitchKey = 'hddt:language-switch';
-
 // Every locale is a separate root layout instance, so moving between them is always a full page load: soft navigations
 // kept the previous locale's tree around and its Emotion global styles could be removed from under the visible page,
-// leaving it unstyled until refresh. The loading screen only covers a change of language (e.g. Thai to English),
-// not a change of country within the same language.
+// leaving it unstyled until refresh.
 export function navigateToLocale(path: string, replace = false) {
   const go = () => (replace ? location.replace(path) : location.assign(path));
   const [, targetLocale] = path.split('/');
   const [, currentLocale] = location.pathname.split('/');
-  if (targetLocale.split('-')[0] === currentLocale.split('-')[0]) return go();
+  if (targetLocale === currentLocale) return go();
   try {
     sessionStorage.setItem(languageSwitchKey, '1');
   } catch {
@@ -156,7 +175,6 @@ export function NavigationLoadingScreen({ lang }: { lang: string }) {
   if (active && !mounted) setMounted(true);
   if (pending === lang && !arrived) setArrived(true);
 
-  // A page loaded by a language switch starts with the screen up (LocaleRedirectScreen) and hands over to this one
   useEffect(() => {
     try {
       if (sessionStorage.getItem(languageSwitchKey) === null) return;

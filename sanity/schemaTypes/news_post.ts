@@ -1,5 +1,4 @@
 import { defineField, defineType } from 'sanity';
-import { marketsField } from './markets';
 
 export const news_post = defineType({
   name: 'news_post',
@@ -14,7 +13,6 @@ export const news_post = defineType({
       validation: (r) => r.required(),
     }),
     defineField({ name: 'published_at', type: 'datetime', validation: (r) => r.required() }),
-    marketsField,
     defineField({
       name: 'category',
       type: 'string',

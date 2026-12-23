@@ -2,7 +2,7 @@ export const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? '';
 export const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET ?? 'production';
 export const apiVersion = '2026-12-01';
 
-// Sanity fields are stored per language, not per market (en-au/en-th share `en`)
+// Sanity fields are stored per language, not per country
 export const languages = [
   { id: 'en', title: 'English' },
   { id: 'th', title: 'ไทย' },

@@ -3,7 +3,6 @@ import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
 import { cache } from 'react';
 import { toLanguageId } from '../env';
-import { marketOf } from '@/lib/i18n';
 import { sanityFetch } from './client';
 
 // Keep in sync with the field names in sanity/schemaTypes/site_text.ts
@@ -23,15 +22,6 @@ export type SiteTextKey =
   | 'footer_company_name'
   | 'footer_explore_heading'
   | 'footer_operations_heading'
-  | 'footer_australia'
-  | 'footer_thailand'
-  | 'footer_guyana'
-  | 'location_bar_current_site'
-  | 'location_bar_detected'
-  | 'location_bar_proceed'
-  | 'location_bar_go'
-  | 'location_bar_select_label'
-  | 'location_bar_dismiss'
   | 'hero_bullet'
   | 'hero_heading'
   | 'hero_primary_button'
@@ -54,7 +44,6 @@ export type SiteTextKey =
   | 'home_locations_heading'
   | 'home_locations_map_label'
   | 'home_locations_region'
-  | 'home_locations_you_are_here'
   | 'home_news_bullet'
   | 'home_news_heading'
   | 'home_news_button'
@@ -64,7 +53,6 @@ export type SiteTextKey =
   | 'projects_heading'
   | 'contact_us_heading'
   | 'news_heading'
-  | 'news_page_heading'
   | 'news_filter_label'
   | 'news_filter_all'
   | 'news_category_hdd_crossings'
@@ -84,9 +72,7 @@ export type SiteTextKey =
   | 'meta_default_description'
   | `meta_${'home' | 'about_us' | 'projects' | 'news' | 'contact_us'}_${'title' | 'description'}`;
 
-type LocalizedValue = Partial<Record<string, string | null>> & {
-  market_overrides?: Partial<Record<string, Partial<Record<string, string | null>> | null>> | null;
-};
+type LocalizedValue = Partial<Record<string, string | null>>;
 
 export type SiteText =
   | (Partial<Record<SiteTextKey, LocalizedValue | null>> & {
@@ -125,11 +111,7 @@ export const getSiteText = cache(() =>
   })
 );
 
-// The text for the route locale (the country's own wording first), or `fallback` (the key itself by default)
-// when it hasn't been filled in
+// The text for the route locale, or `fallback` (the key itself by default) when it hasn't been filled in
 export function t(siteText: SiteText | undefined, key: SiteTextKey, locale: string, fallback: string = key): string {
-  const value = siteText?.[key];
-  const language = toLanguageId(locale);
-  const override = value?.market_overrides?.[marketOf(locale)]?.[language];
-  return override || (value?.[language] as string | null | undefined) || fallback;
+  return (siteText?.[key]?.[toLanguageId(locale)] as string | null | undefined) || fallback;
 }

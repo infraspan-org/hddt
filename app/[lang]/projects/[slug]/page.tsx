@@ -2,16 +2,14 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { marketOf } from '@/lib/i18n';
 import { pageMetadata } from '@/lib/metadata';
-import { localesForMarkets } from '@/lib/routes';
 import { localize } from '@/sanity/lib/localize';
 import { getProject } from '@/sanity/lib/queries';
 import { PageHeader } from '../../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/projects/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
-  const project = await getProject(marketOf(lang), slug);
+  const project = await getProject(slug);
   if (!project) return {};
   return pageMetadata({
     lang,
@@ -19,14 +17,12 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/projects/[
     title: localize(project.title, lang),
     description: localize(project.summary, lang),
     image: project.image,
-    available: localesForMarkets(project.markets),
   });
 }
 
 async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]'>, 'params'>) {
   const { lang, slug } = await params;
-  const project = await getProject(marketOf(lang), slug);
-  // Also covers projects published for other markets only
+  const project = await getProject(slug);
   if (!project) notFound();
 
   return (

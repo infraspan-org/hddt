@@ -6,7 +6,6 @@ const groups = [
   { name: 'all-fields', title: 'All fields', hidden: true },
   { name: 'menu', title: 'Menu (all pages)', default: true },
   { name: 'footer', title: 'Footer (all pages)' },
-  { name: 'location_bar', title: 'Location bar (all pages)' },
   { name: 'home', title: 'Home page' },
   { name: 'projects', title: 'Projects page' },
   { name: 'contact_us', title: 'Contact Us page' },
@@ -14,14 +13,8 @@ const groups = [
   { name: 'seo', title: 'Search & sharing (SEO)' },
 ];
 
-const text = (name: string, title: string, group: string, description: string, perMarket = false) =>
-  defineField({
-    name,
-    title,
-    description: perMarket ? `${description} Can be different per country.` : description,
-    group,
-    type: perMarket ? 'market_localized_string' : 'localized_string',
-  });
+const text = (name: string, title: string, group: string, description: string) =>
+  defineField({ name, title, description, group, type: 'localized_string' });
 
 // Singleton: fixed site text the client can edit. Field names are the keys used in code.
 export const site_text = defineType({
@@ -39,12 +32,7 @@ export const site_text = defineType({
     text('nav_about_us', 'Menu: About Us', 'menu', 'Menu link that goes to the About Us page.'),
     text('nav_projects', 'Menu: Projects', 'menu', 'Menu link that goes to the Projects page.'),
     text('nav_news', 'Menu: News', 'menu', 'Menu link that goes to the News page.'),
-    text(
-      'nav_locations',
-      'Menu: Locations',
-      'menu',
-      'Menu dropdown that lists the country sites (Australia, Thailand, Guyana).'
-    ),
+    text('nav_locations', 'Menu: Locations', 'menu', 'Menu dropdown that lists the countries.'),
     text('nav_contact_us', 'Menu: Contact Us', 'menu', 'Highlighted menu button that goes to the Contact Us page.'),
     text(
       'nav_settings',
@@ -60,26 +48,9 @@ export const site_text = defineType({
     ),
     text('nav_settings_light', 'Settings: Light', 'menu', 'Light mode option in the settings menu.'),
     text('nav_settings_dark', 'Settings: Dark', 'menu', 'Dark mode option in the settings menu.'),
-    text(
-      'nav_settings_language',
-      'Settings: Language',
-      'menu',
-      'Heading of the language choice in the settings menu. Only shown on the Thailand sites.'
-    ),
-    text(
-      'footer_brand_text',
-      'Brand text',
-      'footer',
-      'Large text at the top left of the footer. Shown in uppercase.',
-      true
-    ),
-    text(
-      'footer_company_name',
-      'Company name',
-      'footer',
-      'Name shown after the © year at the bottom of the footer.',
-      true
-    ),
+    text('nav_settings_language', 'Settings: Language', 'menu', 'Heading of the language choice in the settings menu.'),
+    text('footer_brand_text', 'Brand text', 'footer', 'Large text at the top left of the footer. Shown in uppercase.'),
+    text('footer_company_name', 'Company name', 'footer', 'Name shown after the © year at the bottom of the footer.'),
     text('footer_explore_heading', 'Explore heading', 'footer', 'Heading above the page links in the footer.'),
     text(
       'footer_operations_heading',
@@ -87,52 +58,8 @@ export const site_text = defineType({
       'footer',
       'Heading above the country links in the footer.'
     ),
-    text(
-      'footer_australia',
-      'Link: Australia',
-      'footer',
-      'Link to the Australia site, in the footer and the Locations menu.'
-    ),
-    text(
-      'footer_thailand',
-      'Link: Thailand',
-      'footer',
-      'Link to the Thailand site, in the footer and the Locations menu.'
-    ),
-    text('footer_guyana', 'Link: Guyana', 'footer', 'Link to the Guyana site, in the footer and the Locations menu.'),
-    text(
-      'location_bar_current_site',
-      'Current site message',
-      'location_bar',
-      'Shown when we could not detect the visitor’s location. Use {site} for the name of the site they are on, e.g. "You are currently on the {site} website."'
-    ),
-    text(
-      'location_bar_detected',
-      'Different country message',
-      'location_bar',
-      'Shown when the visitor is in a different country to the site they are on. Use {site} for the current site and {country} for the country they are in, e.g. "You are currently on the {site} website, but we noticed you are in {country}."'
-    ),
-    text(
-      'location_bar_proceed',
-      'Proceed button',
-      'location_bar',
-      'Button that takes the visitor to their country’s site. Use {country} for the country name, e.g. "Proceed to {country}".'
-    ),
-    text('location_bar_go', 'Go button', 'location_bar', 'Button next to the country dropdown.'),
-    text(
-      'location_bar_select_label',
-      'Country dropdown label',
-      'location_bar',
-      'Screen reader label for the country dropdown. Not visible on screen.'
-    ),
-    text(
-      'location_bar_dismiss',
-      'Dismiss button',
-      'location_bar',
-      'Text of the button that closes the bar, e.g. "Dismiss".'
-    ),
     text('hero_bullet', 'Hero: Bullet link', 'home', 'Small uppercase link above the hero heading.'),
-    text('hero_heading', 'Hero: Heading', 'home', 'Large heading of the hero section.', true),
+    text('hero_heading', 'Hero: Heading', 'home', 'Large heading of the hero section.'),
     text(
       'hero_primary_button',
       'Hero: Primary button',
@@ -154,29 +81,21 @@ export const site_text = defineType({
       'home',
       'Describes the hero image for screen readers. Not visible on screen.'
     ),
-    text('about_bullet', 'About us: Bullet link', 'home', 'Small uppercase link above the About Us heading.', true),
-    text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.', true),
-    text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.', true),
-    text(
-      'about_button',
-      'About us: Button',
-      'home',
-      'Button in the About Us section that goes to the About Us page.',
-      true
-    ),
+    text('about_bullet', 'About us: Bullet link', 'home', 'Small uppercase link above the About Us heading.'),
+    text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.'),
+    text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.'),
+    text('about_button', 'About us: Button', 'home', 'Button in the About Us section that goes to the About Us page.'),
     text(
       'capabilities_bullet',
       'Capabilities: Bullet link',
       'home',
-      'Small uppercase link above the heading. Also used on the About Us page.',
-      true
+      'Small uppercase link above the heading. Also used on the About Us page.'
     ),
     text(
       'capabilities_heading',
       'Capabilities: Heading',
       'home',
-      'Heading of the Capabilities section. Also used on the About Us page.',
-      true
+      'Heading of the Capabilities section. Also used on the About Us page.'
     ),
     text('specialties_bullet', 'Specialties: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('specialties_heading', 'Specialties: Heading', 'home', 'Heading of the Specialties section.'),
@@ -212,12 +131,6 @@ export const site_text = defineType({
       'home',
       'Word after the number on each location card, e.g. “Region” in “1 / Region”.'
     ),
-    text(
-      'home_locations_you_are_here',
-      'Locations: “You are here” tooltip',
-      'home',
-      'Tooltip shown on the map marker of the country the visitor is on.'
-    ),
     text('home_news_bullet', 'News: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_news_heading', 'News: Heading', 'home', 'Heading of the News section.'),
     text('home_news_button', 'News: Button', 'home', 'Button in the News section.'),
@@ -227,12 +140,6 @@ export const site_text = defineType({
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),
-    text(
-      'news_page_heading',
-      'Heading with country',
-      'news',
-      'Large title at the top of the News page. Use {country} for the country name, e.g. "News in {country}".'
-    ),
     text('news_filter_label', 'Category filter label', 'news', 'Label shown above the category dropdown.'),
     text('news_filter_all', 'Category filter: All', 'news', 'Dropdown option that shows every category.'),
     text('news_category_hdd_crossings', 'Category: HDD Crossings', 'news', 'Name of the category.'),
@@ -249,7 +156,7 @@ export const site_text = defineType({
       'news_empty',
       'No news text',
       'news',
-      'Shown instead of the articles when this country, or the selected category, has none, e.g. "No news found."'
+      'Shown instead of the articles when the selected category has none, e.g. "No news found."'
     ),
     text(
       'news_back_link',
@@ -297,15 +204,13 @@ export const site_text = defineType({
       'meta_site_name',
       'Site name',
       'seo',
-      'Added to the end of every page title in the browser tab and Google results, e.g. "Projects | HDDT International". Leave empty to use "HDDT International".',
-      true
+      'Added to the end of every page title in the browser tab and Google results, e.g. "Projects | HDDT International". Leave empty to use "HDDT International".'
     ),
     text(
       'meta_default_description',
       'Default description',
       'seo',
-      'Short summary shown under the title in Google results, for pages without their own description (e.g. a news post without an excerpt). Aim for 150–160 characters.',
-      true
+      'Short summary shown under the title in Google results, for pages without their own description (e.g. a news post without an excerpt). Aim for 150–160 characters.'
     ),
     defineField({
       name: 'share_image',
@@ -328,15 +233,13 @@ export const site_text = defineType({
         `meta_${page}_title`,
         `${title}: Title`,
         'seo',
-        `Title in the browser tab and Google results; the site name is added after it. Keep it under about 50 characters. ${emptyTitle}`,
-        true
+        `Title in the browser tab and Google results; the site name is added after it. Keep it under about 50 characters. ${emptyTitle}`
       ),
       text(
         `meta_${page}_description`,
         `${title}: Description`,
         'seo',
-        'Short summary shown under the title in Google results and when the page is shared. Aim for 150–160 characters. Leave empty to use the default description.',
-        true
+        'Short summary shown under the title in Google results and when the page is shared. Aim for 150–160 characters. Leave empty to use the default description.'
       ),
     ]),
   ],

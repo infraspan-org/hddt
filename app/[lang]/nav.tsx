@@ -1,10 +1,11 @@
 import { Suspense } from 'react';
-import { pickLocaleForCountry } from '@/lib/i18n';
-import { contactNavItem, navItems, operationItems } from '@/lib/routes';
+import { contactNavItem, navItems } from '@/lib/routes';
+import { getCountries, type Country } from '@/sanity/lib/queries';
+import { toLanguageId } from '@/sanity/env';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { NavBar } from './nav-bar';
 
-function NavContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
+function NavContent({ lang, siteText, countries = [] }: { lang: string; siteText?: SiteText; countries?: Country[] }) {
   return (
     <NavBar
       home={{ key: 'nav_home', href: `/${lang}`, label: t(siteText, 'nav_home', lang) }}
@@ -13,10 +14,10 @@ function NavContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
         .map(({ href, key }) => ({ key, href: `/${lang}${href}`, label: t(siteText, key, lang) }))}
       locations={{
         label: t(siteText, 'nav_locations', lang),
-        items: operationItems.map(({ country, key }) => ({
-          key,
-          href: `/${pickLocaleForCountry(country, lang) ?? lang}`,
-          label: t(siteText, key, lang),
+        items: countries.map(({ slug, name }) => ({
+          key: slug,
+          href: `/${lang}/locations/${slug}`,
+          label: name?.[toLanguageId(lang)] || name?.en || slug,
         })),
       }}
       contact={{
@@ -32,8 +33,8 @@ function NavContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
         languageLabel: t(siteText, 'nav_settings_language', lang),
         lang,
         languages: [
-          { locale: 'en-th', label: 'English' },
-          { locale: 'th-th', label: 'ไทย' },
+          { locale: 'en', label: 'English' },
+          { locale: 'th', label: 'ไทย' },
         ],
       }}
     />
@@ -41,7 +42,8 @@ function NavContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
 }
 
 async function CmsNav({ lang }: { lang: string }) {
-  return <NavContent lang={lang} siteText={await getSiteText()} />;
+  const [siteText, countries] = await Promise.all([getSiteText(), getCountries()]);
+  return <NavContent lang={lang} siteText={siteText} countries={countries} />;
 }
 
 export function Nav({ lang }: { lang: string }) {

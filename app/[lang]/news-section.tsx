@@ -6,7 +6,6 @@ import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
-import { marketOf } from '@/lib/i18n';
 import { localize } from '@/sanity/lib/localize';
 import { getNewsList } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -60,7 +59,7 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?
 }
 
 async function CmsNewsSection({ lang }: { lang: string }) {
-  const [siteText, posts] = await Promise.all([getSiteText(), getNewsList(marketOf(lang))]);
+  const [siteText, posts] = await Promise.all([getSiteText(), getNewsList()]);
   const items = posts.slice(0, LATEST_COUNT).map((post) => ({
     id: post._id,
     href: `/${lang}/news/${post.slug}`,

@@ -1,33 +1,34 @@
 import type { MetadataRoute } from 'next';
-import { locales, marketOf } from '@/lib/i18n';
+import { locales } from '@/lib/i18n';
 import { SITE_ORIGIN } from '@/lib/routes';
-import { getNewsForSitemap, getProjectsForSitemap } from '@/sanity/lib/queries';
+import { getCountriesForSitemap, getNewsForSitemap, getProjectsForSitemap } from '@/sanity/lib/queries';
 
 const paths = ['', '/about-us', '/projects', '/contact-us', '/news'];
 
+type Doc = { slug: string; updatedAt?: string };
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = paths.flatMap((path) =>
+  const entries = (path: string, lastModified?: string) =>
     locales.map((lang) => ({
       url: `${SITE_ORIGIN}/${lang}${path}`,
+      ...(lastModified && { lastModified }),
       alternates: {
         languages: Object.fromEntries(locales.map((l) => [l, `${SITE_ORIGIN}/${l}${path}`])),
       },
-    }))
-  );
+    }));
+  const documentPages = (base: string, docs: Doc[]) =>
+    docs.flatMap((doc) => entries(`${base}/${doc.slug}`, doc.updatedAt));
 
-  // Articles and projects are listed only under the locales of the markets they're published for
-  const documentPages = (path: string, docs: { slug: string; markets: string[] | null; updatedAt: string }[]) =>
-    docs.flatMap((doc) => {
-      const available = locales.filter((l) => doc.markets?.includes(marketOf(l)));
-      return available.map((lang) => ({
-        url: `${SITE_ORIGIN}/${lang}${path}/${doc.slug}`,
-        lastModified: doc.updatedAt,
-        alternates: {
-          languages: Object.fromEntries(available.map((l) => [l, `${SITE_ORIGIN}/${l}${path}/${doc.slug}`])),
-        },
-      }));
-    });
-  const [posts, projects] = await Promise.all([getNewsForSitemap(), getProjectsForSitemap()]);
+  const [posts, projects, countries] = await Promise.all([
+    getNewsForSitemap(),
+    getProjectsForSitemap(),
+    getCountriesForSitemap(),
+  ]);
 
-  return [...pages, ...documentPages('/news', posts ?? []), ...documentPages('/projects', projects ?? [])];
+  return [
+    ...paths.flatMap((path) => entries(path)),
+    ...documentPages('/locations', countries),
+    ...documentPages('/news', posts ?? []),
+    ...documentPages('/projects', projects ?? []),
+  ];
 }

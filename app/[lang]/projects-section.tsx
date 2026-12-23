@@ -5,22 +5,13 @@ import { Suspense } from 'react';
 
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
-import { marketOf } from '@/lib/i18n';
-import { operationItems } from '@/lib/routes';
 import { localize } from '@/sanity/lib/localize';
 import { getFeaturedProjects, type FeaturedProject } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
 type CardProps = { project: FeaturedProject; lang: string; siteText?: SiteText };
 
-// Country names come from the footer's Site text, uppercased
-function marketNames({ project, lang, siteText }: CardProps) {
-  return (project.markets ?? [])
-    .map((code) => operationItems.find((item) => item.country === code))
-    .filter((item) => item !== undefined)
-    .map((item) => t(siteText, item.key, lang).toUpperCase())
-    .join(', ');
-}
+const countryName = ({ project, lang }: CardProps) => localize(project.country?.name, lang).toUpperCase();
 
 function ProjectLink({ project, lang, siteText }: CardProps) {
   return (
@@ -49,7 +40,7 @@ function LargeProjectCard(props: CardProps) {
       </Box>
       <Card.Body gap="2">
         <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase">
-          {marketNames(props)}
+          {countryName(props)}
         </Card.Title>
         <Card.Description asChild color="fg" fontSize={{ base: '2xl', '2xl': '3xl' }} fontWeight="bold">
           <h3>{localize(project.title, lang)}</h3>
@@ -72,7 +63,7 @@ function SmallProjectCard(props: CardProps) {
       <Flex direction="column" flex="1" minW="0">
         <Card.Body gap="2">
           <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase">
-            {marketNames(props)}
+            {countryName(props)}
           </Card.Title>
           <Card.Description asChild color="fg" fontSize={{ base: '2xl', '2xl': '3xl' }} fontWeight="bold">
             <h3>{localize(project.title, lang)}</h3>
@@ -124,7 +115,7 @@ function ProjectsSectionContent({
 }
 
 async function CmsProjectsSection({ lang }: { lang: string }) {
-  const [siteText, projects] = await Promise.all([getSiteText(), getFeaturedProjects(marketOf(lang))]);
+  const [siteText, projects] = await Promise.all([getSiteText(), getFeaturedProjects()]);
   return <ProjectsSectionContent lang={lang} siteText={siteText} projects={projects} />;
 }
 

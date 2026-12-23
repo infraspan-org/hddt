@@ -5,11 +5,9 @@ import { localeAlternates } from './routes';
 
 export const DEFAULT_SITE_NAME = 'HDDT International';
 
-// "en-th" -> "en_TH", the format Open Graph expects
-const ogLocale = (locale: string) => {
-  const [language, market] = locale.split('-');
-  return `${language}_${market?.toUpperCase()}`;
-};
+// The format Open Graph expects
+const ogLocales: Record<string, string> = { en: 'en_US', th: 'th_TH' };
+const ogLocale = (locale: string) => ogLocales[locale] ?? 'en_US';
 
 // Sanity serves the image cropped to the size Facebook, LINE, LinkedIn, etc. display
 const shareImage = (url: string) => ({

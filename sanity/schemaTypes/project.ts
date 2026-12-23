@@ -1,6 +1,5 @@
 import { defineField, defineType } from 'sanity';
 import { apiVersion } from '../env';
-import { marketsField } from './markets';
 
 const featuredRanks = [
   { title: 'Not featured', value: 0 },
@@ -21,7 +20,13 @@ export const project = defineType({
       options: { source: 'title.en' },
       validation: (r) => r.required(),
     }),
-    marketsField,
+    defineField({
+      name: 'country',
+      description: 'The country this project was done in.',
+      type: 'reference',
+      to: [{ type: 'country' }],
+      validation: (r) => r.required(),
+    }),
     defineField({ name: 'summary', type: 'localized_text' }),
     defineField({ name: 'main_image', type: 'image', options: { hotspot: true }, validation: (r) => r.required() }),
     defineField({
@@ -34,30 +39,33 @@ export const project = defineType({
     defineField({
       name: 'featured_rank',
       title: 'Featured on the home page',
-      description:
-        'Up to three projects per country. #1 gets the large block, #2 and #3 share the smaller blocks beside it.',
+      description: 'Up to three projects. #1 gets the large block, #2 and #3 share the smaller blocks beside it.',
       type: 'number',
       options: { list: featuredRanks, layout: 'radio' },
       initialValue: 0,
-      // Each rank can only be used once per country, so every site has at most three featured projects
+      // Each rank can only be used once, so the home page has at most three featured projects
       validation: (r) =>
         r.custom(async (rank, context) => {
-          const markets = (context.document?.markets as string[] | undefined) ?? [];
-          if (!rank || markets.length === 0) return true;
+          if (!rank) return true;
           const id = context.document!._id.replace(/^drafts\./, '');
-          const taken = await context.getClient({ apiVersion }).fetch<{ title?: string } | null>(
-            `*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured_rank == $rank
-                && count(markets[@ in $markets]) > 0][0]{"title": title.en}`,
-            { id, rank, markets }
-          );
+          const taken = await context
+            .getClient({ apiVersion })
+            .fetch<{ title?: string } | null>(
+              `*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured_rank == $rank][0]{"title": title.en}`,
+              { id, rank }
+            );
           return taken
-            ? `"${taken.title ?? 'Another project'}" is already featured #${rank} in one of the same countries. Change that one first.`
+            ? `"${taken.title ?? 'Another project'}" is already featured #${rank}. Change that one first.`
             : true;
         }),
     }),
   ],
   preview: {
-    select: { title: 'title.en', media: 'main_image', rank: 'featured_rank' },
-    prepare: ({ title, media, rank }) => ({ title, media, subtitle: rank ? `Featured #${rank}` : undefined }),
+    select: { title: 'title.en', media: 'main_image', rank: 'featured_rank', country: 'country.name.en' },
+    prepare: ({ title, media, rank, country }) => ({
+      title,
+      media,
+      subtitle: [country, rank ? `Featured #${rank}` : undefined].filter(Boolean).join(' · ') || undefined,
+    }),
   },
 });
