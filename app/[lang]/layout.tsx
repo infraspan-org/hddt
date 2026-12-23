@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Provider } from '@/components/ui/provider';
-import { NavigationLoadingScreen } from '@/components/loading-screen';
+import { LocaleRedirectScreen, NavigationLoadingScreen } from '@/components/loading-screen';
+import { LocaleRedirectScript } from '@/components/locale-redirect-script';
+import { ScrollToTop } from '@/components/scroll-to-top';
 import { fontVariables } from '@/theme/fonts';
 import { notFound } from 'next/navigation';
 import { hasLocale, locales } from '@/lib/i18n';
@@ -36,7 +38,10 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
   return (
     <html lang={lang} className={fontVariables} suppressHydrationWarning>
       <body>
+        <LocaleRedirectScript />
         <Provider>
+          <ScrollToTop />
+          <LocaleRedirectScreen />
           <NavigationLoadingScreen lang={lang} />
           <Nav lang={lang} />
           {children}

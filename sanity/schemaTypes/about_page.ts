@@ -66,16 +66,36 @@ export const about_page = defineType({
     }),
     defineField({
       name: 'capabilities',
-      title: 'Capability details',
+      title: 'Capabilities',
       description:
-        'Text shown when a capability is opened, in the same order as the three capabilities in Site text (Home page).',
+        'Up to three capabilities for this country, in order. Shown as cards on the home page and as a list on the About Us page.',
       type: 'array',
       of: [
         {
           type: 'object',
           name: 'about_capability',
-          fields: [defineField({ name: 'content', type: 'localized_text' })],
-          preview: { select: { title: 'content.en' } },
+          fields: [
+            defineField({
+              name: 'title',
+              description: 'Text on the home page card. Also the title of the capability on the About Us page.',
+              type: 'localized_string',
+              validation: (r) => r.required(),
+            }),
+            defineField({
+              name: 'image',
+              description:
+                'Shown at the top of the home page card, and beside the capability on the About Us page. It is cropped, so keep the subject centred.',
+              type: 'image',
+              options: { hotspot: true },
+            }),
+            defineField({
+              name: 'content',
+              title: 'Details',
+              description: 'Text shown when the capability is opened on the About Us page.',
+              type: 'localized_text',
+            }),
+          ],
+          preview: { select: { title: 'title.en', subtitle: 'content.en', media: 'image' } },
         },
       ],
       validation: (r) => r.max(3),

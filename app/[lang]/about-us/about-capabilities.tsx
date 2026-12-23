@@ -22,24 +22,57 @@ const hashIndex = () => {
   return match ? Number(match[1]) - 1 : null;
 };
 
+// Runs `callback` once no section of the page is still showing its loading skeleton, so content
+// streaming in above can't push the scroll target away afterwards. Gives up waiting after a while.
+function whenPageLoaded(callback: () => void) {
+  const loaded = () => !document.querySelector('main .chakra-skeleton');
+  let frame = 0;
+  let finished = false;
+  const observer = new MutationObserver(() => {
+    if (loaded()) finish();
+  });
+  const timeout = setTimeout(() => finish(), 10000);
+  function finish() {
+    if (finished) return;
+    finished = true;
+    observer.disconnect();
+    clearTimeout(timeout);
+    frame = requestAnimationFrame(callback);
+  }
+  if (loaded()) finish();
+  else observer.observe(document.body, { childList: true, subtree: true });
+  return () => {
+    finished = true;
+    observer.disconnect();
+    clearTimeout(timeout);
+    cancelAnimationFrame(frame);
+  };
+}
+
 // Only one capability is open at a time, the first by default.
 // Links to #capability-N (from the home page) open and scroll to that one instead.
 export function AboutCapabilities({ capabilities }: { capabilities: AboutCapability[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   useEffect(() => {
+    let cancelScroll = () => {};
     const openFromHash = () => {
       const index = hashIndex();
       if (index === null || index < 0 || index >= capabilities.length) return;
       setOpenIndex(index);
-      // The section streams in after the page loads, so the browser's own jump to the hash may have missed it
-      requestAnimationFrame(() =>
+      // The section streams in after the page shows, so the browser's own jump to the hash missed it.
+      // The page starts at the top and scrolls down once everything above has loaded.
+      cancelScroll();
+      cancelScroll = whenPageLoaded(() =>
         document.getElementById(`capability-${index + 1}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       );
     };
     openFromHash();
     window.addEventListener('hashchange', openFromHash);
-    return () => window.removeEventListener('hashchange', openFromHash);
+    return () => {
+      cancelScroll();
+      window.removeEventListener('hashchange', openFromHash);
+    };
   }, [capabilities.length]);
 
   return (

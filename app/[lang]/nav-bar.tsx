@@ -260,7 +260,8 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
     try {
       const saved = localStorage.getItem(thaiLanguageKey);
       if (saved && saved !== lang && languages.some((l) => l.locale === saved)) {
-        router.replace(pathFor(saved));
+        // The page has been covered by the loading screen since before it showed (see app/[lang]/layout.tsx)
+        startNavigationLoading(saved, () => router.replace(pathFor(saved)));
       }
     } catch {
       // Storage unavailable; keep the language of the current route

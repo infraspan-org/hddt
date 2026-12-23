@@ -213,26 +213,8 @@ export const site_text = defineType({
       'capabilities_link',
       'Capabilities: Card link',
       'home',
-      'Link at the bottom of each capability card. It goes to that capability on the About Us page.'
+      'Link at the bottom of each capability card. It goes to that capability on the About Us page. The capabilities themselves are set per country in About Us page.'
     ),
-    ...[1, 2, 3].flatMap((n) => [
-      defineField({
-        name: `capability_${n}_image`,
-        title: `Capability ${n}: Image`,
-        description:
-          'Shown at the top of the card, and beside the capability on the About Us page. It is cropped, so keep the subject centred.',
-        group: 'home',
-        type: 'image',
-        options: { hotspot: true },
-      }),
-      text(
-        `capability_${n}_description`,
-        `Capability ${n}: Description`,
-        'home',
-        'Text on the card. Also the title of the capability on the About Us page.',
-        true
-      ),
-    ]),
     text('specialties_bullet', 'Specialties: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('specialties_heading', 'Specialties: Heading', 'home', 'Heading of the Specialties section.'),
     defineField({

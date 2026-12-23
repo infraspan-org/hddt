@@ -6,6 +6,15 @@ body {
 }
 
 /* No scrolling the page behind the language-switch loading screen (components/loading-screen.tsx) */
-html[data-navigation-loading] {
+html[data-navigation-loading],
+html[data-locale-redirect] {
   overflow: hidden;
+}
+
+/* Covers the page while it redirects to the visitor's saved Thailand language (app/[lang]/layout.tsx) */
+#locale-redirect-screen {
+  display: none;
+}
+html[data-locale-redirect] #locale-redirect-screen {
+  display: flex;
 }

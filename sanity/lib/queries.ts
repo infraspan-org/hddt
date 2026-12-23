@@ -54,11 +54,13 @@ async function listOrEmpty<T>(label: string, fetch: () => Promise<T[] | null>): 
   }
 }
 
+export type AboutCapability = { _key: string; title: Localized; image: string | null; content: Localized };
+
 export type AboutPage = {
   images: { url: string; alt: Localized }[] | null;
   tabs: { _key: string; title: Localized; content: Localized }[] | null;
-  // Details for capabilities 1 to 3, in order
-  capabilities: Localized[] | null;
+  // Up to three, in order. Also shown as the home page capability cards.
+  capabilities: AboutCapability[] | null;
 };
 
 const sampleImage = (from: string, to: string) =>
@@ -81,7 +83,12 @@ const devSampleAboutPage = (): AboutPage => ({
     },
   })),
   capabilities: [1, 2, 3].map((n) => ({
-    en: `Sample details for capability ${n}. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.`,
+    _key: `dev-sample-${n}`,
+    title: { en: `Sample capability ${n}` },
+    image: null,
+    content: {
+      en: `Sample details for capability ${n}. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.`,
+    },
   })),
 });
 
@@ -92,7 +99,7 @@ export async function getAboutPage(market: string): Promise<AboutPage | null> {
       `*[_type == "about_page" && market == $market][0]{
         "images": images[defined(image.asset)][0...3]{"url": image.asset->url, alt},
         "tabs": tabs[]{_key, title, content},
-        "capabilities": capabilities[0...3].content
+        "capabilities": capabilities[0...3]{_key, title, "image": image.asset->url, content}
       }`,
       { market }
     );

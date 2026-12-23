@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Flex, Image, ProgressCircle } from '@chakra-ui/react';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 
 const FADE_MS = 600;
 const FADE_IN_MS = 200;
@@ -80,6 +80,26 @@ function LoadingScreenContent() {
   );
 }
 
+// Set on `window` by LocaleRedirectScript while the page is waiting to redirect to the saved Thailand language
+export const localeRedirectFlag = '__hddtLocaleRedirect';
+type FlagWindow = Window & { [localeRedirectFlag]?: boolean };
+
+// The same screen, rendered with the page but hidden by CSS (globals.css) unless the page is about to redirect to the
+// visitor's saved Thailand language. That's decided before the first paint (see locale-redirect-script.tsx), so the
+// wrong language never shows; the redirect then hands over to NavigationLoadingScreen, which fades out on the new page.
+export function LocaleRedirectScreen() {
+  // React resets the <html> attributes when it hydrates, which drops the one the script set; put it back before the paint
+  useLayoutEffect(() => {
+    if ((window as FlagWindow)[localeRedirectFlag]) document.documentElement.setAttribute('data-locale-redirect', '');
+  }, []);
+
+  return (
+    <Flex id="locale-redirect-screen" {...coverProps}>
+      <LoadingScreenContent />
+    </Flex>
+  );
+}
+
 // Language switches load the next page before showing it, which can take a moment the first time.
 // The previous page is kept (hidden) for back navigation, so the pending state lives outside React:
 // the old page shows the screen while waiting, and the new page starts with it up and fades it out.
@@ -133,11 +153,13 @@ export function NavigationLoadingScreen({ lang }: { lang: string }) {
     return () => clearTimeout(timer);
   }, [pending, lang]);
 
-  // Locks scrolling (see globals.css)
+  // Locks scrolling (see globals.css). Takes over from LocaleRedirectScreen once this screen has faded in over it.
   useEffect(() => {
     if (!active) return;
     const html = document.documentElement;
     html.setAttribute('data-navigation-loading', '');
+    (window as FlagWindow)[localeRedirectFlag] = false;
+    setTimeout(() => html.removeAttribute('data-locale-redirect'), FADE_IN_MS);
     return () => html.removeAttribute('data-navigation-loading');
   }, [active]);
 

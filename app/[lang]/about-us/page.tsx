@@ -43,15 +43,13 @@ async function AboutTabsContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 
   return <AboutTabs tabs={tabs} />;
 }
 
-const CAPABILITIES = [1, 2, 3] as const;
-
 async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
   const { lang } = await params;
   const [siteText, about] = await Promise.all([getSiteText(), getAboutPage(marketOf(lang))]);
-  const capabilities = CAPABILITIES.map((n) => ({
-    title: t(siteText, `capability_${n}_description`, lang),
-    image: siteText?.capability_images?.[n - 1],
-    content: localize(about?.capabilities?.[n - 1], lang),
+  const capabilities = (about?.capabilities ?? []).map((capability) => ({
+    title: localize(capability.title, lang),
+    image: capability.image,
+    content: localize(capability.content, lang),
   }));
   return (
     <>
