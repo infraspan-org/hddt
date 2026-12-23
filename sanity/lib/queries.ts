@@ -1,8 +1,13 @@
+import type { PortableTextBlock } from 'next-sanity';
 import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
+import { languages } from '../env';
 import { sanityFetch } from './client';
 
 export type Localized = Record<string, string | null> | null;
+
+// Rich text per language. A string is content saved before the field became rich text.
+export type LocalizedBlocks = Record<string, PortableTextBlock[] | string | null> | null;
 
 export type NewsSummary = {
   _id: string;
@@ -16,7 +21,9 @@ export type NewsSummary = {
 
 export type NewsArticle = NewsSummary & {
   markets: string[] | null;
-  body: Record<string, import('next-sanity').PortableTextBlock[] | null> | null;
+  // Per language. Image blocks come with their `url`.
+  body: LocalizedBlocks;
+  gallery: { _key: string; url: string; caption: Localized }[] | null;
 };
 
 export type ProjectSummary = {
@@ -55,19 +62,37 @@ async function listOrEmpty<T>(label: string, fetch: () => Promise<T[] | null>): 
   }
 }
 
-export type AboutCapability = { _key: string; title: Localized; image: string | null; content: Localized };
+export type AboutCapability = { _key: string; title: Localized; image: string | null; content: LocalizedBlocks };
 
 export type AboutPage = {
   images: { url: string; alt: Localized }[] | null;
-  tabs: { _key: string; title: Localized; content: Localized }[] | null;
+  tabs: { _key: string; title: Localized; content: LocalizedBlocks }[] | null;
   // Up to three, in order. Also shown as the home page capability cards.
   capabilities: AboutCapability[] | null;
 };
+
+// GROQ for a `localized_blocks` field: each language's blocks, with `url` added to image blocks.
+// A plain string (saved before the field became rich text) comes back as it is.
+const localizedBlocks = (field: string) =>
+  `{${languages
+    .map(
+      (l) => `"${l.id}": coalesce(${field}.${l.id}[]{..., _type == "image" => {"url": asset->url}}, ${field}.${l.id})`
+    )
+    .join(', ')}}`;
 
 const sampleImage = (from: string, to: string) =>
   `data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/></svg>`
   )}`;
+
+const devSampleBlock = (key: string, text: string, style = 'normal', listItem?: 'bullet') => ({
+  _type: 'block' as const,
+  _key: key,
+  style,
+  ...(listItem && { listItem, level: 1 }),
+  markDefs: [],
+  children: [{ _type: 'span' as const, _key: `${key}-span`, marks: [], text }],
+});
 
 // Only used by `next dev` when Sanity isn't set up or can't be reached, so the page can still be developed offline
 const devSampleAboutPage = (): AboutPage => ({
@@ -80,7 +105,16 @@ const devSampleAboutPage = (): AboutPage => ({
     _key: `dev-sample-${i + 1}`,
     title: { en: title },
     content: {
-      en: `Sample text for "${title}". Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.`,
+      en: [
+        devSampleBlock(
+          `tab-${i + 1}-p1`,
+          `Sample text for "${title}". Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.`
+        ),
+        devSampleBlock(
+          `tab-${i + 1}-p2`,
+          'A second sample paragraph. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'
+        ),
+      ],
     },
   })),
   capabilities: [1, 2, 3].map((n) => ({
@@ -88,7 +122,18 @@ const devSampleAboutPage = (): AboutPage => ({
     title: { en: `Sample capability ${n}` },
     image: null,
     content: {
-      en: `Sample details for capability ${n}. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.`,
+      en: [
+        devSampleBlock(
+          `capability-${n}-p1`,
+          `Sample details for capability ${n}. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.`
+        ),
+        devSampleBlock(`capability-${n}-li1`, 'First sample point', 'normal', 'bullet'),
+        devSampleBlock(`capability-${n}-li2`, 'Second sample point', 'normal', 'bullet'),
+        devSampleBlock(
+          `capability-${n}-p2`,
+          'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.'
+        ),
+      ],
     },
   })),
 });
@@ -99,8 +144,8 @@ export async function getAboutPage(market: string): Promise<AboutPage | null> {
     const page = await sanityFetch<AboutPage | null>(
       `*[_type == "about_page" && market == $market][0]{
         "images": images[defined(image.asset)][0...3]{"url": image.asset->url, alt},
-        "tabs": tabs[]{_key, title, content},
-        "capabilities": capabilities[0...3]{_key, title, "image": image.asset->url, content}
+        "tabs": tabs[]{_key, title, "content": ${localizedBlocks('content')}},
+        "capabilities": capabilities[0...3]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}}
       }`,
       { market }
     );
@@ -115,6 +160,42 @@ export async function getAboutPage(market: string): Promise<AboutPage | null> {
     return null;
   }
 }
+
+const devSampleBody = (n: number) => [
+  devSampleBlock(
+    `${n}-p1`,
+    'Sample article body. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.'
+  ),
+  devSampleBlock(
+    `${n}-p2`,
+    'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.'
+  ),
+  devSampleBlock(`${n}-h2`, 'A sample subheading', 'h2'),
+  devSampleBlock(
+    `${n}-p3`,
+    'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.'
+  ),
+  devSampleBlock(`${n}-li1`, 'First sample point', 'normal', 'bullet'),
+  devSampleBlock(`${n}-li2`, 'Second sample point', 'normal', 'bullet'),
+  devSampleBlock(
+    `${n}-p4`,
+    'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.'
+  ),
+];
+
+const devSampleGallery = (n: number) =>
+  (
+    [
+      ['#0f766e', '#134e4a', 'Rig set up on the northern bank'],
+      ['#b45309', '#78350f', 'Pulling the pipe string through the bore'],
+      ['#1d4ed8', '#1e3a8a', 'The crew after completing the crossing'],
+      ['#7c3aed', '#4c1d95', 'Site restored after the works'],
+    ] as const
+  ).map(([from, to, caption], i) => ({
+    _key: `dev-sample-gallery-${n}-${i + 1}`,
+    url: sampleImage(from, to),
+    caption: { en: caption, th: `(TH) ${caption}` },
+  }));
 
 // Only used by `next dev` (Sanity isn't called there, or can't be reached), so the News pages can be developed offline
 const devSampleNews = (market: string): NewsArticle[] =>
@@ -147,24 +228,9 @@ const devSampleNews = (market: string): NewsArticle[] =>
     category,
     image: i === 3 ? null : sampleImage(from, to),
     markets: [market],
-    body: {
-      en: [
-        {
-          _type: 'block',
-          _key: `dev-sample-block-${i + 1}`,
-          style: 'normal',
-          markDefs: [],
-          children: [
-            {
-              _type: 'span',
-              _key: `dev-sample-span-${i + 1}`,
-              marks: [],
-              text: 'Sample article body. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-            },
-          ],
-        },
-      ],
-    },
+    body: { en: devSampleBody(i + 1) },
+    // The second post has no gallery, to check the page without one
+    gallery: i === 1 ? null : devSampleGallery(i + 1),
   }));
 
 const devNewsFallback = <T>(value: T | null, sample: () => T): T | null =>
@@ -187,8 +253,12 @@ export const getNewsList = (market: string) =>
 export const getNewsArticle = async (market: string, slug: string) =>
   devNewsFallback(
     await sanityFetch<NewsArticle | null>(
-      `*[_type == "news_post" && slug.current == $slug && $market in markets][0]
-      {_id, "slug": slug.current, title, excerpt, published_at, category, body, markets, "image": main_image.asset->url}`,
+      `*[_type == "news_post" && slug.current == $slug && $market in markets][0]{
+        _id, "slug": slug.current, title, excerpt, published_at, category, markets,
+        "image": main_image.asset->url,
+        "body": ${localizedBlocks('body')},
+        "gallery": images[defined(asset)]{_key, "url": asset->url, caption}
+      }`,
       { market, slug }
     ),
     () => devSampleNews(market).find((post) => post.slug === slug) ?? null

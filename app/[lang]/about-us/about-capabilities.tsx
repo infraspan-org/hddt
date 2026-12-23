@@ -4,7 +4,7 @@ import { Box, Card, Collapsible, Flex, Skeleton, Text } from '@chakra-ui/react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
-export type AboutCapability = { title: string; image?: string | null; content: string };
+export type AboutCapability = { title: string; image?: string | null; content: React.ReactNode };
 
 // Shown while the capabilities load: three card-sized placeholders
 export function AboutCapabilitiesSkeleton() {
@@ -124,9 +124,9 @@ export function AboutCapabilities({ capabilities }: { capabilities: AboutCapabil
               </Card.Body>
             </Card.Root>
             <Collapsible.Content>
-              <Text fontSize="md" pt="4" px={{ base: 4, md: 6 }} pb="2">
+              <Box fontSize="md" pt="4" px={{ base: 4, md: 6 }} pb="2">
                 {capability.content}
-              </Text>
+              </Box>
             </Collapsible.Content>
           </Collapsible.Root>
         </Box>

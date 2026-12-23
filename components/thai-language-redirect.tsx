@@ -40,6 +40,9 @@ window.addEventListener('load',function(){setTimeout(function(){window.${localeR
 
 const noop = () => () => {};
 
+// Links with this attribute handle their own navigation (e.g. confirm first), so the click handler below leaves them alone
+export const ownNavigationAttribute = 'data-own-navigation';
+
 // Goes to `path`, or to the saved Thailand language behind the loading screen
 export function navigateInSavedLanguage(path: string) {
   navigateToLocale(savedLanguagePath(path)?.path ?? path);
@@ -65,6 +68,7 @@ export function ThaiLanguageRedirect({ lang }: { lang: string }) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
       if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download')) return;
+      if (link.hasAttribute(ownNavigationAttribute)) return;
       if (link.target && link.target !== '_self') return;
       const url = new URL(link.href);
       if (url.origin !== location.origin) return;

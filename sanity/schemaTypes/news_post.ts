@@ -33,7 +33,19 @@ export const news_post = defineType({
       name: 'images',
       title: 'Image gallery',
       type: 'array',
-      of: [{ type: 'image', options: { hotspot: true } }],
+      of: [
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'caption',
+              type: 'localized_string',
+              description: 'Shown under the image in the gallery.',
+            }),
+          ],
+        },
+      ],
       options: { layout: 'grid' },
     }),
     defineField({ name: 'body', type: 'localized_blocks' }),

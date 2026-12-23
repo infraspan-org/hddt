@@ -1,8 +1,8 @@
 'use client';
 
-import { Box, Card, Flex, Skeleton, SkeletonText, Tabs, Text } from '@chakra-ui/react';
+import { Card, Flex, Skeleton, SkeletonText, Tabs, Text } from '@chakra-ui/react';
 
-export type AboutTab = { key: string; title: string; content: string };
+export type AboutTab = { key: string; title: string; content: React.ReactNode };
 
 // Shown while the tabs load: three card-sized placeholders in the same responsive layout
 export function AboutTabsSkeleton() {
@@ -73,10 +73,8 @@ export function AboutTabs({ tabs }: { tabs: AboutTab[] }) {
         ))}
       </Tabs.List>
       {tabs.map((tab) => (
-        <Tabs.Content key={tab.key} value={tab.key} flex="1" minW="0" p="0">
-          <Box asChild fontSize="md">
-            <p>{tab.content}</p>
-          </Box>
+        <Tabs.Content key={tab.key} value={tab.key} flex="1" minW="0" p="0" fontSize="md">
+          {tab.content}
         </Tabs.Content>
       ))}
     </Tabs.Root>

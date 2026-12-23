@@ -1,11 +1,12 @@
 import { Box, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
 import { marketOf } from '@/lib/i18n';
 import { fixedPageMetadata } from '@/lib/metadata';
-import { localize } from '@/sanity/lib/localize';
+import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getAboutPage } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../page-header';
@@ -38,7 +39,7 @@ async function AboutTabsContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 
   const tabs = (about?.tabs ?? []).map((tab) => ({
     key: tab._key,
     title: localize(tab.title, lang),
-    content: localize(tab.content, lang),
+    content: <RichText value={localizeBlocks(tab.content, lang)} />,
   }));
   return <AboutTabs tabs={tabs} />;
 }
@@ -49,7 +50,7 @@ async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/about-us'
   const capabilities = (about?.capabilities ?? []).map((capability) => ({
     title: localize(capability.title, lang),
     image: capability.image,
-    content: localize(capability.content, lang),
+    content: <RichText value={localizeBlocks(capability.content, lang)} />,
   }));
   return (
     <>

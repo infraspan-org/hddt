@@ -1,18 +1,33 @@
 'use client';
 
-import { Badge, Box, Button, Card, Field, Flex, Grid, Link as ChakraLink, NativeSelect, Text } from '@chakra-ui/react';
+import {
+  Badge,
+  Box,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Flex,
+  Grid,
+  Link as ChakraLink,
+  NativeSelect,
+  Skeleton,
+  SkeletonText,
+  Text,
+} from '@chakra-ui/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuArrowUpRight } from 'react-icons/lu';
+import { LuArrowUpRight, LuBinoculars } from 'react-icons/lu';
 import { fill } from '@/lib/template';
+import { categoryPalettes, type NewsCategory } from './news-meta';
 
 export type NewsGridItem = {
   id: string;
   href: string;
   title: string;
   date: string;
-  category: string | null;
+  category: NewsCategory | null;
   categoryLabel: string;
   image: string | null;
 };
@@ -20,20 +35,64 @@ export type NewsGridItem = {
 type Props = {
   items: NewsGridItem[];
   categories: { value: string; label: string }[];
-  labels: { filter: string; all: string; showing: string; cardLink: string; showMore: string };
+  labels: { filter: string; all: string; showing: string; cardLink: string; showMore: string; empty: string };
 };
 
 const ALL = '';
 // Newest first, so this is the latest posts
 const INITIAL_COUNT = 3;
+const columns = { base: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' };
+const gap = { base: '4.5', md: '6' };
 
-const categoryPalettes: Record<string, string> = { hdd_crossings: 'orange', hddt_social: 'blue' };
+// Same layout as NewsGrid, shown while the articles load
+export function NewsGridSkeleton() {
+  return (
+    <>
+      <Box w={{ base: 'full', md: 'xs' }} mb="6">
+        <Skeleton h="4" w="24" mb="1.5" />
+        <Skeleton h="10" />
+      </Box>
+      <Skeleton h="4" w="40" mb="5" />
+      <Grid templateColumns={columns} gap={gap}>
+        {Array.from({ length: INITIAL_COUNT }, (_, index) => (
+          <Box key={index}>
+            <Skeleton aspectRatio="wide" />
+            <Box pt="4.5" pb="2.5" px="0.5">
+              <Flex justify="space-between" align="center" mb="2.5">
+                <Skeleton h="3" w="28" />
+                <Skeleton h="5" w="20" />
+              </Flex>
+              <SkeletonText noOfLines={2} h="7" gap="2" mb="4" />
+              <Skeleton h="4" w="24" />
+            </Box>
+          </Box>
+        ))}
+      </Grid>
+    </>
+  );
+}
+
+function NoNews({ text }: { text: string }) {
+  return (
+    <EmptyState.Root size="lg">
+      <EmptyState.Content>
+        <EmptyState.Indicator>
+          <LuBinoculars />
+        </EmptyState.Indicator>
+        <EmptyState.Title>{text}</EmptyState.Title>
+      </EmptyState.Content>
+    </EmptyState.Root>
+  );
+}
 
 export function NewsGrid({ items, categories, labels }: Props) {
   const [category, setCategory] = useState(ALL);
   const [showAll, setShowAll] = useState(false);
   const matching = category === ALL ? items : items.filter((item) => item.category === category);
   const visible = showAll ? matching : matching.slice(0, INITIAL_COUNT);
+
+  // No articles for this country at all, so the filter and count would be pointless
+  if (items.length === 0) return <NoNews text={labels.empty} />;
 
   return (
     <>
@@ -54,10 +113,8 @@ export function NewsGrid({ items, categories, labels }: Props) {
       <Text fontSize="sm" mb="5">
         {fill(labels.showing, { n: String(visible.length), total: String(items.length) })}
       </Text>
-      <Grid
-        templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }}
-        gap={{ base: '4.5', md: '6' }}
-      >
+      {matching.length === 0 && <NoNews text={labels.empty} />}
+      <Grid templateColumns={columns} gap={gap}>
         {visible.map((item) => (
           <Card.Root key={item.id} variant="subtle" className="group" position="relative" overflow="hidden">
             <Box position="relative" aspectRatio="wide" bg="bg.muted">
@@ -85,12 +142,13 @@ export function NewsGrid({ items, categories, labels }: Props) {
                   </Badge>
                 )}
               </Flex>
-              <Card.Title asChild fontSize="2xl" fontWeight="bold">
+              <Card.Title asChild fontSize="2xl" fontWeight="bold" mb="4">
                 <h3>{item.title}</h3>
               </Card.Title>
+              {/* Auto margin pushes the link to the card's bottom, so links line up across a row */}
               <ChakraLink
                 asChild
-                mt="4"
+                mt="auto"
                 fontSize="sm"
                 fontWeight="bold"
                 color="secondary.fg"

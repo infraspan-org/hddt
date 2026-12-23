@@ -296,6 +296,73 @@ export const site_text = defineType({
     text('news_card_link', 'Card link', 'news', 'Link at the bottom of each article card, e.g. "Read more".'),
     text('news_show_more', 'Show more button', 'news', 'Button under the articles that shows the rest of them.'),
     text(
+      'news_empty',
+      'No news text',
+      'news',
+      'Shown instead of the articles when this country, or the selected category, has none, e.g. "No news found."'
+    ),
+    text(
+      'news_back_link',
+      'Article: Back link',
+      'news',
+      'Link at the bottom of each article that goes back to the News page, e.g. "Back to all news".'
+    ),
+    text(
+      'news_gallery_label',
+      'Article: Gallery label',
+      'news',
+      'Screen reader name of the image gallery on each article, e.g. "Photo gallery". Not visible on screen.'
+    ),
+    text(
+      'news_gallery_previous',
+      'Article: Gallery previous button',
+      'news',
+      'Screen reader label for the left arrow of the gallery, e.g. "Previous image". Not visible on screen.'
+    ),
+    text(
+      'news_gallery_next',
+      'Article: Gallery next button',
+      'news',
+      'Screen reader label for the right arrow of the gallery, e.g. "Next image". Not visible on screen.'
+    ),
+    text(
+      'news_leave_title',
+      'Leaving dialog: Title',
+      'news',
+      'Title of the box shown before going to another country\'s news, e.g. "You\'re leaving this site".'
+    ),
+    text(
+      'news_leave_description',
+      'Leaving dialog: Message',
+      'news',
+      'Message in that box. Write {country} where the other country\'s name goes, e.g. "You\'ll be taken to the HDDT {country} website to read its news."'
+    ),
+    text('news_leave_cancel', 'Leaving dialog: Cancel button', 'news', 'Button that closes the box, e.g. "Stay here".'),
+    text(
+      'news_leave_confirm',
+      'Leaving dialog: Continue button',
+      'news',
+      'Button that goes to the other country\'s news, e.g. "Continue".'
+    ),
+    text(
+      'news_copy_link',
+      'Article: Copy link button',
+      'news',
+      'Button that copies the article\'s link, e.g. "Copy link".'
+    ),
+    text(
+      'news_copy_link_success',
+      'Article: Link copied message',
+      'news',
+      'Green message shown after the link is copied, e.g. "Link copied successfully".'
+    ),
+    text(
+      'news_copy_link_error',
+      'Article: Copy failed message',
+      'news',
+      'Message shown if the browser doesn\'t allow copying, e.g. "Couldn\'t copy the link".'
+    ),
+    text(
       'meta_site_name',
       'Site name',
       'seo',

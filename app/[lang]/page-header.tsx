@@ -81,7 +81,7 @@ function PageHeaderContent({
 }
 
 // Same layout as PageHeaderContent, shown while the Site text loads
-function PageHeaderSkeleton({ crumbs, children }: Pick<Props, 'crumbs' | 'children'>) {
+export function PageHeaderSkeleton({ crumbs, children }: Pick<Props, 'crumbs' | 'children'>) {
   return (
     <Section tone="even" id="page-header" contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
       <HStack pt="9" pb="7" gap="2" h="5" boxSizing="content-box">
