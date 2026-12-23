@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ActionBar, Button, NativeSelect, Portal, Text } from '@chakra-ui/react';
 import { geoCookie, hasLocale, legacyFlag, marketOf, pickLocaleForCountry, type Locale } from '@/lib/i18n';
 import { fill } from '@/lib/template';
+import { navigateInSavedLanguage } from './thai-language-redirect';
 
 const STORAGE_KEY = 'hddt:preferred-locale';
 // Per tab: the site the visitor last dismissed the bar on
@@ -72,7 +73,7 @@ export function LocationBar({
     setBanner(null);
     if (locale === lang) return;
     const rest = pathname.split('/').slice(2).join('/');
-    router.push(`/${locale}${rest ? `/${rest}` : ''}`);
+    navigateInSavedLanguage(router, `/${locale}${rest ? `/${rest}` : ''}`);
   };
 
   const goToCountry = (country: string) =>

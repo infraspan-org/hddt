@@ -75,7 +75,7 @@ function HeroContent({ lang, siteText, tone }: { lang: string; siteText?: SiteTe
             overflow="hidden"
             bg="white"
           >
-            <Image src={countryLogo} alt="" fill sizes="144px" style={{ objectFit: 'cover' }} />
+            <Image src={countryLogo} alt="" fill sizes="144px" style={{ objectFit: 'contain' }} />
           </Box>
         )}
       </Box>

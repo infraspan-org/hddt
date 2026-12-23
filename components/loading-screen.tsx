@@ -80,12 +80,12 @@ function LoadingScreenContent() {
   );
 }
 
-// Set on `window` by LocaleRedirectScript while the page is waiting to redirect to the saved Thailand language
+// Set on `window` by the script in thai-language-redirect.tsx while the page is waiting to redirect to the saved Thailand language
 export const localeRedirectFlag = '__hddtLocaleRedirect';
 type FlagWindow = Window & { [localeRedirectFlag]?: boolean };
 
 // The same screen, rendered with the page but hidden by CSS (globals.css) unless the page is about to redirect to the
-// visitor's saved Thailand language. That's decided before the first paint (see locale-redirect-script.tsx), so the
+// visitor's saved Thailand language. That's decided before the first paint (see thai-language-redirect.tsx), so the
 // wrong language never shows; the redirect then hands over to NavigationLoadingScreen, which fades out on the new page.
 export function LocaleRedirectScreen() {
   // React resets the <html> attributes when it hydrates, which drops the one the script set; put it back before the paint

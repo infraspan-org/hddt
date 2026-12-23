@@ -254,21 +254,6 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
     return `/${locale}${rest ? `/${rest}` : ''}`;
   };
 
-  // Thailand visitors who picked a language get it on every Thailand page, however they arrived
-  useEffect(() => {
-    if (languages.length === 0) return;
-    try {
-      const saved = localStorage.getItem(thaiLanguageKey);
-      if (saved && saved !== lang && languages.some((l) => l.locale === saved)) {
-        // The page has been covered by the loading screen since before it showed (see app/[lang]/layout.tsx)
-        startNavigationLoading(saved, () => router.replace(pathFor(saved)));
-      }
-    } catch {
-      // Storage unavailable; keep the language of the current route
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
-
   const changeLanguage = (locale: string) => {
     try {
       localStorage.setItem(thaiLanguageKey, locale);
