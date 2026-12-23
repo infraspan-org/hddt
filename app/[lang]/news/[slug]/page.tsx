@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { LuArrowLeft } from 'react-icons/lu';
+
 import { CopyLinkButton } from '@/components/copy-link-button';
 import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
@@ -77,7 +78,7 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
         </Box>
       </PageHeader>
       {(post.image || body) && (
-        <Section tone="odd" contentProps={{ direction: 'column', gap: { base: 8, sm: 10 }, py: { base: 10, sm: 14 } }}>
+        <Section contentProps={{ direction: 'column', gap: { base: 8, sm: 10 }, py: { base: 10, sm: 14 } }}>
           {post.image && (
             <Box
               position="relative"
@@ -101,7 +102,7 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
           {body && <RichText value={body} maxW="4xl" fontSize={{ base: 'md', md: 'lg' }} lineHeight="tall" />}
         </Section>
       )}
-      <Section tone="even" contentProps={{ direction: 'column', align: 'flex-start', py: { base: 10, sm: 14 } }}>
+      <Section contentProps={{ direction: 'column', align: 'flex-start', py: { base: 10, sm: 14 } }}>
         {gallery.length > 0 && (
           <NewsGallery
             images={gallery}
@@ -116,7 +117,7 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
           <Link href={`/${lang}/news`}>
             <LuArrowLeft />
             {t(siteText, 'news_back_link', lang)}
-          </Link>
+          </Link>{' '}
         </ChakraLink>
       </Section>
     </main>
@@ -134,11 +135,11 @@ function ArticleSkeleton() {
         </Flex>
         <Skeleton h="10" w="32" mt="4" />
       </PageHeaderSkeleton>
-      <Section tone="odd" contentProps={{ direction: 'column', gap: { base: 8, sm: 10 }, py: { base: 10, sm: 14 } }}>
+      <Section contentProps={{ direction: 'column', gap: { base: 8, sm: 10 }, py: { base: 10, sm: 14 } }}>
         <Skeleton w="full" maxW="4xl" aspectRatio="wide" rounded="md" />
         <SkeletonText noOfLines={6} h="5" gap="3" maxW="4xl" />
       </Section>
-      <Section tone="even" contentProps={{ direction: 'column', align: 'flex-start', py: { base: 10, sm: 14 } }}>
+      <Section contentProps={{ direction: 'column', align: 'flex-start', py: { base: 10, sm: 14 } }}>
         <Skeleton h="6" w="40" />
       </Section>
     </main>

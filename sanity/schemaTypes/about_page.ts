@@ -30,27 +30,10 @@ export const about_page = defineType({
         }),
     }),
     defineField({
-      name: 'images',
-      title: 'Images',
-      description: 'Up to three images shown under the description.',
-      type: 'array',
-      of: [
-        {
-          type: 'object',
-          name: 'about_image',
-          fields: [
-            defineField({ name: 'image', type: 'image', options: { hotspot: true }, validation: (r) => r.required() }),
-            defineField({ name: 'alt', title: 'Description of the image', type: 'localized_string' }),
-          ],
-          preview: { select: { media: 'image', title: 'alt.en' } },
-        },
-      ],
-      validation: (r) => r.max(3),
-    }),
-    defineField({
       name: 'tabs',
-      title: 'Tabs',
-      description: 'Each tab has a title and the text shown when it is selected.',
+      title: 'Timeline',
+      description:
+        'Each item has a title, an image and the text shown after it. The title appears over the image as you scroll.',
       type: 'array',
       of: [
         {
@@ -58,9 +41,16 @@ export const about_page = defineType({
           name: 'about_tab',
           fields: [
             defineField({ name: 'title', type: 'localized_string', validation: (r) => r.required() }),
+            defineField({
+              name: 'image',
+              description:
+                'Optional. Shown full screen behind the title, so use a large landscape image and keep the subject centred.',
+              type: 'image',
+              options: { hotspot: true },
+            }),
             defineField({ name: 'content', type: 'localized_blocks' }),
           ],
-          preview: { select: { title: 'title.en' } },
+          preview: { select: { title: 'title.en', media: 'image' } },
         },
       ],
     }),

@@ -14,7 +14,6 @@ export type SiteTextKey =
   | 'nav_contact_us'
   | 'nav_news'
   | 'nav_locations'
-  | 'nav_menu'
   | 'nav_settings'
   | 'nav_settings_theme'
   | 'nav_settings_light'
@@ -44,7 +43,6 @@ export type SiteTextKey =
   | 'about_button'
   | 'capabilities_bullet'
   | 'capabilities_heading'
-  | 'capabilities_link'
   | 'specialties_bullet'
   | 'specialties_heading'
   | `specialty_${1 | 2 | 3}_title`
@@ -71,21 +69,14 @@ export type SiteTextKey =
   | 'news_filter_all'
   | 'news_category_hdd_crossings'
   | 'news_category_hddt_social'
-  | 'news_go_australia'
-  | 'news_go_thailand'
-  | 'news_go_guyana'
-  | 'news_showing_count'
   | 'news_card_link'
-  | 'news_show_more'
+  | 'news_end'
+  | 'news_back_to_top'
   | 'news_empty'
   | 'news_back_link'
   | 'news_gallery_label'
   | 'news_gallery_previous'
   | 'news_gallery_next'
-  | 'news_leave_title'
-  | 'news_leave_description'
-  | 'news_leave_cancel'
-  | 'news_leave_confirm'
   | 'news_copy_link'
   | 'news_copy_link_success'
   | 'news_copy_link_error'
@@ -100,7 +91,6 @@ type LocalizedValue = Partial<Record<string, string | null>> & {
 export type SiteText =
   | (Partial<Record<SiteTextKey, LocalizedValue | null>> & {
       hero_image?: { url: string } | null;
-      hero_country_logos?: { market: string | null; url: string | null }[] | null;
       specialties_image?: { url: string } | null;
       share_image?: { url: string } | null;
     })
@@ -116,7 +106,6 @@ async function fetchSiteText() {
   return sanityFetch<SiteText>(`*[_id == "site_text"][0]{
     ...,
     "hero_image": hero_image{ "url": asset->url },
-    "hero_country_logos": hero_country_logos[]{ market, "url": logo.asset->url },
     "specialties_image": specialties_image{ "url": asset->url },
     "share_image": share_image{ "url": asset->url }
   }`);

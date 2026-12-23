@@ -1,5 +1,4 @@
 import { defineField, defineType } from 'sanity';
-import { markets } from './markets';
 
 // Each group is a tab in the Studio. Add a group per page as pages get built.
 const groups = [
@@ -31,7 +30,12 @@ export const site_text = defineType({
   type: 'document',
   groups,
   fields: [
-    text('nav_home', 'Menu: Home', 'menu', 'Menu link that goes to the home page. Shown on every page.'),
+    text(
+      'nav_home',
+      'Home',
+      'menu',
+      "Used for the breadcrumbs' first link and as the logo link's accessible name. Not shown in the menu."
+    ),
     text('nav_about_us', 'Menu: About Us', 'menu', 'Menu link that goes to the About Us page.'),
     text('nav_projects', 'Menu: Projects', 'menu', 'Menu link that goes to the Projects page.'),
     text('nav_news', 'Menu: News', 'menu', 'Menu link that goes to the News page.'),
@@ -43,16 +47,10 @@ export const site_text = defineType({
     ),
     text('nav_contact_us', 'Menu: Contact Us', 'menu', 'Highlighted menu button that goes to the Contact Us page.'),
     text(
-      'nav_menu',
-      'Menu button (mobile)',
-      'menu',
-      'Text on the button that opens the menu on small screens (shown beside the menu icon).'
-    ),
-    text(
       'nav_settings',
       'Settings button',
       'menu',
-      'Screen reader label for the globe button that opens the settings menu. Not visible on screen.'
+      'Screen reader label for the settings button that opens the settings menu. Not visible on screen.'
     ),
     text(
       'nav_settings_theme',
@@ -150,35 +148,6 @@ export const site_text = defineType({
       type: 'image',
       options: { hotspot: true },
     }),
-    defineField({
-      name: 'hero_country_logos',
-      title: 'Hero: Country logos',
-      description:
-        'Optional logo per country, shown at the bottom right corner of the hero image on that country’s sites. Shown at 150 × 150 pixels, so use a square image.',
-      group: 'home',
-      type: 'array',
-      of: [
-        {
-          type: 'object',
-          name: 'country_logo',
-          fields: [
-            defineField({
-              name: 'market',
-              type: 'string',
-              options: { list: markets, layout: 'radio' },
-              validation: (r) => r.required(),
-            }),
-            defineField({ name: 'logo', type: 'image', validation: (r) => r.required() }),
-          ],
-          preview: { select: { title: 'market', media: 'logo' } },
-        },
-      ],
-      validation: (r) =>
-        r.custom((logos?: { market?: string }[]) => {
-          const used = (logos ?? []).map((l) => l.market);
-          return new Set(used).size === used.length ? true : 'Add only one logo per country.';
-        }),
-    }),
     text(
       'hero_image_alt',
       'Hero: Image description',
@@ -208,12 +177,6 @@ export const site_text = defineType({
       'home',
       'Heading of the Capabilities section. Also used on the About Us page.',
       true
-    ),
-    text(
-      'capabilities_link',
-      'Capabilities: Card link',
-      'home',
-      'Link at the bottom of each capability card. It goes to that capability on the About Us page. The capabilities themselves are set per country in About Us page.'
     ),
     text('specialties_bullet', 'Specialties: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('specialties_heading', 'Specialties: Heading', 'home', 'Heading of the Specialties section.'),
@@ -274,27 +237,14 @@ export const site_text = defineType({
     text('news_filter_all', 'Category filter: All', 'news', 'Dropdown option that shows every category.'),
     text('news_category_hdd_crossings', 'Category: HDD Crossings', 'news', 'Name of the category.'),
     text('news_category_hddt_social', 'Category: HDDT Social', 'news', 'Name of the category.'),
-    text(
-      'news_go_australia',
-      'Link: Australia news',
-      'news',
-      'Link to the Australia News page, e.g. "Go to Australia News".'
-    ),
-    text(
-      'news_go_thailand',
-      'Link: Thailand news',
-      'news',
-      'Link to the Thailand News page, e.g. "Go to Thailand News".'
-    ),
-    text('news_go_guyana', 'Link: Guyana news', 'news', 'Link to the Guyana News page, e.g. "Go to Guyana News".'),
-    text(
-      'news_showing_count',
-      'Showing count',
-      'news',
-      'Text above the articles. Use {n} for the number shown and {total} for all articles, e.g. "Showing {n} of {total} articles."'
-    ),
     text('news_card_link', 'Card link', 'news', 'Link at the bottom of each article card, e.g. "Read more".'),
-    text('news_show_more', 'Show more button', 'news', 'Button under the articles that shows the rest of them.'),
+    text('news_end', 'End of list text', 'news', 'Shown after the last article, e.g. "You\'ve reached the end."'),
+    text(
+      'news_back_to_top',
+      'Back to top button',
+      'news',
+      'Button after the end text that scrolls to the top, e.g. "Up".'
+    ),
     text(
       'news_empty',
       'No news text',
@@ -324,25 +274,6 @@ export const site_text = defineType({
       'Article: Gallery next button',
       'news',
       'Screen reader label for the right arrow of the gallery, e.g. "Next image". Not visible on screen.'
-    ),
-    text(
-      'news_leave_title',
-      'Leaving dialog: Title',
-      'news',
-      'Title of the box shown before going to another country\'s news, e.g. "You\'re leaving this site".'
-    ),
-    text(
-      'news_leave_description',
-      'Leaving dialog: Message',
-      'news',
-      'Message in that box. Write {country} where the other country\'s name goes, e.g. "You\'ll be taken to the HDDT {country} website to read its news."'
-    ),
-    text('news_leave_cancel', 'Leaving dialog: Cancel button', 'news', 'Button that closes the box, e.g. "Stay here".'),
-    text(
-      'news_leave_confirm',
-      'Leaving dialog: Continue button',
-      'news',
-      'Button that goes to the other country\'s news, e.g. "Continue".'
     ),
     text(
       'news_copy_link',

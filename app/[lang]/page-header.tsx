@@ -44,7 +44,7 @@ function PageHeaderContent({
   children,
 }: Omit<Props, 'params'> & { lang: string; siteText?: SiteText }) {
   return (
-    <Section tone="even" id="page-header" contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
+    <Section id="page-header" contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
       <Breadcrumb.Root pt="9" pb="7">
         <Breadcrumb.List>
           {crumbs.map((crumb, index) => {
@@ -83,7 +83,7 @@ function PageHeaderContent({
 // Same layout as PageHeaderContent, shown while the Site text loads
 export function PageHeaderSkeleton({ crumbs, children }: Pick<Props, 'crumbs' | 'children'>) {
   return (
-    <Section tone="even" id="page-header" contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
+    <Section id="page-header" contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
       <HStack pt="9" pb="7" gap="2" h="5" boxSizing="content-box">
         {crumbs.map((_, index) => (
           <Skeleton key={index} h="4" w="20" />

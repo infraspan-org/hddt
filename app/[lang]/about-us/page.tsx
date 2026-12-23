@@ -10,9 +10,9 @@ import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getAboutPage } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../page-header';
-import { AboutCapabilities, AboutCapabilitiesSkeleton } from './about-capabilities';
-import { AboutImages, AboutImagesSkeleton } from './about-images';
-import { AboutTabs, AboutTabsSkeleton } from './about-tabs';
+import { AboutCapabilities } from './about-capabilities';
+import { CardCarouselSkeleton } from '@/components/card-carousel';
+import { AboutStory, AboutStorySkeleton } from './about-story';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/about-us'>): Promise<Metadata> {
   const { lang } = await params;
@@ -21,27 +21,24 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/about-us'>
 
 async function AboutIntro({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
   const { lang } = await params;
-  const [siteText, about] = await Promise.all([getSiteText(), getAboutPage(marketOf(lang))]);
-  const images = (about?.images ?? []).map((image) => ({ url: image.url, alt: localize(image.alt, lang) }));
+  const siteText = await getSiteText();
   return (
-    <>
-      <Text fontSize="2xl" mt={{ base: '6', md: '8' }} mb={{ base: '6', md: '10' }}>
-        {t(siteText, 'about_description', lang)}
-      </Text>
-      {images.length > 0 && <AboutImages images={images} />}
-    </>
+    <Text fontSize="2xl" mt={{ base: '6', md: '8' }}>
+      {t(siteText, 'about_description', lang)}
+    </Text>
   );
 }
 
-async function AboutTabsContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
+async function AboutStoryContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
   const { lang } = await params;
   const about = await getAboutPage(marketOf(lang));
-  const tabs = (about?.tabs ?? []).map((tab) => ({
+  const items = (about?.tabs ?? []).map((tab) => ({
     key: tab._key,
     title: localize(tab.title, lang),
+    image: tab.image,
     content: <RichText value={localizeBlocks(tab.content, lang)} />,
   }));
-  return <AboutTabs tabs={tabs} />;
+  return <AboutStory items={items} />;
 }
 
 async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
@@ -62,7 +59,13 @@ async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/about-us'
       <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }} mb={{ base: 6, md: 8 }}>
         {t(siteText, 'capabilities_heading', lang)}
       </Box>
-      <AboutCapabilities capabilities={capabilities} />
+      <AboutCapabilities
+        capabilities={capabilities}
+        labels={{
+          previous: t(siteText, 'news_gallery_previous', lang),
+          next: t(siteText, 'news_gallery_next', lang),
+        }}
+      />
     </>
   );
 }
@@ -76,34 +79,22 @@ export default function AboutUsPage({ params }: PageProps<'/[lang]/about-us'>) {
         bulletKey="about_bullet"
         heading={{ textKey: 'about_heading' }}
       >
-        <Suspense
-          fallback={
-            <>
-              <SkeletonText
-                noOfLines={2}
-                h="7"
-                gap="2"
-                rootProps={{ mt: { base: '6', md: '8' }, mb: { base: '6', md: '10' } }}
-              />
-              <AboutImagesSkeleton />
-            </>
-          }
-        >
+        <Suspense fallback={<SkeletonText noOfLines={2} h="7" gap="2" rootProps={{ mt: { base: '6', md: '8' } }} />}>
           <AboutIntro params={params} />
         </Suspense>
       </PageHeader>
-      <Section tone="odd" contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
-        <Suspense fallback={<AboutTabsSkeleton />}>
-          <AboutTabsContent params={params} />
+      <Section contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
+        <Suspense fallback={<AboutStorySkeleton />}>
+          <AboutStoryContent params={params} />
         </Suspense>
       </Section>
-      <Section tone="even" id="capabilities" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
+      <Section id="capabilities" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
         <Suspense
           fallback={
             <>
               <Skeleton h="4" w="28" mb="4" />
               <Skeleton h={{ base: '8', lg: '9', xl: '12' }} w={{ base: '3/5', md: '1/3' }} mb={{ base: 6, md: 8 }} />
-              <AboutCapabilitiesSkeleton />
+              <CardCarouselSkeleton />
             </>
           }
         >

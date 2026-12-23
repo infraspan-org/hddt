@@ -28,7 +28,7 @@ const uniformRadii = Object.fromEntries(
 
 const config = defineConfig({
   globalCss: {
-    body: { bg: 'bg', color: 'fg' },
+    body: { bg: { base: 'white', _dark: 'gray.900' }, color: 'fg' },
     'h1, h2, h3, h4, h5, h6': {
       fontFamily: 'heading',
       fontWeight: 'bold',

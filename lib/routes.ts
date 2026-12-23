@@ -7,7 +7,6 @@ export const contactNavItem = { href: '/contact-us', key: 'nav_contact_us' } as 
 
 // `key` is the Site text field in Sanity that holds the link label
 export const navItems = [
-  { href: '', key: 'nav_home' },
   { href: '/about-us', key: 'nav_about_us' },
   { href: '/projects', key: 'nav_projects' },
   { href: '/news', key: 'nav_news' },

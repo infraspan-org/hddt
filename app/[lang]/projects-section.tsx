@@ -2,8 +2,8 @@ import { Box, Button, Card, Flex, Grid, Link as ChakraLink } from '@chakra-ui/re
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LuArrowUpRight } from 'react-icons/lu';
-import { Section, type SectionTone } from '@/components/section';
+
+import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
 import { marketOf } from '@/lib/i18n';
 import { operationItems } from '@/lib/routes';
@@ -33,10 +33,7 @@ function ProjectLink({ project, lang, siteText }: CardProps) {
       _hover={{ textDecoration: 'underline' }}
       _after={{ content: '""', position: 'absolute', inset: 0 }}
     >
-      <Link href={`/${lang}/projects/${project.slug}`}>
-        {t(siteText, 'home_projects_card_link', lang)}
-        <LuArrowUpRight />
-      </Link>
+      <Link href={`/${lang}/projects/${project.slug}`}>{t(siteText, 'home_projects_card_link', lang)}</Link>
     </ChakraLink>
   );
 }
@@ -92,17 +89,15 @@ function SmallProjectCard(props: CardProps) {
 function ProjectsSectionContent({
   lang,
   siteText,
-  tone,
   projects = [],
 }: {
   lang: string;
   siteText?: SiteText;
-  tone?: SectionTone;
   projects?: FeaturedProject[];
 }) {
   const [first, ...rest] = [...projects].sort((a, b) => a.featured_rank - b.featured_rank);
   return (
-    <Section tone={tone} id="projects" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
+    <Section id="projects" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }}>
         <Flex direction="column" align="flex-start" minW="0">
           <SectionBullet href="#projects" mb="4">
@@ -112,11 +107,8 @@ function ProjectsSectionContent({
             {t(siteText, 'home_projects_heading', lang)}
           </Box>
         </Flex>
-        <Button asChild colorPalette="secondary" variant="outline" size="lg" ml={{ md: 'auto' }}>
-          <Link href={`/${lang}/projects`}>
-            {t(siteText, 'home_projects_button', lang)}
-            <LuArrowUpRight />
-          </Link>
+        <Button asChild colorPalette="secondary" variant="subtle" size="lg" ml={{ md: 'auto' }}>
+          <Link href={`/${lang}/projects`}>{t(siteText, 'home_projects_button', lang)}</Link>
         </Button>
       </Flex>
       {first && (
@@ -131,15 +123,15 @@ function ProjectsSectionContent({
   );
 }
 
-async function CmsProjectsSection({ lang, tone }: { lang: string; tone?: SectionTone }) {
+async function CmsProjectsSection({ lang }: { lang: string }) {
   const [siteText, projects] = await Promise.all([getSiteText(), getFeaturedProjects(marketOf(lang))]);
-  return <ProjectsSectionContent lang={lang} siteText={siteText} tone={tone} projects={projects} />;
+  return <ProjectsSectionContent lang={lang} siteText={siteText} projects={projects} />;
 }
 
-export function ProjectsSection({ lang, tone }: { lang: string; tone?: SectionTone }) {
+export function ProjectsSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<ProjectsSectionContent lang={lang} tone={tone} />}>
-      <CmsProjectsSection lang={lang} tone={tone} />
+    <Suspense fallback={<ProjectsSectionContent lang={lang} />}>
+      <CmsProjectsSection lang={lang} />
     </Suspense>
   );
 }

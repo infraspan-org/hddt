@@ -21,7 +21,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useEffect, useState } from 'react';
-import { LuArrowUpRight, LuChevronDown, LuLanguages, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
+import { LuLanguages, LuMenu, LuMoon, LuSun } from 'react-icons/lu';
 import { navigateToLocale } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
 import { thaiLanguageKey } from '@/lib/i18n';
@@ -33,7 +33,6 @@ type NavBarProps = {
   links: NavLinkData[];
   locations: { label: string; items: NavLinkData[] };
   contact: NavLinkData;
-  menuLabel: string;
   settings: SettingsData;
 };
 
@@ -63,15 +62,7 @@ function NavBarWithPathname(props: NavBarProps) {
   return <NavBarView {...props} pathname={usePathname()} />;
 }
 
-function NavBarView({
-  home,
-  links,
-  locations,
-  contact,
-  menuLabel,
-  settings,
-  pathname,
-}: NavBarProps & { pathname: string }) {
+function NavBarView({ home, links, locations, contact, settings, pathname }: NavBarProps & { pathname: string }) {
   const [locationsOpen, setLocationsOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -99,7 +90,7 @@ function NavBarView({
         insetX={0}
         zIndex="sticky"
         h={NAV_HEIGHT}
-        bg={{ base: 'white/60', _dark: 'gray.950/60' }}
+        bg={{ base: 'white/60', _dark: 'gray.900/60' }}
         bgGradient="to-b"
         gradientFrom={{ base: 'white/90', _dark: 'white/12' }}
         gradientTo={{ base: 'white/40', _dark: 'white/3' }}
@@ -132,7 +123,6 @@ function NavBarView({
                     _hover={{ textDecoration: 'underline' }}
                   >
                     {locations.label}
-                    <LuChevronDown />
                   </ChakraLink>
                 </Menu.Trigger>
                 <Portal>
@@ -151,17 +141,16 @@ function NavBarView({
               <SettingsMenu settings={settings} pathname={pathname} />
             </HStack>
             <HStack display={{ base: 'flex', lg: 'none' }} gap={3}>
+              <SettingsMenu settings={settings} pathname={pathname} />
               <MobileMenu
                 open={mobileOpen}
                 setOpen={setMobileOpen}
                 links={links}
                 locations={locations}
                 contact={contact}
-                menuLabel={menuLabel}
                 isActive={isActive}
                 activeStyle={activeStyle}
               />
-              <SettingsMenu settings={settings} pathname={pathname} />
             </HStack>
           </Flex>
         </Container>
@@ -220,7 +209,6 @@ function ContactButton({
     >
       <Link href={contact.href} onClick={onClick}>
         {contact.label}
-        <LuArrowUpRight />
       </Link>
     </Button>
   );
@@ -269,14 +257,8 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
       positioning={{ placement: 'bottom-end' }}
     >
       <Popover.Trigger asChild>
-        <IconButton
-          size="sm"
-          variant={open ? 'solid' : 'surface'}
-          rounded="full"
-          colorPalette="secondary"
-          aria-label={label}
-        >
-          {languages.length === 0 ? <LuMoon /> : <LuLanguages />}
+        <IconButton size="sm" variant="ghost" colorPalette="secondary" aria-label={label}>
+          <LuLanguages />
         </IconButton>
       </Popover.Trigger>
       <Portal>
@@ -284,6 +266,33 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
           <Popover.Content w="80">
             <Popover.Body>
               <Stack gap={5}>
+                <RadioCard.Root
+                  size="sm"
+                  variant="surface"
+                  colorPalette="secondary"
+                  value={lang === 'th-th' ? 'th-th' : 'en-th'}
+                >
+                  <RadioCard.Label>{languageLabel}</RadioCard.Label>
+                  <SimpleGrid columns={2} gap={3}>
+                    {languages.map(({ locale, label }) => (
+                      <RadioCard.Item
+                        key={locale}
+                        value={locale}
+                        {...radioItemProps}
+                        // The radio is already checked for the current language and won't report a change, so also act on click
+                        onClick={() => changeLanguage(locale)}
+                      >
+                        <RadioCard.ItemHiddenInput />
+                        <RadioCard.ItemControl>
+                          <RadioCard.ItemContent>
+                            <RadioCard.ItemText>{label}</RadioCard.ItemText>
+                          </RadioCard.ItemContent>
+                          <RadioCard.ItemIndicator />
+                        </RadioCard.ItemControl>
+                      </RadioCard.Item>
+                    ))}
+                  </SimpleGrid>
+                </RadioCard.Root>
                 <RadioCard.Root
                   size="sm"
                   variant="surface"
@@ -309,36 +318,6 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
                     ))}
                   </SimpleGrid>
                 </RadioCard.Root>
-                {languages.length > 0 && (
-                  <RadioCard.Root
-                    size="sm"
-                    variant="surface"
-                    colorPalette="secondary"
-                    value={lang}
-                    onValueChange={(e) => e.value && changeLanguage(e.value)}
-                  >
-                    <RadioCard.Label>{languageLabel}</RadioCard.Label>
-                    <SimpleGrid columns={2} gap={3}>
-                      {languages.map(({ locale, label }) => (
-                        <RadioCard.Item
-                          key={locale}
-                          value={locale}
-                          {...radioItemProps}
-                          // Picking the current language changes nothing, so just close the menu
-                          onClick={locale === lang ? () => setOpen(false) : undefined}
-                        >
-                          <RadioCard.ItemHiddenInput />
-                          <RadioCard.ItemControl>
-                            <RadioCard.ItemContent>
-                              <RadioCard.ItemText>{label}</RadioCard.ItemText>
-                            </RadioCard.ItemContent>
-                            <RadioCard.ItemIndicator />
-                          </RadioCard.ItemControl>
-                        </RadioCard.Item>
-                      ))}
-                    </SimpleGrid>
-                  </RadioCard.Root>
-                )}
               </Stack>
             </Popover.Body>
           </Popover.Content>
@@ -352,7 +331,6 @@ function MobileMenu({
   links,
   locations,
   contact,
-  menuLabel,
   open,
   setOpen,
   isActive,
@@ -380,10 +358,9 @@ function MobileMenu({
       }}
     >
       <Popover.Trigger asChild>
-        <Button size="sm" variant={open ? 'solid' : 'surface'} colorPalette="secondary">
-          {menuLabel}
+        <IconButton size="sm" variant="ghost" colorPalette="secondary" aria-label="Menu">
           <LuMenu />
-        </Button>
+        </IconButton>
       </Popover.Trigger>
       <Portal>
         <Popover.Positioner>
@@ -420,9 +397,6 @@ function MobileMenu({
                       _hover={{ textDecoration: 'underline' }}
                     >
                       {locations.label}
-                      <Accordion.ItemIndicator>
-                        <LuChevronDown />
-                      </Accordion.ItemIndicator>
                     </Accordion.ItemTrigger>
                     <Accordion.ItemContent>
                       <Accordion.ItemBody pb={0} pt={2} pl={3}>

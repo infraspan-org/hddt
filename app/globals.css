@@ -1,8 +1,13 @@
 /* Resets, colours and fonts come from Chakra (see /theme). */
-html,
-body {
+html {
   max-width: 100%;
   overflow-x: hidden;
+}
+
+/* `clip` rather than `hidden`, so the body doesn't become a scroll container and break position: sticky */
+body {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 /* No scrolling the page behind the language-switch loading screen (components/loading-screen.tsx) */

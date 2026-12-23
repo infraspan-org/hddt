@@ -16,10 +16,3 @@ export const formatNewsDate = (lang: string, date: string) =>
   new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(date)
   );
-
-// Layout of the other countries' news links in the page header, shared with its loading skeleton
-export const countryLinksLayout = {
-  direction: { base: 'column', sm: 'row' },
-  gap: { base: 2, sm: 6 },
-  mt: '6',
-} as const;

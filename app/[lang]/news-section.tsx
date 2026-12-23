@@ -1,49 +1,81 @@
 import { Box, Button, Flex } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LuArrowUpRight } from 'react-icons/lu';
-import { Section, type SectionTone } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
-import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
-function NewsSectionContent({ lang, siteText, tone }: { lang: string; siteText?: SiteText; tone?: SectionTone }) {
+import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
+import { carouselItemProps } from '@/components/card-carousel-item';
+import { Section } from '@/components/section';
+import { SectionBullet } from '@/components/section-bullet';
+import { marketOf } from '@/lib/i18n';
+import { localize } from '@/sanity/lib/localize';
+import { getNewsList } from '@/sanity/lib/queries';
+import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
+import { NewsCard, type NewsGridItem } from './news/news-card';
+import { categoryKeys, formatNewsDate } from './news/news-meta';
+
+const LATEST_COUNT = 10;
+
+function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?: SiteText; items?: NewsGridItem[] }) {
   return (
-    <Section
-      tone={tone}
-      id="news"
-      contentProps={{
-        direction: { base: 'column', md: 'row' },
-        align: { md: 'flex-end' },
-        gap: { base: 6, md: 12 },
-        py: { base: 14, sm: 20 },
-      }}
-    >
-      <Flex direction="column" align="flex-start" minW="0">
-        <SectionBullet href="#news" mb="4">
-          {t(siteText, 'home_news_bullet', lang)}
-        </SectionBullet>
-        <Box as="h2" fontSize={{ base: '3xl', '2xl': '4xl' }}>
-          {t(siteText, 'home_news_heading', lang)}
-        </Box>
+    <Section id="news" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
+      <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }} mb="8">
+        <Flex direction="column" align="flex-start" minW="0">
+          <SectionBullet href="#news" mb="4">
+            {t(siteText, 'home_news_bullet', lang)}
+          </SectionBullet>
+          <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
+            {t(siteText, 'home_news_heading', lang)}
+          </Box>
+        </Flex>
+        <Button asChild colorPalette="secondary" variant="subtle" size="lg" ml={{ md: 'auto' }}>
+          <Link href={`/${lang}/news`}>{t(siteText, 'home_news_button', lang)}</Link>
+        </Button>
       </Flex>
-      <Button asChild colorPalette="secondary" variant="outline" size="lg" ml={{ md: 'auto' }}>
-        <Link href={`/${lang}/news`}>
-          {t(siteText, 'home_news_button', lang)}
-          <LuArrowUpRight />
-        </Link>
-      </Button>
+      {!items ? (
+        <CardCarouselSkeleton height="80" />
+      ) : (
+        items.length > 0 && (
+          <CardCarousel
+            labels={{
+              previous: t(siteText, 'news_gallery_previous', lang),
+              next: t(siteText, 'news_gallery_next', lang),
+            }}
+          >
+            {items.map((item) => (
+              <NewsCard
+                key={item.id}
+                item={item}
+                variant="subtle"
+                cardLink={t(siteText, 'news_card_link', lang)}
+                imageSizes="(min-width: 62em) 33vw, (min-width: 48em) 50vw, 75vw"
+                {...carouselItemProps}
+              />
+            ))}
+          </CardCarousel>
+        )
+      )}
     </Section>
   );
 }
 
-async function CmsNewsSection({ lang, tone }: { lang: string; tone?: SectionTone }) {
-  return <NewsSectionContent lang={lang} siteText={await getSiteText()} tone={tone} />;
+async function CmsNewsSection({ lang }: { lang: string }) {
+  const [siteText, posts] = await Promise.all([getSiteText(), getNewsList(marketOf(lang))]);
+  const items = posts.slice(0, LATEST_COUNT).map((post) => ({
+    id: post._id,
+    href: `/${lang}/news/${post.slug}`,
+    title: localize(post.title, lang),
+    date: formatNewsDate(lang, post.published_at),
+    category: post.category,
+    categoryLabel: post.category ? t(siteText, categoryKeys[post.category], lang) : '',
+    image: post.image,
+  }));
+  return <NewsSectionContent lang={lang} siteText={siteText} items={items} />;
 }
 
-export function NewsSection({ lang, tone }: { lang: string; tone?: SectionTone }) {
+export function NewsSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<NewsSectionContent lang={lang} tone={tone} />}>
-      <CmsNewsSection lang={lang} tone={tone} />
+    <Suspense fallback={<NewsSectionContent lang={lang} />}>
+      <CmsNewsSection lang={lang} />
     </Suspense>
   );
 }

@@ -65,8 +65,7 @@ async function listOrEmpty<T>(label: string, fetch: () => Promise<T[] | null>): 
 export type AboutCapability = { _key: string; title: Localized; image: string | null; content: LocalizedBlocks };
 
 export type AboutPage = {
-  images: { url: string; alt: Localized }[] | null;
-  tabs: { _key: string; title: Localized; content: LocalizedBlocks }[] | null;
+  tabs: { _key: string; title: Localized; image: string | null; content: LocalizedBlocks }[] | null;
   // Up to three, in order. Also shown as the home page capability cards.
   capabilities: AboutCapability[] | null;
 };
@@ -96,14 +95,13 @@ const devSampleBlock = (key: string, text: string, style = 'normal', listItem?: 
 
 // Only used by `next dev` when Sanity isn't set up or can't be reached, so the page can still be developed offline
 const devSampleAboutPage = (): AboutPage => ({
-  images: [
-    { url: sampleImage('#0f766e', '#134e4a'), alt: { en: 'Sample image one' } },
-    { url: sampleImage('#b45309', '#78350f'), alt: { en: 'Sample image two' } },
-    { url: sampleImage('#1d4ed8', '#1e3a8a'), alt: { en: 'Sample image three' } },
-  ],
   tabs: ['Our mission', 'Our people', 'Our safety', 'Our history'].map((title, i) => ({
     _key: `dev-sample-${i + 1}`,
     title: { en: title },
+    image: sampleImage(
+      ['#0f766e', '#b45309', '#1d4ed8', '#7e22ce'][i],
+      ['#134e4a', '#78350f', '#1e3a8a', '#581c87'][i]
+    ),
     content: {
       en: [
         devSampleBlock(
@@ -138,13 +136,12 @@ const devSampleAboutPage = (): AboutPage => ({
   })),
 });
 
-// Never throws: if Sanity is down the page just shows no images or tabs
+// Never throws: if Sanity is down the page just shows no timeline
 export async function getAboutPage(market: string): Promise<AboutPage | null> {
   try {
     const page = await sanityFetch<AboutPage | null>(
       `*[_type == "about_page" && market == $market][0]{
-        "images": images[defined(image.asset)][0...3]{"url": image.asset->url, alt},
-        "tabs": tabs[]{_key, title, "content": ${localizedBlocks('content')}},
+        "tabs": tabs[]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}},
         "capabilities": capabilities[0...3]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}}
       }`,
       { market }

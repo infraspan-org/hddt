@@ -1,15 +1,14 @@
 import { Box, Button, Flex } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LuArrowUpRight } from 'react-icons/lu';
-import { Section, type SectionTone } from '@/components/section';
+
+import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
-function ContactUsSectionContent({ lang, siteText, tone }: { lang: string; siteText?: SiteText; tone?: SectionTone }) {
+function ContactUsSectionContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
   return (
     <Section
-      tone={tone}
       id="contact-us"
       contentProps={{
         direction: { base: 'column', md: 'row' },
@@ -27,23 +26,20 @@ function ContactUsSectionContent({ lang, siteText, tone }: { lang: string; siteT
         </Box>
       </Flex>
       <Button asChild colorPalette="secondary" variant="solid" size="lg" ml={{ md: 'auto' }}>
-        <Link href={`/${lang}/contact-us`}>
-          {t(siteText, 'home_contact_us_button', lang)}
-          <LuArrowUpRight />
-        </Link>
+        <Link href={`/${lang}/contact-us`}>{t(siteText, 'home_contact_us_button', lang)}</Link>
       </Button>
     </Section>
   );
 }
 
-async function CmsContactUsSection({ lang, tone }: { lang: string; tone?: SectionTone }) {
-  return <ContactUsSectionContent lang={lang} siteText={await getSiteText()} tone={tone} />;
+async function CmsContactUsSection({ lang }: { lang: string }) {
+  return <ContactUsSectionContent lang={lang} siteText={await getSiteText()} />;
 }
 
-export function ContactUsSection({ lang, tone }: { lang: string; tone?: SectionTone }) {
+export function ContactUsSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<ContactUsSectionContent lang={lang} tone={tone} />}>
-      <CmsContactUsSection lang={lang} tone={tone} />
+    <Suspense fallback={<ContactUsSectionContent lang={lang} />}>
+      <CmsContactUsSection lang={lang} />
     </Suspense>
   );
 }

@@ -2,7 +2,7 @@ import { Box, type BoxProps, Card, Flex, IconButton, Link as ChakraLink } from '
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuArrowUpRight } from 'react-icons/lu';
-import { Section, type SectionTone } from '@/components/section';
+import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
 import { marketOf } from '@/lib/i18n';
 import { operationItems } from '@/lib/routes';
@@ -22,10 +22,10 @@ const hrefFor = (country: string, lang: string) => {
   return `/en-${country.toLowerCase()}`;
 };
 
-type Location = { country: string; name: string; href: string; current: boolean };
+type Location = { country: string; name: string; href: string };
 
 // Concentric circles of a map marker, centred on the marker's position
-function Layer({ size, bg, grow, ring }: { size: BoxProps['boxSize']; bg: string; grow?: boolean; ring?: boolean }) {
+function Layer({ size, bg, grow }: { size: BoxProps['boxSize']; bg: string; grow?: boolean }) {
   return (
     <Box
       position="absolute"
@@ -35,9 +35,6 @@ function Layer({ size, bg, grow, ring }: { size: BoxProps['boxSize']; bg: string
       boxSize={size}
       rounded="full"
       bg={bg}
-      outline={ring ? 'md' : undefined}
-      outlineColor="bg"
-      outlineOffset="0.5"
       transition="transform 0.2s"
       {...(grow
         ? {
@@ -49,7 +46,7 @@ function Layer({ size, bg, grow, ring }: { size: BoxProps['boxSize']; bg: string
   );
 }
 
-function WorldMap({ locations, label, hereLabel }: { locations: Location[]; label: string; hereLabel: string }) {
+function WorldMap({ locations, label }: { locations: Location[]; label: string }) {
   return (
     <Box
       role="group"
@@ -68,67 +65,15 @@ function WorldMap({ locations, label, hereLabel }: { locations: Location[]; labe
           maskRepeat: 'no-repeat',
         }}
       />
-      {locations.map(({ country, name, href, current }) => {
+      {locations.map(({ country, name, href }) => {
         const { x, y, labelAbove } = MARKERS[country];
-        const marker = (
-          <>
-            <Layer size={{ base: 7, md: 11 }} bg="brand.fg/15" grow />
-            <Layer size={{ base: 5, md: 7 }} bg="brand.fg/25" grow />
-            <Layer size={{ base: 2, md: 2.5 }} bg="brand.fg" ring={current} />
-            <Box
-              as="span"
-              position="absolute"
-              left="50%"
-              transform="translateX(-50%)"
-              {...(labelAbove ? { bottom: { base: 4, md: 7 } } : { top: { base: 4, md: 7 } })}
-              fontSize={{ base: '2xs', md: 'sm' }}
-              fontWeight="bold"
-              whiteSpace="nowrap"
-            >
-              {name}
-            </Box>
-          </>
-        );
         const position = {
           position: 'absolute' as const,
           left: `${(x / MAP.width) * 100}%`,
           top: `${(y / MAP.height) * 100}%`,
           boxSize: '0',
         };
-        return current ? (
-          <Box key={country} {...position} aria-current="location">
-            {marker}
-            {/* Styled like a tooltip, but placed with CSS so it's in the right spot from the first paint */}
-            <Box
-              position="absolute"
-              left="50%"
-              {...(labelAbove ? { top: '4' } : { bottom: '4' })}
-              transform="translateX(-50%)"
-              zIndex="docked"
-              bg="bg.inverted"
-              color="fg.inverted"
-              px="2.5"
-              py="1"
-              borderRadius="l2"
-              fontWeight="medium"
-              textStyle="xs"
-              boxShadow="md"
-              whiteSpace="nowrap"
-              _before={{
-                content: '""',
-                position: 'absolute',
-                left: '50%',
-                ...(labelAbove ? { top: '-1' } : { bottom: '-1' }),
-                boxSize: '2',
-                bg: 'inherit',
-                transform: 'translateX(-50%) rotate(45deg)',
-                zIndex: '-1',
-              }}
-            >
-              {hereLabel}
-            </Box>
-          </Box>
-        ) : (
+        return (
           <ChakraLink
             asChild
             key={country}
@@ -139,7 +84,21 @@ function WorldMap({ locations, label, hereLabel }: { locations: Location[]; labe
             _focusVisible={{ outline: 'none' }}
           >
             <Link href={href} aria-label={name}>
-              {marker}
+              <Layer size={{ base: 7, md: 11 }} bg="brand.fg/15" grow />
+              <Layer size={{ base: 5, md: 7 }} bg="brand.fg/25" grow />
+              <Layer size={{ base: 2, md: 2.5 }} bg="brand.fg" />
+              <Box
+                as="span"
+                position="absolute"
+                left="50%"
+                transform="translateX(-50%)"
+                {...(labelAbove ? { bottom: { base: 4, md: 7 } } : { top: { base: 4, md: 7 } })}
+                fontSize={{ base: '2xs', md: 'sm' }}
+                fontWeight="bold"
+                whiteSpace="nowrap"
+              >
+                {name}
+              </Box>
             </Link>
           </ChakraLink>
         );
@@ -149,22 +108,22 @@ function WorldMap({ locations, label, hereLabel }: { locations: Location[]; labe
 }
 
 function LocationCard({ location, index, region }: { location: Location; index: number; region: string }) {
-  const { name, href, current } = location;
-  // The current site looks the same as a hovered card, and is not a link
-  const active = { bg: { base: 'secondary.muted', _dark: 'gray.800' } };
-  const solid = { bg: 'secondary.solid', color: 'secondary.contrast', borderColor: 'secondary.solid' };
+  const { name, href } = location;
   return (
     <Card.Root
-      className="group"
       position="relative"
-      bg={current ? active.bg : { base: 'white', _dark: 'gray.900' }}
+      bg={{ base: 'white', _dark: 'gray.900' }}
       flex="1"
       minW="0"
       flexDirection="row"
       alignItems="center"
       justifyContent="space-between"
-      transition="background-color 0.2s"
-      _hover={active}
+      transition="transform 0.2s, box-shadow 0.2s, background-color 0.2s"
+      _hover={{
+        bg: { base: 'secondary.muted', _dark: 'gray.800' },
+        boxShadow: 'md',
+        transform: 'translate(4px, -4px)',
+      }}
     >
       <Card.Body gap="2">
         <Card.Title asChild fontSize="xs" fontWeight="bold" textTransform="uppercase">
@@ -175,47 +134,31 @@ function LocationCard({ location, index, region }: { location: Location; index: 
         </Card.Description>
       </Card.Body>
       <Card.Footer>
-        {current ? (
-          <IconButton asChild rounded="full" colorPalette="secondary" {...solid} aria-hidden>
-            <span>
-              <LuArrowUpRight />
-            </span>
-          </IconButton>
-        ) : (
-          <IconButton
-            asChild
-            rounded="full"
-            variant="subtle"
-            colorPalette="secondary"
-            transition="background-color 0.2s, color 0.2s"
-            _groupHover={solid}
-            _hover={solid}
-            position="static"
-            _after={{ content: '""', position: 'absolute', inset: 0 }}
-          >
-            <Link href={href} aria-label={name}>
-              <LuArrowUpRight />
-            </Link>
-          </IconButton>
-        )}
+        <IconButton
+          asChild
+          rounded="full"
+          variant="subtle"
+          colorPalette="secondary"
+          position="static"
+          _after={{ content: '""', position: 'absolute', inset: 0 }}
+        >
+          <Link href={href} aria-label={name}>
+            <LuArrowUpRight />
+          </Link>
+        </IconButton>
       </Card.Footer>
     </Card.Root>
   );
 }
 
-function LocationsContent({ lang, siteText, tone }: { lang: string; siteText?: SiteText; tone?: SectionTone }) {
+function LocationsContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
   const locations: Location[] = operationItems.map(({ country, key }) => ({
     country,
     name: t(siteText, key, lang),
     href: hrefFor(country, lang),
-    current: marketOf(lang) === country,
   }));
   return (
-    <Section
-      tone={tone}
-      id="locations"
-      contentProps={{ direction: 'column', gap: { base: 7, md: 10 }, py: { base: 14, sm: 20 } }}
-    >
+    <Section id="locations" contentProps={{ direction: 'column', gap: { base: 7, md: 10 }, py: { base: 14, sm: 20 } }}>
       <Flex direction="column" align="flex-start" minW="0">
         <SectionBullet href="#locations" mb="4">
           {t(siteText, 'home_locations_bullet', lang)}
@@ -224,11 +167,7 @@ function LocationsContent({ lang, siteText, tone }: { lang: string; siteText?: S
           {t(siteText, 'home_locations_heading', lang)}
         </Box>
       </Flex>
-      <WorldMap
-        locations={locations}
-        label={t(siteText, 'home_locations_map_label', lang)}
-        hereLabel={t(siteText, 'home_locations_you_are_here', lang)}
-      />
+      <WorldMap locations={locations} label={t(siteText, 'home_locations_map_label', lang)} />
       <Flex direction={{ base: 'column', md: 'row' }} gap="4">
         {locations.map((location, index) => (
           <LocationCard
@@ -243,14 +182,14 @@ function LocationsContent({ lang, siteText, tone }: { lang: string; siteText?: S
   );
 }
 
-async function CmsLocations({ lang, tone }: { lang: string; tone?: SectionTone }) {
-  return <LocationsContent lang={lang} siteText={await getSiteText()} tone={tone} />;
+async function CmsLocations({ lang }: { lang: string }) {
+  return <LocationsContent lang={lang} siteText={await getSiteText()} />;
 }
 
-export function Locations({ lang, tone }: { lang: string; tone?: SectionTone; accent?: boolean }) {
+export function Locations({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<LocationsContent lang={lang} tone={tone} />}>
-      <CmsLocations lang={lang} tone={tone} />
+    <Suspense fallback={<LocationsContent lang={lang} />}>
+      <CmsLocations lang={lang} />
     </Suspense>
   );
 }
