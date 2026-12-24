@@ -4,7 +4,48 @@ import { countryOptions } from '../lib/countryCodes';
 
 const groundConditions = ['Rock', 'Clay', 'Sand', 'Gravel', 'Cobbles', 'Silt', 'Mixed ground'];
 
-const MAX_FEATURED = 6;
+const MAX_HOME = 3;
+const MAX_PROJECTS_PAGE = 6;
+const MAX_PER_OPERATION = 6;
+
+// A checkbox that only a limited number of projects can have on, either overall or per local operation
+const limitedFlag = ({
+  name,
+  title,
+  description,
+  max,
+  perOperation = false,
+}: {
+  name: string;
+  title: string;
+  description: string;
+  max: number;
+  perOperation?: boolean;
+}) =>
+  defineField({
+    name,
+    title,
+    description,
+    type: 'boolean',
+    initialValue: false,
+    validation: (r) =>
+      r.custom(async (value, context) => {
+        if (!value) return true;
+        const id = context.document!._id.replace(/^drafts\./, '');
+        const operation = (context.document?.operation as { _ref?: string } | undefined)?._ref;
+        if (perOperation && !operation) return 'Choose a local operation first.';
+        const others = await context
+          .getClient({ apiVersion })
+          .fetch<number>(
+            `count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && ${name} == true${perOperation ? ' && operation._ref == $operation' : ''}])`,
+            { id, operation: operation ?? null }
+          );
+        if (others < max) return true;
+        return perOperation
+          ? `${max} projects are already featured for this operation. Turn one off first.`
+          : `${max} projects are already featured here. Turn one off first.`;
+      }),
+  });
 
 export const project = defineType({
   name: 'project',
@@ -75,7 +116,7 @@ export const project = defineType({
     defineField({
       name: 'featured',
       title: 'Featured on the home page',
-      description: `Up to ${MAX_FEATURED} projects, newest year first.`,
+      description: `Up to ${MAX_HOME} projects across all countries, newest year first. The newest one is shown as the large card.`,
       type: 'boolean',
       initialValue: false,
       validation: (r) =>
@@ -87,8 +128,23 @@ export const project = defineType({
             .fetch<number>(`count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured == true])`, {
               id,
             });
-          return others >= MAX_FEATURED ? `${MAX_FEATURED} projects are already featured. Turn one off first.` : true;
+          return others >= MAX_HOME
+            ? `${MAX_HOME} projects are already featured on the home page. Turn one off first.`
+            : true;
         }),
+    }),
+    limitedFlag({
+      name: 'featured_on_projects_page',
+      title: 'Featured on the Projects page',
+      description: `Up to ${MAX_PROJECTS_PAGE} projects across all countries, shown in the Featured projects section.`,
+      max: MAX_PROJECTS_PAGE,
+    }),
+    limitedFlag({
+      name: 'featured_on_operation_page',
+      title: 'Featured on its local operation’s page',
+      description: `Up to ${MAX_PER_OPERATION} per local operation. Requires a local operation above.`,
+      max: MAX_PER_OPERATION,
+      perOperation: true,
     }),
     defineField({
       name: 'featured_for_country',

@@ -1,4 +1,4 @@
-import { Box, Flex, Heading, Link as ChakraLink, Text } from '@chakra-ui/react';
+import { Box, Flex, Grid, Heading, Link as ChakraLink, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,8 +8,9 @@ import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
 import { pageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
-import { getCountry, getOperationProjects } from '@/sanity/lib/queries';
+import { getCountry, getOperationFeaturedProjects, getOperationProjects } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
+import { ProjectCard } from '../../project-card';
 import { PageHeader } from '../../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/locations/[slug]'>): Promise<Metadata> {
@@ -26,18 +27,30 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/locations/
 }
 
 async function CountryProjects({ lang, countryId }: { lang: string; countryId: string }) {
-  const [projects, siteText] = await Promise.all([getOperationProjects(countryId), getSiteText()]);
+  const [featured, projects, siteText] = await Promise.all([
+    getOperationFeaturedProjects(countryId),
+    getOperationProjects(countryId),
+    getSiteText(),
+  ]);
   if (projects.length === 0) return null;
   return (
     <Flex direction="column" gap="3" mt="10">
       <Heading as="h2" size="xl">
         {t(siteText, 'nav_projects', lang)}
       </Heading>
-      {projects.map((project) => (
-        <ChakraLink asChild key={project._id} fontWeight="bold" w="fit-content">
-          <Link href={`/${lang}/projects/${project.slug}`}>{localize(project.title, lang)}</Link>
-        </ChakraLink>
-      ))}
+      {featured.length > 0 ? (
+        <Grid mt="3" gap="6" templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}>
+          {featured.map((project) => (
+            <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
+          ))}
+        </Grid>
+      ) : (
+        projects.map((project) => (
+          <ChakraLink asChild key={project._id} fontWeight="bold" w="fit-content">
+            <Link href={`/${lang}/projects/${project.slug}`}>{localize(project.title, lang)}</Link>
+          </ChakraLink>
+        ))
+      )}
     </Flex>
   );
 }

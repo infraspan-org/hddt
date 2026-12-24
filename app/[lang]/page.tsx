@@ -3,6 +3,7 @@ import { fixedPageMetadata } from '@/lib/metadata';
 import { CareersSection } from './careers-section';
 import { ContactUsSection } from './contact-us-section';
 import { Locations } from './locations';
+import { MobiliseSection } from './mobilise-section';
 import { NewsSection } from './news-section';
 import { ProjectsSection } from './projects-section';
 import { StatsSection } from './stats-section';
@@ -21,6 +22,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
       <StatsSection lang={lang} />
       <Locations lang={lang} />
       <ProjectsSection lang={lang} />
+      <MobiliseSection lang={lang} />
       <NewsSection lang={lang} />
       <CareersSection lang={lang} />
       <ContactUsSection lang={lang} />

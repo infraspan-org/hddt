@@ -1,6 +1,5 @@
 import { Box, Button, Flex, Text } from '@chakra-ui/react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuArrowDown, LuTruck } from 'react-icons/lu';
 
@@ -64,10 +63,10 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
             </a>
           </Button>
           <Button asChild variant="ghost" colorPalette="secondary" size="xl">
-            <Link href={`/${lang}/fleet-and-equipment`}>
+            <a href="#mobilise">
               <LuTruck />
               {t(siteText, 'hero_primary_button', lang)}
-            </Link>
+            </a>
           </Button>
         </Flex>
       </Flex>

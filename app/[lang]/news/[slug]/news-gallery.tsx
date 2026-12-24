@@ -23,6 +23,7 @@ function ArrowButton({ label, side, children }: { label: string; side: 'prev' | 
 
 export function NewsGallery({ images, labels }: Props) {
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const [page, setPage] = useState(0);
 
   return (
     <>
@@ -45,7 +46,10 @@ export function NewsGallery({ images, labels }: Props) {
                   <button
                     type="button"
                     aria-label={image.caption || `${index + 1} / ${images.length}`}
-                    onClick={() => setLightbox(index)}
+                    onClick={() => {
+                      setPage(index);
+                      setLightbox(index);
+                    }}
                   >
                     <Image
                       src={image.url}
@@ -106,13 +110,31 @@ export function NewsGallery({ images, labels }: Props) {
         <Portal>
           <Dialog.Backdrop />
           <Dialog.Positioner>
-            <Dialog.Content bg="blackAlpha.950" color="white" aria-label={labels.gallery}>
-              <Dialog.CloseTrigger asChild top="3" insetEnd="3">
-                <CloseButton aria-label={labels.close} variant="ghost" color="white" rounded="full" />
+            <Dialog.Content
+              bg="blackAlpha.950"
+              color="white"
+              aria-label={labels.gallery}
+              w="100vw"
+              maxW="100vw"
+              h="100dvh"
+              minH="100dvh"
+              m="0"
+              rounded="none"
+              overflow="hidden"
+              onKeyDown={(e: React.KeyboardEvent) => {
+                if (e.key === 'ArrowLeft') setPage((p) => Math.max(0, p - 1));
+                else if (e.key === 'ArrowRight') setPage((p) => Math.min(images.length - 1, p + 1));
+                else return;
+                e.preventDefault();
+              }}
+            >
+              <Dialog.CloseTrigger asChild top="3" insetEnd="3" zIndex="docked" pointerEvents="auto">
+                <CloseButton aria-label={labels.close} variant="solid" colorPalette="gray" rounded="full" />
               </Dialog.CloseTrigger>
               <Carousel.Root
                 slideCount={images.length}
-                defaultPage={lightbox ?? 0}
+                page={page}
+                onPageChange={(e) => setPage(e.page)}
                 position="relative"
                 w="full"
                 h="full"
@@ -135,7 +157,16 @@ export function NewsGallery({ images, labels }: Props) {
                           />
                         </Box>
                         {image.caption && (
-                          <Text as="figcaption" mt="3" px="16" fontSize="md" textAlign="center">
+                          <Text
+                            as="figcaption"
+                            mt="3"
+                            px={{ base: 4, md: 16 }}
+                            maxH="20dvh"
+                            overflowY="auto"
+                            flexShrink={0}
+                            fontSize="md"
+                            textAlign="center"
+                          >
                             {image.caption}
                           </Text>
                         )}

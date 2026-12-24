@@ -46,6 +46,9 @@ export type SiteTextKey =
   | 'home_projects_heading'
   | 'home_projects_button'
   | 'home_projects_card_link'
+  | 'home_mobilise_heading'
+  | 'home_mobilise_text'
+  | `mobilise_step_${1 | 2 | 3}_${'title' | 'description'}`
   | 'home_locations_heading'
   | 'home_locations_map_label'
   | 'home_locations_visit'

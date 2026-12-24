@@ -1,4 +1,4 @@
-import { Box, Grid, Text } from '@chakra-ui/react';
+import { Card, Grid, Text } from '@chakra-ui/react';
 import { Suspense } from 'react';
 
 import { Section } from '@/components/section';
@@ -15,28 +15,30 @@ function StatsContent({ lang, siteText, stats }: { lang: string; siteText?: Site
   ] as const;
   return (
     <Section id="stats" contentProps={{ direction: 'column', py: { base: 10, sm: 16 } }}>
-      <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }} gap={{ base: 4, md: 6 }}>
+      <Grid templateColumns={{ base: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }} gap={{ base: 4, md: 6 }}>
         {cards.map((card) => (
-          <Box key={card.key} p={{ base: 5, md: 7 }} bg="bg.subtle" borderWidth="1px" rounded="lg">
-            <Text
-              fontSize={{ base: '4xl', md: '5xl', xl: '6xl' }}
-              fontWeight="bold"
-              color="secondary.fg"
-              lineHeight="none"
-              minH="1em"
-              style={{ fontVariantNumeric: 'tabular-nums' }}
-            >
-              {card.value != null && <CountUp value={card.value} lang={lang} />}
-              {card.key === 'stats_length_label' && (
-                <Text as="span" ml="1.5" fontSize={{ base: 'lg', md: 'xl' }} fontWeight="bold">
-                  {t(siteText, 'stats_length_unit', lang)}
-                </Text>
-              )}
-            </Text>
-            <Text mt="3" color="fg.muted" fontWeight="450" fontSize={{ base: 'sm', md: 'md' }}>
-              {t(siteText, card.key, lang)}
-            </Text>
-          </Box>
+          <Card.Root key={card.key} variant="elevated" h="full">
+            <Card.Body p={{ base: 5, md: 7 }} gap="0" flex="1">
+              <Text
+                fontSize={{ base: '4xl', md: '5xl', xl: '6xl' }}
+                fontWeight="bold"
+                color="secondary.fg"
+                lineHeight="none"
+                minH="1em"
+                style={{ fontVariantNumeric: 'tabular-nums' }}
+              >
+                {card.value != null && <CountUp value={card.value} lang={lang} />}
+                {card.key === 'stats_length_label' && (
+                  <Text as="span" ml="1.5" fontSize={{ base: 'lg', md: 'xl' }} fontWeight="bold">
+                    {t(siteText, 'stats_length_unit', lang)}
+                  </Text>
+                )}
+              </Text>
+              <Text mt="auto" pt="3" color="fg.muted" fontWeight="semibold" fontSize={{ base: 'sm', md: 'md' }}>
+                {t(siteText, card.key, lang)}
+              </Text>
+            </Card.Body>
+          </Card.Root>
         ))}
       </Grid>
     </Section>

@@ -164,7 +164,7 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
           >
             <button type="button" aria-haspopup="dialog" onClick={() => setSelected(location)}>
               <Flex align="center" gap="4" p="4" w="full">
-                <Box position="relative" boxSize="16" flexShrink={0} rounded="md" overflow="hidden" bg="bg.emphasized">
+                <Box position="relative" boxSize="16" flexShrink={0} rounded="md" overflow="hidden">
                   {location.image && (
                     <Image src={location.image} alt="" fill sizes="64px" style={{ objectFit: 'contain' }} />
                   )}

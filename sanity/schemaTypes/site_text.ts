@@ -94,7 +94,7 @@ export const site_text = defineType({
       'hero_primary_button',
       'Hero: Mobilisation button',
       'home',
-      'Ghost hero button that goes to the Fleet and Equipment page, e.g. "How we mobilise".'
+      'Ghost hero button that scrolls down to the Mobilise section, e.g. "How we mobilise".'
     ),
     defineField({
       name: 'hero_image',
@@ -189,6 +189,12 @@ export const site_text = defineType({
       'Link at the bottom of each featured project. It goes to that project’s page.'
     ),
     text('home_locations_heading', 'Locations: Heading', 'home', 'Heading of the Locations section.'),
+    text('home_mobilise_heading', 'Mobilise: Heading', 'home', 'Heading of the “How we mobilise” section.'),
+    text('home_mobilise_text', 'Mobilise: Text', 'home', 'Paragraph under the Mobilise heading.'),
+    ...[1, 2, 3].flatMap((n) => [
+      text(`mobilise_step_${n}_title`, `Mobilise step ${n}: Title`, 'home', 'Title on the card.'),
+      text(`mobilise_step_${n}_description`, `Mobilise step ${n}: Description`, 'home', 'Text on the card.'),
+    ]),
     text(
       'home_locations_map_label',
       'Locations: Map description',

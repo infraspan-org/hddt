@@ -8,7 +8,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { countryName } from '@/sanity/lib/countryCodes';
 import { localize } from '@/sanity/lib/localize';
-import { getFeaturedProjects, getProjects } from '@/sanity/lib/queries';
+import { getProjects, getProjectsPageFeatured } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../page-header';
 import { ProjectCard } from '../project-card';
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>
 
 async function ProjectLists({ params }: Pick<PageProps<'/[lang]/projects'>, 'params'>) {
   const { lang } = await params;
-  const [siteText, featured, projects] = await Promise.all([getSiteText(), getFeaturedProjects(), getProjects()]);
+  const [siteText, featured, projects] = await Promise.all([getSiteText(), getProjectsPageFeatured(), getProjects()]);
   const columns = [
     'projects_label_year',
     'projects_label_country',

@@ -7,16 +7,33 @@ import { localize } from '@/sanity/lib/localize';
 import type { Project } from '@/sanity/lib/queries';
 import { t, type SiteText } from '@/sanity/lib/siteText';
 
-export function ProjectCard({ project, lang, siteText }: { project: Project; lang: string; siteText?: SiteText }) {
+export function ProjectCard({
+  project,
+  lang,
+  siteText,
+  large = false,
+}: {
+  project: Project;
+  lang: string;
+  siteText?: SiteText;
+  large?: boolean;
+}) {
+  const summary = large ? localize(project.summary, lang) : '';
   return (
     <Card.Root className="group" position="relative" overflow="hidden" h="100%" bg="bg">
       <Card.Body gap="3">
         <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase" color="fg.muted">
           {[project.country && countryName(project.country, lang), project.year].filter(Boolean).join(' · ')}
         </Card.Title>
-        <Card.Description asChild color="fg" fontSize={{ base: 'xl', '2xl': '2xl' }} fontWeight="bold">
+        <Card.Description
+          asChild
+          color="fg"
+          fontSize={large ? { base: '2xl', '2xl': '3xl' } : { base: 'xl', '2xl': '2xl' }}
+          fontWeight="bold"
+        >
           <h3>{localize(project.title, lang)}</h3>
         </Card.Description>
+        {summary && <Text color="fg.muted">{summary}</Text>}
         {project.length != null && (
           <Text fontSize={{ base: 'lg', '2xl': 'xl' }} fontWeight="semibold">
             {project.length.toLocaleString(lang)} m

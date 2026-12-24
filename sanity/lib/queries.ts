@@ -288,6 +288,27 @@ export const getProjects = (countryCode?: string) =>
     )
   );
 
+// The projects featured on the Projects page, all countries combined
+export const getProjectsPageFeatured = () =>
+  listOrEmpty('featured projects', () =>
+    sanityFetch<Project[]>(
+      `*[_type == "project" && defined(slug.current) && featured_on_projects_page == true]
+        | order(year desc, _createdAt desc)[0...6]
+        {${projectFields}}`
+    )
+  );
+
+// The projects featured on one local operation's page (a country document id)
+export const getOperationFeaturedProjects = (countryId: string) =>
+  listOrEmpty('operation featured projects', () =>
+    sanityFetch<Project[]>(
+      `*[_type == "project" && defined(slug.current) && featured_on_operation_page == true && operation._ref == $countryId]
+        | order(year desc, _createdAt desc)[0...6]
+        {${projectFields}}`,
+      { countryId }
+    )
+  );
+
 // The projects done by one of our local operations (a country document id)
 export const getOperationProjects = (countryId: string) =>
   listOrEmpty('operation projects', () =>
@@ -341,7 +362,7 @@ export async function getFeaturedProjects(): Promise<Project[]> {
   try {
     const projects = await sanityFetch<Project[] | null>(
       `*[_type == "project" && defined(slug.current) && featured == true]
-        | order(year desc, _createdAt desc)[0...6]
+        | order(year desc, _createdAt desc)[0...3]
         {${projectFields}}`
     );
     return projects ?? (process.env.NODE_ENV === 'development' ? devSampleProjects() : []);
