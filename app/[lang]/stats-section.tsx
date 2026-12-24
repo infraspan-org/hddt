@@ -15,7 +15,10 @@ function StatsContent({ lang, siteText, stats }: { lang: string; siteText?: Site
   ] as const;
   return (
     <Section id="stats" contentProps={{ direction: 'column', py: { base: 10, sm: 16 } }}>
-      <Grid templateColumns={{ base: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }} gap={{ base: 4, md: 6 }}>
+      <Grid
+        templateColumns={{ base: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }}
+        gap={{ base: 4, md: 6 }}
+      >
         {cards.map((card) => (
           <Card.Root key={card.key} variant="elevated" h="full">
             <Card.Body p={{ base: 5, md: 7 }} gap="0" flex="1">
