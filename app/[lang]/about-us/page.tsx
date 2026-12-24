@@ -87,7 +87,8 @@ export default function AboutUsPage({ params }: PageProps<'/[lang]/about-us'>) {
           <AboutStoryContent params={params} />
         </Suspense>
       </Section>
-      <Section id="capabilities" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
+      {/* TODO */}
+      {/* <Section id="capabilities" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
         <Suspense
           fallback={
             <>
@@ -99,7 +100,7 @@ export default function AboutUsPage({ params }: PageProps<'/[lang]/about-us'>) {
         >
           <CapabilitiesContent params={params} />
         </Suspense>
-      </Section>
+      </Section> */}
     </main>
   );
 }
