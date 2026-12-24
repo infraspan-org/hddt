@@ -46,9 +46,7 @@ async function NewsList({ params }: Pick<PageProps<'/[lang]/news'>, 'params'>) {
 }
 
 async function NewsHeader({ params }: Pick<PageProps<'/[lang]/news'>, 'params'>) {
-  return (
-    <PageHeader params={params} crumbs={crumbs} bulletKey="home_news_bullet" heading={{ textKey: 'news_heading' }} />
-  );
+  return <PageHeader params={params} crumbs={crumbs} heading={{ textKey: 'news_heading' }} />;
 }
 
 export default function NewsPage(props: PageProps<'/[lang]/news'>) {

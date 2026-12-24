@@ -39,7 +39,8 @@ const menuButtonProps = {
   size: 'lg',
   w: 'full',
   justifyContent: 'flex-start',
-  fontWeight: 'normal',
+  fontSize: 'xl',
+  fontWeight: 'semibold',
   color: 'fg',
 } as const;
 

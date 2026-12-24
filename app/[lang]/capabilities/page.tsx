@@ -34,7 +34,6 @@ export default function CapabilitiesPage({ params }: PageProps<'/[lang]/capabili
       <PageHeader
         params={params}
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_capabilities' }]}
-        bulletKey="capabilities_bullet"
         heading={{ textKey: 'capabilities_heading' }}
       />
       <Section reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>

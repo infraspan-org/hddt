@@ -1,4 +1,4 @@
-import { Card, DataList, Link as ChakraLink } from '@chakra-ui/react';
+import { Badge, Card, Flex, Link as ChakraLink, Text } from '@chakra-ui/react';
 import Link from 'next/link';
 import { LuLink } from 'react-icons/lu';
 
@@ -8,30 +8,29 @@ import type { Project } from '@/sanity/lib/queries';
 import { t, type SiteText } from '@/sanity/lib/siteText';
 
 export function ProjectCard({ project, lang, siteText }: { project: Project; lang: string; siteText?: SiteText }) {
-  const specs = [
-    { key: 'projects_label_pipe', value: project.pipe },
-    { key: 'projects_label_duct', value: project.duct },
-    { key: 'projects_label_length', value: project.length != null ? `${project.length.toLocaleString(lang)} m` : null },
-  ] as const;
   return (
-    <Card.Root className="group" position="relative" overflow="hidden" h="100%">
+    <Card.Root className="group" position="relative" overflow="hidden" h="100%" bg="bg">
       <Card.Body gap="3">
-        <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase">
+        <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase" color="fg.muted">
           {[project.country && countryName(project.country, lang), project.year].filter(Boolean).join(' · ')}
         </Card.Title>
         <Card.Description asChild color="fg" fontSize={{ base: 'xl', '2xl': '2xl' }} fontWeight="bold">
           <h3>{localize(project.title, lang)}</h3>
         </Card.Description>
-        <DataList.Root size="sm" orientation="horizontal">
-          {specs
-            .filter((spec) => spec.value)
-            .map((spec) => (
-              <DataList.Item key={spec.key}>
-                <DataList.ItemLabel>{t(siteText, spec.key, lang)}</DataList.ItemLabel>
-                <DataList.ItemValue>{spec.value}</DataList.ItemValue>
-              </DataList.Item>
+        {project.length != null && (
+          <Text fontSize={{ base: 'lg', '2xl': 'xl' }} fontWeight="semibold">
+            {project.length.toLocaleString(lang)} m
+          </Text>
+        )}
+        {!!project.ground_conditions?.length && (
+          <Flex wrap="wrap" gap="2">
+            {project.ground_conditions.map((condition) => (
+              <Badge key={condition} colorPalette="gray" variant="subtle">
+                {condition}
+              </Badge>
             ))}
-        </DataList.Root>
+          </Flex>
+        )}
       </Card.Body>
       <Card.Footer>
         <ChakraLink

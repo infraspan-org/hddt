@@ -1,4 +1,4 @@
-import { Box, Link as ChakraLink, Flex } from '@chakra-ui/react';
+import { Link as ChakraLink, Flex } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuArrowRight } from 'react-icons/lu';
@@ -6,7 +6,7 @@ import { LuArrowRight } from 'react-icons/lu';
 import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
+import { SectionHeading } from '@/components/section-heading';
 import { localize } from '@/sanity/lib/localize';
 import { getNewsList } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -34,12 +34,9 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?
     <Section id="news" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }} mb="8">
         <Flex direction="column" align="flex-start" minW="0">
-          <SectionBullet href="#news" mb="4">
-            {t(siteText, 'home_news_bullet', lang)}
-          </SectionBullet>
-          <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
+          <SectionHeading href="#news" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
             {t(siteText, 'home_news_heading', lang)}
-          </Box>
+          </SectionHeading>
         </Flex>
         {allNewsButton}
       </Flex>

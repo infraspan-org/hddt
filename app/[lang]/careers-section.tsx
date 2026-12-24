@@ -5,16 +5,13 @@ import { Suspense } from 'react';
 import { LuBriefcase } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
+import { SectionHeading } from '@/components/section-heading';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
 function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
   const image = siteText?.home_careers_image?.url;
   return (
     <Section id="careers" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
-      <SectionBullet href="#careers" mb="4">
-        {t(siteText, 'home_careers_bullet', lang)}
-      </SectionBullet>
       <Box
         position="relative"
         overflow="hidden"
@@ -43,14 +40,20 @@ function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: Si
           p={{ base: 8, md: 14 }}
           maxW={{ md: '2xl' }}
         >
-          <Box as="h2" fontSize={{ base: '2xl', md: '4xl' }} fontWeight="bold" lineHeight="short">
+          <SectionHeading
+            href="#careers"
+            fontSize={{ base: '2xl', md: '4xl' }}
+            fontWeight="bold"
+            lineHeight="short"
+            scrollMarginTop="24"
+          >
             {t(siteText, 'home_careers_card_heading', lang)}
-          </Box>
+          </SectionHeading>
           <Text fontSize={{ base: 'md', md: 'lg' }}>{t(siteText, 'home_careers_card_subtext', lang)}</Text>
           <Button asChild colorPalette="secondary" variant="subtle" size="lg" mt="4">
             <Link href={`/${lang}/careers`}>
-              {t(siteText, 'home_careers_button', lang)}
               <LuBriefcase />
+              {t(siteText, 'home_careers_button', lang)}
             </Link>
           </Button>
         </Flex>

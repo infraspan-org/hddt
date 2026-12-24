@@ -13,7 +13,7 @@ import {
   LuWrench,
 } from 'react-icons/lu';
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
+import { SectionHeading } from '@/components/section-heading';
 import { fill } from '@/lib/template';
 import { getSiteText, t, type SiteText, type SiteTextKey } from '@/sanity/lib/siteText';
 
@@ -24,7 +24,6 @@ export type Crumb = { textKey: SiteTextKey; href?: string } | { text: string; hr
 type Props = {
   params: Promise<{ lang: string }>;
   crumbs: Crumb[];
-  bulletKey: SiteTextKey;
   // Literal heading text, or a Site text key
   // `fill` replaces {placeholders} in the text with other Site text values
   heading: { textKey: SiteTextKey; fill?: Record<string, SiteTextKey> } | { text: string };
@@ -61,7 +60,6 @@ const text = (
 function PageHeaderContent({
   lang,
   crumbs,
-  bulletKey,
   heading,
   siteText,
   children,
@@ -107,12 +105,9 @@ function PageHeaderContent({
         </Breadcrumb.List>
       </Breadcrumb.Root>
       <Flex direction="column" align="flex-start" minW="0">
-        <SectionBullet href="#page-header" mb="4">
-          {t(siteText, bulletKey, lang)}
-        </SectionBullet>
-        <Box as="h1" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
+        <SectionHeading as="h1" href="#page-header" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
           {text(siteText, lang, heading)}
-        </Box>
+        </SectionHeading>
       </Flex>
       {children}
     </Section>
@@ -129,7 +124,6 @@ export function PageHeaderSkeleton({ crumbs, children }: Pick<Props, 'crumbs' | 
         ))}
       </HStack>
       <Flex direction="column" align="flex-start" minW="0">
-        <Skeleton h="4" w="28" mb="4" />
         <Skeleton h={{ base: '8', lg: '9', xl: '12' }} w={{ base: '4/5', md: '1/2' }} />
       </Flex>
       {children}

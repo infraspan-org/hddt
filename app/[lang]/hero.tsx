@@ -2,7 +2,7 @@ import { Box, Button, Flex, Text } from '@chakra-ui/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LuArrowDown, LuMessagesSquare } from 'react-icons/lu';
+import { LuArrowDown, LuTruck } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -64,8 +64,8 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
             </a>
           </Button>
           <Button asChild variant="ghost" colorPalette="secondary" size="xl">
-            <Link href={`/${lang}/contact-us`}>
-              <LuMessagesSquare />
+            <Link href={`/${lang}/fleet-and-equipment`}>
+              <LuTruck />
               {t(siteText, 'hero_primary_button', lang)}
             </Link>
           </Button>

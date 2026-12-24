@@ -35,12 +35,16 @@ export type Project = {
   year: number | null;
   // ISO 3166-1 alpha-2 code
   country: string | null;
+  // The local operation (country document) that worked on it
+  operationId: string | null;
   crossing_id: string | null;
   pipe: string | null;
   duct: string | null;
   // Metres
   length: number | null;
   ground_conditions: string[] | null;
+  // Only fetched for a single project
+  description?: LocalizedBlocks;
 };
 
 export type Career = { _id: string; title: Localized; country: string | null; description: Localized };
@@ -270,7 +274,7 @@ export const getNewsForSitemap = () =>
       {"slug": slug.current, "updatedAt": _updatedAt}`
   );
 
-const projectFields = `_id, "slug": slug.current, title, summary, year, country, crossing_id, pipe, duct, length,
+const projectFields = `_id, "slug": slug.current, title, summary, year, country, "operationId": operation._ref, crossing_id, pipe, duct, length,
   "ground_conditions": coalesce(ground_conditions, []) + coalesce(ground_conditions_other, [])`;
 
 // Every project, newest first, or only the ones in this country (an ISO code such as "AU")
@@ -284,8 +288,22 @@ export const getProjects = (countryCode?: string) =>
     )
   );
 
+// The projects done by one of our local operations (a country document id)
+export const getOperationProjects = (countryId: string) =>
+  listOrEmpty('operation projects', () =>
+    sanityFetch<Project[]>(
+      `*[_type == "project" && defined(slug.current) && operation._ref == $countryId]
+        | order(year desc, _createdAt desc)
+        {${projectFields}}`,
+      { countryId }
+    )
+  );
+
 export const getProject = (slug: string) =>
-  sanityFetch<Project | null>(`*[_type == "project" && slug.current == $slug][0]{${projectFields}}`, { slug });
+  sanityFetch<Project | null>(
+    `*[_type == "project" && slug.current == $slug][0]{${projectFields}, "description": ${localizedBlocks('description')}}`,
+    { slug }
+  );
 
 // For the sitemap
 export const getProjectsForSitemap = () =>
@@ -310,6 +328,7 @@ const devSampleProjects = (): Project[] =>
     summary: { en: 'Sample summary of a crossing completed by HDDT, used only while developing offline.' },
     year: 2026 - i,
     country: ['AU', 'TH', 'GY', 'US', 'NZ', 'MY'][i],
+    operationId: ['default-australia', 'default-thailand', 'default-guyana', null, null, null][i],
     crossing_id: `FTP${i + 1} KP ${280 + i}.365`,
     pipe: '42"',
     duct: '6"',
@@ -341,7 +360,7 @@ export type Country = {
   _id: string;
   slug: string;
   name: Localized;
-  // ISO 3166-1 alpha-2 code, to find the projects done in this country
+  // ISO 3166-1 alpha-2 code. Only set for map-only countries, to find their projects
   code: string | null;
   // False for a country that only has a marker on the map, for its projects
   hasPage: boolean;
@@ -355,11 +374,12 @@ export type Country = {
 
 // Used until the countries are created in Sanity, so the menus and map are never empty
 const defaultCountries: Country[] = [
-  { slug: 'australia', code: 'AU', name: 'Australia', mapX: 87.2, mapY: 72.9, labelAbove: false },
-  { slug: 'thailand', code: 'TH', name: 'Thailand', mapX: 78, mapY: 46.1, labelAbove: true },
-  { slug: 'guyana', code: 'GY', name: 'Guyana', mapX: 33.6, mapY: 52.9, labelAbove: true },
+  { slug: 'australia', name: 'Australia', mapX: 87.2, mapY: 72.9, labelAbove: false },
+  { slug: 'thailand', name: 'Thailand', mapX: 78, mapY: 46.1, labelAbove: true },
+  { slug: 'guyana', name: 'Guyana', mapX: 33.6, mapY: 52.9, labelAbove: true },
 ].map(({ name, ...country }) => ({
   ...country,
+  code: null,
   _id: `default-${country.slug}`,
   hasPage: true,
   name: { en: name, th: { Australia: 'ออสเตรเลีย', Thailand: 'ประเทศไทย', Guyana: 'กายอานา' }[name]! },

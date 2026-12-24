@@ -48,7 +48,6 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
       <PageHeader
         params={params}
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_news', href: '/news' }, { text: title }]}
-        bulletKey="home_news_bullet"
         heading={{ text: title }}
       >
         <Flex justify="flex-start" align="center" gap="4" mt="6">
@@ -107,6 +106,7 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
               gallery: t(siteText, 'news_gallery_label', lang),
               previous: t(siteText, 'news_gallery_previous', lang),
               next: t(siteText, 'news_gallery_next', lang),
+              close: t(siteText, 'news_gallery_close', lang),
             }}
           />
         )}

@@ -18,7 +18,6 @@ export default function FleetPage({ params }: PageProps<'/[lang]/fleet-and-equip
       <PageHeader
         params={params}
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_fleet' }]}
-        bulletKey="fleet_bullet"
         heading={{ textKey: 'fleet_heading' }}
       />
       <Suspense>
@@ -26,14 +25,12 @@ export default function FleetPage({ params }: PageProps<'/[lang]/fleet-and-equip
           id="our-fleet"
           params={params}
           headingKey="fleet_our_fleet_heading"
-          bulletKey="fleet_our_fleet_bullet"
           descriptionKey="fleet_our_fleet_description"
         />
         <InfoSection
           id="equipment-sales"
           params={params}
           headingKey="fleet_equipment_sales_heading"
-          bulletKey="fleet_equipment_sales_bullet"
           descriptionKey="fleet_equipment_sales_description"
         />
       </Suspense>

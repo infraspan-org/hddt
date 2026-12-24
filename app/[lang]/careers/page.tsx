@@ -49,7 +49,6 @@ export default function CareersPage({ params }: PageProps<'/[lang]/careers'>) {
       <PageHeader
         params={params}
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_careers' }]}
-        bulletKey="careers_bullet"
         heading={{ textKey: 'careers_heading' }}
       />
       <Section reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>

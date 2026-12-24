@@ -34,12 +34,12 @@ export function NewsCard({
           gap={stackMeta ? '2' : undefined}
           mb="2.5"
         >
-          <Text fontSize="xs" fontWeight="bold" textTransform="uppercase">
+          <Text fontSize="xs" fontWeight="bold" textTransform="uppercase" color="fg.muted">
             {item.date}
           </Text>
           {item.categoryLabel && <Badge colorPalette={item.categoryColor}>{item.categoryLabel}</Badge>}
         </Flex>
-        <Card.Title asChild fontSize="2xl" fontWeight="bold" mb="4">
+        <Card.Title asChild fontSize="2xl" fontWeight="bold" mb="4" color="fg">
           <h3>{item.title}</h3>
         </Card.Title>
         {/* Auto margin pushes the link to the card's bottom, so links line up across a row */}

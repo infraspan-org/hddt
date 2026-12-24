@@ -1,10 +1,10 @@
-import { Box, Grid, Link as ChakraLink, Table, Text } from '@chakra-ui/react';
+import { Grid, Link as ChakraLink, Table, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
+import { SectionHeading } from '@/components/section-heading';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { countryName } from '@/sanity/lib/countryCodes';
 import { localize } from '@/sanity/lib/localize';
@@ -35,12 +35,9 @@ async function ProjectLists({ params }: Pick<PageProps<'/[lang]/projects'>, 'par
   return (
     <>
       <Section id="featured-projects" reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
-        <SectionBullet href="#featured-projects" mb="4" alignSelf="flex-start">
-          {t(siteText, 'projects_featured_bullet', lang)}
-        </SectionBullet>
-        <Box as="h2" fontSize={{ base: '2xl', lg: '3xl' }} mb="6">
+        <SectionHeading href="#featured-projects" fontSize={{ base: '2xl', lg: '3xl' }} mb="6">
           {t(siteText, 'projects_featured_heading', lang)}
-        </Box>
+        </SectionHeading>
         <Grid gap="6" templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}>
           {featured.map((project) => (
             <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
@@ -48,12 +45,9 @@ async function ProjectLists({ params }: Pick<PageProps<'/[lang]/projects'>, 'par
         </Grid>
       </Section>
       <Section id="all-projects" reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
-        <SectionBullet href="#all-projects" mb="4" alignSelf="flex-start">
-          {t(siteText, 'projects_all_bullet', lang)}
-        </SectionBullet>
-        <Box as="h2" fontSize={{ base: '2xl', lg: '3xl' }} mb="6" scrollMarginTop="24">
+        <SectionHeading href="#all-projects" fontSize={{ base: '2xl', lg: '3xl' }} mb="6">
           {t(siteText, 'projects_all_heading', lang)}
-        </Box>
+        </SectionHeading>
         {projects.length === 0 ? (
           <Text>{t(siteText, 'projects_empty', lang)}</Text>
         ) : (
@@ -102,7 +96,6 @@ export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
       <PageHeader
         params={props.params}
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_projects' }]}
-        bulletKey="home_projects_bullet"
         heading={{ textKey: 'projects_heading' }}
       />
       <Suspense>

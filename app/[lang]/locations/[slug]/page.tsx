@@ -8,7 +8,7 @@ import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
 import { pageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
-import { getCountry, getProjects } from '@/sanity/lib/queries';
+import { getCountry, getOperationProjects } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../../page-header';
 
@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/locations/
   });
 }
 
-async function CountryProjects({ lang, code }: { lang: string; code: string }) {
-  const [projects, siteText] = await Promise.all([getProjects(code), getSiteText()]);
+async function CountryProjects({ lang, countryId }: { lang: string; countryId: string }) {
+  const [projects, siteText] = await Promise.all([getOperationProjects(countryId), getSiteText()]);
   if (projects.length === 0) return null;
   return (
     <Flex direction="column" gap="3" mt="10">
@@ -54,7 +54,6 @@ async function CountryDetail({ params }: Pick<PageProps<'/[lang]/locations/[slug
       <PageHeader
         params={params}
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_locations' }, { text: name }]}
-        bulletKey="home_locations_bullet"
         heading={{ text: name }}
       >
         {summary && (
@@ -72,11 +71,9 @@ async function CountryDetail({ params }: Pick<PageProps<'/[lang]/locations/[slug
         <Box fontSize={{ base: 'lg', md: 'xl' }} lineHeight="tall">
           <RichText value={localizeBlocks(country.content, lang)} />
         </Box>
-        {country.code && (
-          <Suspense>
-            <CountryProjects lang={lang} code={country.code} />
-          </Suspense>
-        )}
+        <Suspense>
+          <CountryProjects lang={lang} countryId={country._id} />
+        </Suspense>
       </Section>
     </main>
   );

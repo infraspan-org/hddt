@@ -37,7 +37,13 @@ export const site_text = defineType({
       'nav_about_us',
       'Menu: About Us',
       'menu',
-      'Menu dropdown. Also the name of its first item, which goes to the About Us page.'
+      'Menu dropdown. Also used for the About Us page name in breadcrumbs and the footer.'
+    ),
+    text(
+      'nav_about_us_overview',
+      'Menu: About Us (first item)',
+      'menu',
+      'First item in the About Us dropdown, which goes to the About Us page.'
     ),
     text('nav_key_personnel', 'Menu: Key personnel', 'menu', 'Item in the About Us dropdown.'),
     text('nav_corporate_downloads', 'Menu: Corporate downloads', 'menu', 'Item in the About Us dropdown.'),
@@ -76,7 +82,6 @@ export const site_text = defineType({
       'footer',
       'Heading above the country links in the footer.'
     ),
-    text('hero_bullet', 'Hero: Bullet link', 'home', 'Small uppercase link above the hero heading.'),
     text('hero_heading', 'Hero: Heading', 'home', 'Large heading of the hero section.'),
     text('hero_subheading', 'Hero: Subheading', 'home', 'Short line below the heading.'),
     text(
@@ -85,7 +90,12 @@ export const site_text = defineType({
       'home',
       'Highlighted hero button that scrolls down to the Projects section.'
     ),
-    text('hero_primary_button', 'Hero: Contact button', 'home', 'Subtle hero button that goes to the Contact Us page.'),
+    text(
+      'hero_primary_button',
+      'Hero: Mobilisation button',
+      'home',
+      'Ghost hero button that goes to the Fleet and Equipment page, e.g. "How we mobilise".'
+    ),
     defineField({
       name: 'hero_image',
       title: 'Hero: Image',
@@ -100,16 +110,9 @@ export const site_text = defineType({
       'home',
       'Describes the hero image for screen readers. Not visible on screen.'
     ),
-    text('about_bullet', 'About us: Bullet link', 'home', 'Small uppercase link above the About Us heading.'),
     text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.'),
     text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.'),
     text('about_button', 'About us: Button', 'home', 'Button in the About Us section that goes to the About Us page.'),
-    text(
-      'capabilities_bullet',
-      'Capabilities: Bullet link',
-      'capabilities',
-      'Small uppercase link above the page heading.'
-    ),
     text('capabilities_heading', 'Capabilities: Heading', 'capabilities', 'Large title of the Capabilities page.'),
     defineField({
       name: 'about_story',
@@ -167,7 +170,6 @@ export const site_text = defineType({
       ],
       validation: (r) => r.max(3),
     }),
-    text('specialties_bullet', 'Specialties: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('specialties_heading', 'Specialties: Heading', 'home', 'Heading of the Specialties section.'),
     defineField({
       name: 'specialties_image',
@@ -178,7 +180,6 @@ export const site_text = defineType({
       options: { hotspot: true },
     }),
     ...[1, 2, 3].map((n) => text(`specialty_${n}_title`, `Specialty ${n}: Title`, 'home', 'Title on the card.')),
-    text('home_projects_bullet', 'Projects: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_projects_heading', 'Projects: Heading', 'home', 'Heading of the Projects section.'),
     text('home_projects_button', 'Projects: Button', 'home', 'Button in the Projects section.'),
     text(
@@ -187,7 +188,6 @@ export const site_text = defineType({
       'home',
       'Link at the bottom of each featured project. It goes to that project’s page.'
     ),
-    text('home_locations_bullet', 'Locations: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_locations_heading', 'Locations: Heading', 'home', 'Heading of the Locations section.'),
     text(
       'home_locations_map_label',
@@ -195,7 +195,24 @@ export const site_text = defineType({
       'home',
       'Read aloud by screen readers to describe the world map.'
     ),
-    text('home_locations_visit', 'Locations dialog: Location link', 'home', 'Link to the country’s location page.'),
+    text(
+      'home_locations_legend_operations',
+      'Locations map legend: Operations',
+      'home',
+      'Explains the red markers on the world map.'
+    ),
+    text(
+      'home_locations_legend_projects',
+      'Locations map legend: Projects only',
+      'home',
+      'Explains the gray markers on the world map.'
+    ),
+    text(
+      'home_locations_visit',
+      'Locations dialog: Location link',
+      'home',
+      'Link to the country’s location page. {country} is replaced with the country name.'
+    ),
     text(
       'home_locations_project_label',
       'Locations dialog: Featured project label',
@@ -210,19 +227,22 @@ export const site_text = defineType({
       'Link to every project in that country, e.g. “All projects in this country”.'
     ),
     text('home_locations_close', 'Locations dialog: Close button label', 'home', 'Read aloud by screen readers.'),
-    text('home_news_bullet', 'News: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_news_heading', 'News: Heading', 'home', 'Heading of the News section.'),
     text('home_news_button', 'News: Button', 'home', 'Button in the News section.'),
-    text('home_contact_us_bullet', 'Contact Us: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_contact_us_heading', 'Contact Us: Heading', 'home', 'Heading of the Contact Us section.'),
+    text('home_contact_us_text', 'Contact Us: Text', 'home', 'Paragraph under the Contact Us heading.'),
     text('home_contact_us_button', 'Contact Us: Button', 'home', 'Button in the Contact Us section.'),
     text('stats_crossings_label', 'Numbers: Crossings', 'home', 'Text under the number of completed crossings.'),
-    text('stats_length_label', 'Numbers: Length', 'home', 'Text under the total length, in metres.'),
+    text('stats_length_label', 'Numbers: Length', 'home', 'Text under the total length.'),
+    text('stats_length_unit', 'Numbers: Length unit', 'home', 'Unit shown next to the total length, e.g. “m”.'),
     text('stats_countries_label', 'Numbers: Countries', 'home', 'Text under the number of countries with projects.'),
     text('stats_locations_label', 'Numbers: Locations', 'home', 'Text under the number of HDDT locations.'),
-    text('home_careers_bullet', 'Careers: Bullet link', 'home', 'Small uppercase link above the heading.'),
-    text('home_careers_heading', 'Careers: Heading', 'home', 'Heading of the Careers section.'),
-    text('home_careers_card_heading', 'Careers: Card text', 'home', 'Bold text on the Careers card.'),
+    text(
+      'home_careers_card_heading',
+      'Careers: Heading',
+      'home',
+      'Bold heading on the Careers card. Also the link to this section.'
+    ),
     text('home_careers_card_subtext', 'Careers: Card subtext', 'home', 'Smaller line under the card text.'),
     defineField({
       name: 'home_careers_image',
@@ -239,14 +259,7 @@ export const site_text = defineType({
       'Button in the Careers section that goes to the Careers page.'
     ),
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
-    text(
-      'projects_featured_bullet',
-      'Featured projects: Bullet link',
-      'projects',
-      'Small uppercase link above the heading.'
-    ),
     text('projects_featured_heading', 'Featured projects heading', 'projects', 'Heading above the featured projects.'),
-    text('projects_all_bullet', 'All projects: Bullet link', 'projects', 'Small uppercase link above the heading.'),
     text('projects_all_heading', 'All projects heading', 'projects', 'Heading above the table of every project.'),
     text('projects_label_year', 'Label: Year', 'projects', 'Table column and detail label.'),
     text('projects_label_country', 'Label: Country', 'projects', 'Table column and detail label.'),
@@ -257,17 +270,9 @@ export const site_text = defineType({
     text('projects_label_length', 'Label: Length', 'projects', 'Table column and detail label. Values are in metres.'),
     text('projects_label_ground_conditions', 'Label: Ground conditions', 'projects', 'Table column and detail label.'),
     text('projects_empty', 'No projects text', 'projects', 'Shown when there are no projects yet.'),
-    text('fleet_bullet', 'Bullet link', 'fleet', 'Small uppercase link above the page heading.'),
     text('fleet_heading', 'Heading', 'fleet', 'Large title at the top of the Fleet and Equipment page.'),
-    text('fleet_our_fleet_bullet', 'Our fleet: Bullet link', 'fleet', 'Small uppercase link above the heading.'),
     text('fleet_our_fleet_heading', 'Our fleet: Heading', 'fleet', 'Heading of the Our fleet section.'),
     text('fleet_our_fleet_description', 'Our fleet: Text', 'fleet', 'Text under the Our fleet heading.'),
-    text(
-      'fleet_equipment_sales_bullet',
-      'Equipment sales: Bullet link',
-      'fleet',
-      'Small uppercase link above the heading.'
-    ),
     text(
       'fleet_equipment_sales_heading',
       'Equipment sales: Heading',
@@ -280,23 +285,10 @@ export const site_text = defineType({
       'fleet',
       'Text under the Equipment sales heading.'
     ),
-    text('careers_bullet', 'Bullet link', 'careers', 'Small uppercase link above the page heading.'),
     text('careers_heading', 'Heading', 'careers', 'Large title at the top of the Careers page.'),
     text('careers_empty', 'No openings text', 'careers', 'Shown when there are no career postings.'),
-    text(
-      'about_key_personnel_bullet',
-      'Key personnel: Bullet link',
-      'about_us',
-      'Small uppercase link above the heading.'
-    ),
     text('about_key_personnel_heading', 'Key personnel: Heading', 'about_us', 'Heading of the Key personnel section.'),
     text('about_key_personnel_description', 'Key personnel: Text', 'about_us', 'Text under the Key personnel heading.'),
-    text(
-      'about_downloads_bullet',
-      'Corporate downloads: Bullet link',
-      'about_us',
-      'Small uppercase link above the heading.'
-    ),
     text(
       'about_downloads_heading',
       'Corporate downloads: Heading',
@@ -328,12 +320,6 @@ export const site_text = defineType({
       'Shown instead of the articles when the selected category has none, e.g. "No news found."'
     ),
     text(
-      'news_back_link',
-      'Article: Back link',
-      'news',
-      'Link at the bottom of each article that goes back to the News page, e.g. "Back to all news".'
-    ),
-    text(
       'news_gallery_label',
       'Article: Gallery label',
       'news',
@@ -350,6 +336,12 @@ export const site_text = defineType({
       'Article: Gallery next button',
       'news',
       'Screen reader label for the right arrow of the gallery, e.g. "Next image". Not visible on screen.'
+    ),
+    text(
+      'news_gallery_close',
+      'Article: Gallery close button',
+      'news',
+      'Screen reader label for the button that closes the full screen image viewer, e.g. "Close".'
     ),
     text(
       'news_copy_link',

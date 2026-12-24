@@ -1,10 +1,10 @@
-import { Box, Link as ChakraLink, Flex, Grid } from '@chakra-ui/react';
+import { Link as ChakraLink, Flex, Grid } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuArrowRight } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
+import { SectionHeading } from '@/components/section-heading';
 import { getFeaturedProjects, type Project } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { ProjectCard } from './project-card';
@@ -22,12 +22,9 @@ function ProjectsSectionContent({
     <Section id="projects" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }}>
         <Flex direction="column" align="flex-start" minW="0">
-          <SectionBullet href="#projects" mb="4">
-            {t(siteText, 'home_projects_bullet', lang)}
-          </SectionBullet>
-          <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
+          <SectionHeading href="#projects" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
             {t(siteText, 'home_projects_heading', lang)}
-          </Box>
+          </SectionHeading>
         </Flex>
         <ChakraLink
           asChild

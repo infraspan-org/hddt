@@ -16,7 +16,6 @@ export default function ContactUsPage({ params }: PageProps<'/[lang]/contact-us'
       <PageHeader
         params={params}
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_contact_us' }]}
-        bulletKey="home_contact_us_bullet"
         heading={{ textKey: 'home_contact_us_heading' }}
       />
     </main>

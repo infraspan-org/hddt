@@ -16,7 +16,7 @@ const palette = (name: string, o: { solid: [Step, Step]; fg: [Step, Step]; contr
     muted: { value: { _light: c(200), _dark: c(800) } },
     emphasized: { value: { _light: c(300), _dark: c(700) } },
     solid: { value: { _light: c(o.solid[0]), _dark: c(o.solid[1]) } },
-    focusRing: { value: { _light: c(500), _dark: c(400) } },
+    focusRing: { value: '{colors.focus}' },
     border: { value: { _light: c(500), _dark: c(400) } },
   };
 };
@@ -35,6 +35,7 @@ const config = defineConfig({
       '@media (prefers-reduced-motion: reduce)': { scrollBehavior: 'auto' },
     },
     body: { bg: { base: 'white', _dark: 'gray.900' }, color: 'fg' },
+    ':focus-visible': { outlineColor: 'focus' },
     'h1, h2, h3, h4, h5, h6': {
       fontFamily: 'heading',
       fontWeight: 'bold',
@@ -98,6 +99,10 @@ const config = defineConfig({
           DEFAULT: { value: { _light: 'white', _dark: '{colors.gray.900}' } },
           subtle: { value: { _light: '{colors.gray.50}', _dark: '{colors.gray.800}' } },
         },
+        // Every focus outline is blue, whatever the component's colour palette
+        focus: { value: { _light: '{colors.blue.600}', _dark: '{colors.blue.400}' } },
+        gray: { focusRing: { value: '{colors.focus}' } },
+        red: { focusRing: { value: '{colors.focus}' } },
       },
     },
   },

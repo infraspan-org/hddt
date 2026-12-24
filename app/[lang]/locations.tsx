@@ -1,7 +1,7 @@
-import { Box, Flex } from '@chakra-ui/react';
+import { Flex } from '@chakra-ui/react';
 import { Suspense } from 'react';
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
+import { SectionHeading } from '@/components/section-heading';
 import { localize } from '@/sanity/lib/localize';
 import { getCountryProjects, getMapCountries, type Country, type Project } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -10,7 +10,9 @@ import { LocationsMap, type MapLocation } from './locations-map';
 function toMapLocations(lang: string, countries: Country[], projects: Project[]): MapLocation[] {
   return countries.flatMap((country): MapLocation[] => {
     if (country.mapX === null || country.mapY === null) return [];
-    const project = projects.find((p) => country.code && p.country === country.code);
+    const project = projects.find((p) =>
+      country.hasPage ? p.operationId === country._id : country.code && p.country === country.code
+    );
     const page = country.hasPage
       ? { href: `/${lang}/locations/${country.slug}`, summary: localize(country.summary, lang) || null }
       : undefined;
@@ -49,12 +51,9 @@ function LocationsContent({
   return (
     <Section id="locations" contentProps={{ direction: 'column', gap: { base: 7, md: 10 }, py: { base: 14, sm: 20 } }}>
       <Flex direction="column" align="flex-start" minW="0">
-        <SectionBullet href="#locations" mb="4">
-          {t(siteText, 'home_locations_bullet', lang)}
-        </SectionBullet>
-        <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
+        <SectionHeading href="#locations" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
           {t(siteText, 'home_locations_heading', lang)}
-        </Box>
+        </SectionHeading>
       </Flex>
       <LocationsMap
         locations={toMapLocations(lang, countries, projects)}
@@ -64,8 +63,8 @@ function LocationsContent({
           project: t(siteText, 'home_locations_project_label', lang),
           projectLink: t(siteText, 'home_locations_project_link', lang),
           allProjects: t(siteText, 'home_locations_all_projects', lang),
-          previous: t(siteText, 'news_gallery_previous', lang),
-          next: t(siteText, 'news_gallery_next', lang),
+          legendOperations: t(siteText, 'home_locations_legend_operations', lang),
+          legendProjects: t(siteText, 'home_locations_legend_projects', lang),
           close: t(siteText, 'home_locations_close', lang),
         }}
       />

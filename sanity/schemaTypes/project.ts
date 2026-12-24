@@ -31,6 +31,14 @@ export const project = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'operation',
+      title: 'Local operation',
+      description: 'The HDDT operation that worked on this project. The project is listed on that location’s page.',
+      type: 'reference',
+      to: [{ type: 'country' }],
+      options: { filter: 'has_page != false' },
+    }),
+    defineField({
       name: 'crossing_id',
       title: 'Crossing / reference ID',
       description: 'e.g. FTP2 KP 280.365',
@@ -60,6 +68,11 @@ export const project = defineType({
     }),
     defineField({ name: 'summary', type: 'localized_text' }),
     defineField({
+      name: 'description',
+      description: 'Longer description, shown on the project’s page. The summary above is the short version for cards.',
+      type: 'localized_blocks',
+    }),
+    defineField({
       name: 'featured',
       title: 'Featured on the home page',
       description: `Up to ${MAX_FEATURED} projects, newest year first.`,
@@ -86,14 +99,14 @@ export const project = defineType({
       validation: (r) =>
         r.custom(async (value, context) => {
           const country = context.document?.country;
+          const operation = (context.document?.operation as { _ref?: string } | undefined)?._ref;
           if (!value || !country) return true;
           const id = context.document!._id.replace(/^drafts\./, '');
-          const others = await context
-            .getClient({ apiVersion })
-            .fetch<number>(
-              `count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && country == $country && featured_for_country == true])`,
-              { id, country }
-            );
+          const others = await context.getClient({ apiVersion }).fetch<number>(
+            `count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured_for_country == true
+                && (defined($operation) && operation._ref == $operation || !defined($operation) && country == $country)])`,
+            { id, country, operation: operation ?? null }
+          );
           return others > 0 ? 'Another project already represents this country. Turn it off first.' : true;
         }),
     }),

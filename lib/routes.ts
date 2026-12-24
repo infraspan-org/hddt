@@ -32,7 +32,7 @@ export const navEntries: readonly NavEntry[] = [
   {
     key: 'nav_about_us',
     children: [
-      { key: 'nav_about_us', href: '/about-us' },
+      { key: 'nav_about_us_overview', href: '/about-us' },
       { key: 'nav_key_personnel', href: '/about-us#key-personnel' },
       { key: 'nav_corporate_downloads', href: '/about-us#corporate-downloads' },
     ],

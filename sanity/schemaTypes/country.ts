@@ -19,9 +19,10 @@ export const country = defineType({
     defineField({
       name: 'code',
       title: 'Country',
-      description: 'Used to list this country’s projects on its page.',
+      description: 'Used to find this country’s project for its map marker.',
       type: 'string',
       options: { list: countryOptions },
+      hidden: ({ document }) => document?.has_page !== false,
     }),
     defineField({
       name: 'has_page',

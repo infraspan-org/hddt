@@ -1,10 +1,10 @@
-import { Box, Button, Flex } from '@chakra-ui/react';
+import { Button, Flex, Text } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuPhone } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
+import { SectionHeading } from '@/components/section-heading';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
 function ContactUsSectionContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
@@ -19,12 +19,12 @@ function ContactUsSectionContent({ lang, siteText }: { lang: string; siteText?: 
       }}
     >
       <Flex direction="column" align="flex-start" minW="0">
-        <SectionBullet href="#contact-us" mb="4">
-          {t(siteText, 'home_contact_us_bullet', lang)}
-        </SectionBullet>
-        <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
+        <SectionHeading href="#contact-us" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
           {t(siteText, 'home_contact_us_heading', lang)}
-        </Box>
+        </SectionHeading>
+        <Text mt="4" fontSize={{ base: 'lg', xl: 'xl' }} color="fg.muted" maxW="48ch">
+          {t(siteText, 'home_contact_us_text', lang)}
+        </Text>
       </Flex>
       <Button asChild colorPalette="secondary" variant="solid" size="lg" ml={{ md: 'auto' }}>
         <Link href={`/${lang}/contact-us`}>

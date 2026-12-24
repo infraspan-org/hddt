@@ -20,7 +20,7 @@ function FooterContent({
   countries?: Country[];
 }) {
   return (
-    <Box as="footer" role="contentinfo" bg={pageBackground} color="fg">
+    <Box as="footer" role="contentinfo" bg={pageBackground} color={{ base: 'gray.400', _dark: 'gray.500' }}>
       <Container maxW="none" px="0" pb={6}>
         <Box
           mx={{ base: 5, sm: 9, md: 14 }}
@@ -32,10 +32,10 @@ function FooterContent({
             <Box>
               <ChakraLink
                 asChild
-                fontWeight="800"
+                fontWeight="300"
+                color="inherit"
                 textTransform="uppercase"
                 fontSize="2xl"
-                color="fg"
                 _hover={{ textDecoration: 'underline' }}
               >
                 <Link href={`/${lang}`}>{t(siteText, 'footer_brand_text', lang)}</Link>
@@ -66,7 +66,7 @@ function FooterContent({
               />
             </Stack>
           </Stack>
-          <Text as="small" display="block" color="fg.muted" fontSize="xs" mt={10} pt={3.5}>
+          <Text as="small" display="block" fontSize="xs" mt={10} pt={3.5}>
             © {year ? `${year} ` : ''}
             {t(siteText, 'footer_company_name', lang)}
           </Text>
@@ -79,12 +79,12 @@ function FooterContent({
 function LinkColumn({ heading, links }: { heading: string; links: { key: string; href: string; label: string }[] }) {
   return (
     <Stack gap={3} flex={{ sm: 1, md: 'none' }} minW={{ md: '40' }}>
-      <Text fontWeight="semibold" fontSize="md" color="fg">
+      <Text fontWeight="semibold" fontSize="md">
         {heading}
       </Text>
       {links.map(({ key, href, label }) => (
         <Box key={key}>
-          <ChakraLink asChild color="fg" fontSize="sm" _hover={{ textDecoration: 'underline' }}>
+          <ChakraLink asChild fontSize="sm" color="inherit" _hover={{ textDecoration: 'underline' }}>
             <Link href={href}>{label}</Link>
           </ChakraLink>
         </Box>

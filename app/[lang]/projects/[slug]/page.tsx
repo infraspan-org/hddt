@@ -4,9 +4,10 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Section } from '@/components/section';
+import { RichText } from '@/components/rich-text';
 import { pageMetadata } from '@/lib/metadata';
 import { countryName } from '@/sanity/lib/countryCodes';
-import { localize } from '@/sanity/lib/localize';
+import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getProject } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../../page-header';
@@ -47,7 +48,6 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
           { textKey: 'nav_projects', href: '/projects' },
           { text: localize(project.title, lang) },
         ]}
-        bulletKey="home_projects_bullet"
         heading={{ text: localize(project.title, lang) }}
       />
       <Section reveal={false} contentProps={{ direction: 'column', gap: 8, py: { base: 10, sm: 14 } }}>
@@ -62,6 +62,7 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
             ))}
         </DataList.Root>
         <p>{localize(project.summary, lang)}</p>
+        <RichText value={localizeBlocks(project.description ?? null, lang)} />
       </Section>
     </main>
   );

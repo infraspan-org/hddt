@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { Suspense } from 'react';
 import { LuHandshake, LuLayoutTemplate, LuTrendingUp } from 'react-icons/lu';
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
+import { SectionHeading } from '@/components/section-heading';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
 // Lighter to darker from top to bottom, in both colour modes
@@ -42,12 +42,9 @@ function SpecialtiesContent({ lang, siteText }: { lang: string; siteText?: SiteT
         )}
       </Box>
       <Flex flex="1" maxW={{ lg: '1/2' }} direction="column" align="stretch" minW="0">
-        <SectionBullet href="#specialties" mb="4" alignSelf="flex-start">
-          {t(siteText, 'specialties_bullet', lang)}
-        </SectionBullet>
-        <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }} mb="7">
+        <SectionHeading href="#specialties" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }} mb="7">
           {t(siteText, 'specialties_heading', lang)}
-        </Box>
+        </SectionHeading>
         <Flex direction="column" gap="2.5">
           {SPECIALTIES.map(({ key, Icon }) => (
             <Card.Root key={key} flexDirection="row" alignItems="center" overflow="hidden" variant="outline">

@@ -1,10 +1,10 @@
-import { Box, Flex, Button, Text } from '@chakra-ui/react';
+import { Flex, Button, Text } from '@chakra-ui/react';
 import Link from 'next/link';
 import { LuUser } from 'react-icons/lu';
 import { Suspense } from 'react';
 
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
+import { SectionHeading } from '@/components/section-heading';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
 function AboutUsContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
@@ -18,12 +18,9 @@ function AboutUsContent({ lang, siteText }: { lang: string; siteText?: SiteText 
       }}
     >
       <Flex flex="1" direction="column" align="flex-start" minW="0">
-        <SectionBullet href="#about-us" mb="4">
-          {t(siteText, 'about_bullet', lang)}
-        </SectionBullet>
-        <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
+        <SectionHeading href="#about-us" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
           {t(siteText, 'about_heading', lang)}
-        </Box>
+        </SectionHeading>
         <Text fontSize={{ base: 'xl', xl: '3xl' }} mt="8" mb="6">
           {t(siteText, 'about_description', lang)}
         </Text>

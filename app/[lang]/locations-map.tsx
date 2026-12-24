@@ -15,8 +15,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { LuArrowRight } from 'react-icons/lu';
-import { CardCarousel } from '@/components/card-carousel';
-import { carouselItemProps } from '@/components/card-carousel-item';
+import { AutoMarquee } from '@/components/auto-marquee';
+import { fill } from '@/lib/template';
 
 // Marker positions are percentages of the 900 x 374 /world-map.svg
 const MAP = { width: 900, height: 374 };
@@ -39,8 +39,8 @@ export type MapLabels = {
   project: string;
   projectLink: string;
   allProjects: string;
-  previous: string;
-  next: string;
+  legendOperations: string;
+  legendProjects: string;
   close: string;
 };
 
@@ -61,7 +61,7 @@ function Layer({ size, bg, grow }: { size: BoxProps['boxSize']; bg: string; grow
             _groupHover: { transform: 'translate(-50%, -50%) scale(1.25)' },
             _groupFocusVisible: { transform: 'translate(-50%, -50%) scale(1.25)' },
           }
-        : { _groupFocusVisible: { outline: 'md', outlineColor: 'brand.fg', outlineOffset: '1' } })}
+        : { _groupFocusVisible: { outline: 'md', outlineColor: 'focus', outlineOffset: '1' } })}
     />
   );
 }
@@ -77,11 +77,26 @@ function DialogLink({ href, children }: { href: string; children: React.ReactNod
   );
 }
 
+function LegendItem({ color, label }: { color: string; label: string }) {
+  return (
+    <Flex align="center" gap="2">
+      <Box boxSize="2.5" rounded="full" bg={color} />
+      {label}
+    </Flex>
+  );
+}
+
 export function LocationsMap({ locations, labels }: { locations: MapLocation[]; labels: MapLabels }) {
   const [selected, setSelected] = useState<MapLocation | null>(null);
+  // Texts can contain {country}
+  const withCountry = (text: string) => fill(text, { country: selected?.name ?? '' });
 
   return (
     <>
+      <Flex gap={{ base: 3, md: 6 }} wrap="wrap" fontSize="sm" color="fg.muted">
+        <LegendItem color="brand.fg" label={labels.legendOperations} />
+        <LegendItem color="gray.500" label={labels.legendProjects} />
+      </Flex>
       <Box
         role="group"
         aria-label={labels.map}
@@ -100,7 +115,8 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
           }}
         />
         {locations.map((location) => {
-          const { slug, name, x, y, labelAbove } = location;
+          const { slug, name, x, y, labelAbove, page } = location;
+          const operating = page !== undefined;
           return (
             <Box
               asChild
@@ -115,9 +131,9 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
               _focusVisible={{ outline: 'none' }}
             >
               <button type="button" aria-haspopup="dialog" aria-label={name}>
-                <Layer size={{ base: 7, md: 11 }} bg="brand.fg/15" grow />
-                <Layer size={{ base: 5, md: 7 }} bg="brand.fg/25" grow />
-                <Layer size={{ base: 2, md: 2.5 }} bg="brand.fg" />
+                <Layer size={{ base: 7, md: 11 }} bg={operating ? 'brand.fg/15' : 'gray.500/20'} grow />
+                {operating && <Layer size={{ base: 5, md: 7 }} bg="brand.fg/25" grow />}
+                <Layer size={{ base: 2, md: 2.5 }} bg={operating ? 'brand.fg' : 'gray.500'} />
                 <Box
                   as="span"
                   position="absolute"
@@ -135,38 +151,32 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
           );
         })}
       </Box>
-      <CardCarousel labels={{ previous: labels.previous, next: labels.next }} arrowsMobileOnly>
+      <AutoMarquee label={labels.map}>
         {locations.map((location) => (
           <Card.Root
             asChild
             key={location.slug}
             variant="subtle"
-            overflow="hidden"
             cursor="pointer"
             textAlign="start"
-            {...carouselItemProps}
+            flexShrink={0}
+            w={{ base: '64', md: '72' }}
           >
             <button type="button" aria-haspopup="dialog" onClick={() => setSelected(location)}>
-              <Box position="relative" aspectRatio="wide" bg="bg.emphasized" w="full">
-                {location.image && (
-                  <Image
-                    src={location.image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 62em) 33vw, (min-width: 48em) 50vw, 75vw"
-                    style={{ objectFit: 'contain' }}
-                  />
-                )}
-              </Box>
-              <Card.Body gap="3" w="full">
-                <Card.Title fontSize={{ base: 'xl', xl: '2xl' }} fontWeight="bold">
+              <Flex align="center" gap="4" p="4" w="full">
+                <Box position="relative" boxSize="16" flexShrink={0} rounded="md" overflow="hidden" bg="bg.emphasized">
+                  {location.image && (
+                    <Image src={location.image} alt="" fill sizes="64px" style={{ objectFit: 'contain' }} />
+                  )}
+                </Box>
+                <Card.Title fontSize={{ base: 'lg', xl: 'xl' }} fontWeight="bold">
                   {location.name}
                 </Card.Title>
-              </Card.Body>
+              </Flex>
             </button>
           </Card.Root>
         ))}
-      </CardCarousel>
+      </AutoMarquee>
       <Dialog.Root
         open={selected !== null}
         onOpenChange={(e) => !e.open && setSelected(null)}
@@ -187,13 +197,13 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                       {selected.page && (
                         <Flex direction="column" gap="3">
                           {selected.page.summary && <Text color="fg.muted">{selected.page.summary}</Text>}
-                          <DialogLink href={selected.page.href}>{labels.visit}</DialogLink>
+                          <DialogLink href={selected.page.href}>{withCountry(labels.visit)}</DialogLink>
                         </Flex>
                       )}
                       {selected.project && (
                         <Flex direction="column" gap="2">
                           <Text fontSize="xs" fontWeight="bold" textTransform="uppercase" letterSpacing="widest">
-                            {labels.project}
+                            {withCountry(labels.project)}
                           </Text>
                           <ChakraLink asChild fontSize="lg" fontWeight="bold" color="fg">
                             <Link href={selected.project.href}>{selected.project.title}</Link>
@@ -203,8 +213,8 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                               {selected.project.summary}
                             </Text>
                           )}
-                          <DialogLink href={selected.project.href}>{labels.projectLink}</DialogLink>
-                          <DialogLink href={selected.project.allHref}>{labels.allProjects}</DialogLink>
+                          <DialogLink href={selected.project.href}>{withCountry(labels.projectLink)}</DialogLink>
+                          <DialogLink href={selected.project.allHref}>{withCountry(labels.allProjects)}</DialogLink>
                         </Flex>
                       )}
                     </Flex>

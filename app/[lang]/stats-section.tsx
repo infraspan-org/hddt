@@ -27,8 +27,13 @@ function StatsContent({ lang, siteText, stats }: { lang: string; siteText?: Site
               style={{ fontVariantNumeric: 'tabular-nums' }}
             >
               {card.value != null && <CountUp value={card.value} lang={lang} />}
+              {card.key === 'stats_length_label' && (
+                <Text as="span" ml="1.5" fontSize={{ base: 'lg', md: 'xl' }} fontWeight="bold">
+                  {t(siteText, 'stats_length_unit', lang)}
+                </Text>
+              )}
             </Text>
-            <Text mt="3" color="fg.muted" fontSize={{ base: 'sm', md: 'md' }}>
+            <Text mt="3" color="fg.muted" fontWeight="450" fontSize={{ base: 'sm', md: 'md' }}>
               {t(siteText, card.key, lang)}
             </Text>
           </Box>
