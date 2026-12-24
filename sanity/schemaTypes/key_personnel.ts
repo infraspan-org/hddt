@@ -9,7 +9,7 @@ export const key_personnel = defineType({
     defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'role', type: 'localized_string', validation: (r) => r.required() }),
     defineField({ name: 'photo', type: 'image', options: { hotspot: true } }),
-    defineField({ name: 'bio', type: 'localized_text' }),
+    defineField({ name: 'bio', type: 'localized_blocks' }),
     defineField({
       name: 'order',
       description: 'Lowest number is shown first.',

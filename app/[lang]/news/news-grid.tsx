@@ -32,7 +32,7 @@ const columns = { base: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' };
 const gap = { base: '4.5', md: '6' };
 
 // Whole rows per batch: 2 on mobile (1 column), 4 on tablet (2 columns), 6 on desktop (3 columns)
-function useBatchSize() {
+export function useBatchSize() {
   const [batch, setBatch] = useState(2);
   useEffect(() => {
     const tablet = window.matchMedia('(min-width: 30em)');

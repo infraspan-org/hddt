@@ -83,6 +83,8 @@ export type SiteTextKey =
   | 'projects_all_heading'
   | `projects_label_${'crossing_id' | 'year' | 'country' | 'project' | 'pipe_duct' | 'length' | 'ground_conditions'}`
   | 'projects_empty'
+  | `projects_filter_${'search' | 'search_placeholder' | 'min_length' | 'all' | 'ground_placeholder' | 'reset'}`
+  | 'projects_no_match'
   | 'fleet_heading'
   | `fleet_${'our_fleet' | 'equipment_sales'}_${'heading' | 'description'}`
   | 'careers_heading'

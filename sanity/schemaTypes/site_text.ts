@@ -291,6 +291,33 @@ export const site_text = defineType({
     text('projects_label_length', 'Label: Length', 'projects', 'Table column and detail label. Values are in metres.'),
     text('projects_label_ground_conditions', 'Label: Ground conditions', 'projects', 'Table column and detail label.'),
     text('projects_empty', 'No projects text', 'projects', 'Shown when there are no projects yet.'),
+    text('projects_filter_search', 'Filter: Search label', 'projects', 'Label of the search box above the list.'),
+    text(
+      'projects_filter_search_placeholder',
+      'Filter: Search placeholder',
+      'projects',
+      'Hint inside the search box, e.g. "Title, description or reference ID".'
+    ),
+    text(
+      'projects_filter_min_length',
+      'Filter: Minimum length',
+      'projects',
+      'Label of the minimum length (metres) box.'
+    ),
+    text(
+      'projects_filter_all',
+      'Filter: Any option',
+      'projects',
+      'Option that removes the country filter, e.g. "All countries".'
+    ),
+    text(
+      'projects_filter_ground_placeholder',
+      'Filter: Ground conditions hint',
+      'projects',
+      'Hint in the ground conditions box.'
+    ),
+    text('projects_filter_reset', 'Filter: Reset button', 'projects', 'Button that clears all filters.'),
+    text('projects_no_match', 'Filter: No match text', 'projects', 'Shown when no project matches the filters.'),
     text('fleet_heading', 'Heading', 'fleet', 'Large title at the top of the Fleet and Equipment page.'),
     text(
       'fleet_enquire_button',

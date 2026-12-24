@@ -44,6 +44,8 @@ export type Project = {
   ground_conditions: string[] | null;
   // Only fetched for a single project
   description?: LocalizedBlocks;
+  gallery?: { _key: string; url: string; caption: Localized }[] | null;
+  image: string | null;
 };
 
 export type Career = { _id: string; title: Localized; country: string | null; description: Localized };
@@ -274,27 +276,38 @@ export const getNewsForSitemap = () =>
   );
 
 const projectFields = `_id, "slug": slug.current, crossing_id, title, summary, year, country, "operationId": operation._ref, pipe_duct, length,
+  "image": main_image.asset->url,
   "ground_conditions": coalesce(ground_conditions, []) + coalesce(ground_conditions_other, [])`;
 
+// In `next dev` only: sample data when Sanity has none
+const devOr = <T>(list: T[], sample: () => T[]): T[] =>
+  list.length === 0 && process.env.NODE_ENV === 'development' ? sample() : list;
+
 // Every project, newest first, or only the ones in this country (an ISO code such as "AU")
-export const getProjects = (countryCode?: string) =>
-  listOrEmpty('projects', () =>
-    sanityFetch<Project[]>(
-      `*[_type == "project" && defined(slug.current) && ($country == "" || country == $country)]
+export const getProjects = async (countryCode?: string) =>
+  devOr(
+    await listOrEmpty('projects', () =>
+      sanityFetch<Project[]>(
+        `*[_type == "project" && defined(slug.current) && ($country == "" || country == $country)]
         | order(year desc, _createdAt desc)
         {${projectFields}}`,
-      { country: countryCode ?? '' }
-    )
+        { country: countryCode ?? '' }
+      )
+    ),
+    () => devSampleProjectList().filter((project) => !countryCode || project.country === countryCode)
   );
 
 // The projects featured on the Projects page, all countries combined
-export const getProjectsPageFeatured = () =>
-  listOrEmpty('featured projects', () =>
-    sanityFetch<Project[]>(
-      `*[_type == "project" && defined(slug.current) && featured_on_projects_page == true]
+export const getProjectsPageFeatured = async () =>
+  devOr(
+    await listOrEmpty('featured projects', () =>
+      sanityFetch<Project[]>(
+        `*[_type == "project" && defined(slug.current) && featured_on_projects_page == true]
         | order(year desc, _createdAt desc)[0...6]
         {${projectFields}}`
-    )
+      )
+    ),
+    () => devSampleProjects()
   );
 
 // The projects featured on one local operation's page (a country document id)
@@ -319,11 +332,22 @@ export const getOperationProjects = (countryId: string) =>
     )
   );
 
-export const getProject = (slug: string) =>
-  sanityFetch<Project | null>(
-    `*[_type == "project" && slug.current == $slug][0]{${projectFields}, "description": ${localizedBlocks('description')}}`,
+export const getProject = async (slug: string) => {
+  const project = await sanityFetch<Project | null>(
+    `*[_type == "project" && slug.current == $slug][0]{${projectFields}, "description": ${localizedBlocks('description')},
+      "gallery": images[defined(asset)]{_key, "url": asset->url, caption}}`,
     { slug }
   );
+  if (project || process.env.NODE_ENV !== 'development') return project;
+  const index = devSampleProjects().findIndex((sample) => sample.slug === slug);
+  if (index < 0) return null;
+  return {
+    ...devSampleProjects()[index],
+    description: { en: devSampleBody(index + 1) },
+    // The second sample has no gallery, to check the page without one
+    gallery: index === 1 ? null : devSampleGallery(index + 1),
+  };
+};
 
 // For the sitemap
 export const getProjectsForSitemap = () =>
@@ -353,7 +377,30 @@ const devSampleProjects = (): Project[] =>
     pipe_duct: '42"',
     length: 400 + i * 120,
     ground_conditions: i % 2 ? ['Rock', 'Clay'] : ['Sand'],
+    // Every other sample has no main image, to check both card layouts
+    image:
+      i % 2 === 0
+        ? sampleImage(
+            ['#0f766e', '#b45309', '#1d4ed8', '#7c3aed', '#be123c', '#15803d'][i],
+            ['#134e4a', '#78350f', '#1e3a8a', '#4c1d95', '#881337', '#14532d'][i]
+          )
+        : null,
   }));
+
+// A bigger sample set for the Projects page, so its filters and infinite scroll can be tried offline
+const devSampleProjectList = (): Project[] => {
+  const grounds = [['Rock'], ['Clay', 'Sand'], ['Gravel', 'Cobbles'], ['Silt'], ['Mixed ground', 'Rock']];
+  return Array.from({ length: 14 }, (_, i) => ({
+    ...devSampleProjects()[i % 6],
+    _id: `dev-sample-list-${i + 1}`,
+    slug: `sample-project-${(i % 6) + 1}`,
+    crossing_id: `FTP${i + 1} KP ${100 + i * 7}.${200 + i}`,
+    title: { en: `Sample crossing ${i + 1}${i % 3 === 0 ? ' under a river and highway' : ''}` },
+    year: 2026 - (i % 8),
+    length: 250 + i * 95,
+    ground_conditions: grounds[i % grounds.length],
+  }));
+};
 
 // The projects marked as featured, for the home page. Never throws: if Sanity is down the section just shows no projects.
 export async function getFeaturedProjects(): Promise<Project[]> {
@@ -470,14 +517,63 @@ export const getCountriesForSitemap = async () => {
   return countries?.length ? countries : defaultCountries.map(({ slug }) => ({ slug, updatedAt: undefined }));
 };
 
-export type KeyPerson = { _id: string; name: string; role: Localized; bio: Localized; photo: string | null };
+export type KeyPerson = { _id: string; name: string; role: Localized; bio: LocalizedBlocks; photo: string | null };
 
-export const getKeyPersonnel = () =>
-  listOrEmpty('key personnel', () =>
+const devSamplePersonnel = (): KeyPerson[] =>
+  [
+    ['Alex Morgan', 'Managing Director'],
+    ['Priya Nair', 'Head of Operations'],
+    ['Daniel Cho', 'Senior Drilling Engineer'],
+    ['Sara Lindqvist', 'Health & Safety Manager'],
+  ].map(([name, role], i) => ({
+    _id: `dev-sample-person-${i + 1}`,
+    name,
+    role: { en: role },
+    bio: {
+      en: [
+        devSampleBlock(
+          `person-${i + 1}-p1`,
+          `Sample biography for ${name}. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.`
+        ),
+        devSampleBlock(
+          `person-${i + 1}-p2`,
+          'Over 15 years of experience delivering horizontal directional drilling projects across the region.'
+        ),
+      ],
+    },
+    photo: null,
+  }));
+
+export const getKeyPersonnel = async () => {
+  const people = await listOrEmpty('key personnel', () =>
     sanityFetch<KeyPerson[]>(
-      `*[_type == "key_personnel"] | order(order asc, _createdAt asc){_id, name, role, bio, "photo": photo.asset->url}`
+      `*[_type == "key_personnel"] | order(order asc, _createdAt asc){_id, name, role, "bio": ${localizedBlocks('bio')}, "photo": photo.asset->url}`
     )
   );
+  return people.length === 0 && process.env.NODE_ENV === 'development' ? devSamplePersonnel() : people;
+};
+
+export type CorporateDownload = { _id: string; title: Localized; description: Localized; url: string };
+
+const devSampleDownloads = (): CorporateDownload[] =>
+  [
+    ['Corporate profile', 'PDF, 2 MB'],
+    ['Public experience record', 'PDF, 1 MB'],
+  ].map(([title, description], i) => ({
+    _id: `dev-sample-download-${i + 1}`,
+    title: { en: title },
+    description: { en: description },
+    url: `data:text/plain,${encodeURIComponent(`Sample ${title}`)}`,
+  }));
+
+export const getCorporateDownloads = async () => {
+  const files = await listOrEmpty('corporate downloads', () =>
+    sanityFetch<CorporateDownload[]>(
+      `*[_type == "corporate_download" && defined(file.asset)] | order(order asc, _createdAt asc){_id, title, description, "url": file.asset->url + "?dl="}`
+    )
+  );
+  return files.length === 0 && process.env.NODE_ENV === 'development' ? devSampleDownloads() : files;
+};
 
 export type Equipment = {
   _id: string;

@@ -12,13 +12,7 @@ import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 function AboutUsContent({ lang, siteText, image }: { lang: string; siteText?: SiteText; image?: string | null }) {
   return (
     <Section id="about-us" contentProps={{ direction: 'column', align: 'center', py: { base: 4, sm: 20 } }}>
-      <Card.Root
-        w="full"
-        maxW="3xl"
-        overflow="hidden"
-        variant="subtle"
-        minH={{ base: 'calc(100dvh - 7rem)', sm: 'auto' }}
-      >
+      <Card.Root w="full" overflow="hidden" variant="subtle" minH={{ base: 'calc(100dvh - 7rem)', sm: 'auto' }}>
         {image && (
           <Box position="relative" aspectRatio="2/1" bg="bg.emphasized" flexShrink={0}>
             <Image src={image} alt="" fill sizes="(min-width: 48em) 768px, 100vw" style={{ objectFit: 'cover' }} />

@@ -22,7 +22,7 @@ export function CapabilityCard({
         )}
       </Box>
       <Card.Body gap="3">
-        <Card.Title asChild fontSize={{ base: 'xl', '2xl': '2xl' }} fontWeight="semibold">
+        <Card.Title asChild fontSize={{ base: 'xl', '2xl': '2xl' }} fontWeight="medium">
           <h3>{capability.title}</h3>
         </Card.Title>
         <Box color="fg.muted">{capability.content}</Box>

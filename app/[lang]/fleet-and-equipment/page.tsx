@@ -1,4 +1,4 @@
-import { Flex, Text } from '@chakra-ui/react';
+import { Flex, Skeleton, Stack, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
@@ -15,6 +15,31 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/fleet-and-
   const { lang } = await params;
   const siteText = await getSiteText();
   return pageMetadata({ lang, path: '/fleet-and-equipment', title: t(siteText, 'fleet_heading', lang) });
+}
+
+function FleetGallerySkeleton() {
+  return (
+    <Flex mt="8" justify="center">
+      <Stack w="full" maxW="4xl" gap="3">
+        <Skeleton aspectRatio="wide" rounded="xl" />
+        <Flex gap="2" justify="center">
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} w="16" aspectRatio="wide" rounded="md" />
+          ))}
+        </Flex>
+      </Stack>
+    </Flex>
+  );
+}
+
+function SalesTableSkeleton() {
+  return (
+    <Stack mt="6" gap="3">
+      {Array.from({ length: 5 }, (_, i) => (
+        <Skeleton key={i} h="12" rounded="md" />
+      ))}
+    </Stack>
+  );
 }
 
 async function FleetGallery({ params }: { params: Promise<{ lang: string }> }) {
@@ -92,7 +117,7 @@ export default function FleetPage({ params }: PageProps<'/[lang]/fleet-and-equip
           headingKey="fleet_our_fleet_heading"
           descriptionKey="fleet_our_fleet_description"
         >
-          <Suspense>
+          <Suspense fallback={<FleetGallerySkeleton />}>
             <FleetGallery params={params} />
           </Suspense>
         </InfoSection>
@@ -102,7 +127,7 @@ export default function FleetPage({ params }: PageProps<'/[lang]/fleet-and-equip
           headingKey="fleet_equipment_sales_heading"
           descriptionKey="fleet_equipment_sales_description"
         >
-          <Suspense>
+          <Suspense fallback={<SalesTableSkeleton />}>
             <SalesTable params={params} />
           </Suspense>
         </InfoSection>

@@ -22,7 +22,7 @@ export async function InfoSection({
   const siteText = await getSiteText();
   return (
     <Section id={id} reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
-      <SectionHeading href={`#${id}`} fontSize={{ base: '2xl', lg: '4xl' }}>
+      <SectionHeading href={`#${id}`} fontSize={{ base: '2xl', lg: '4xl' }} fontWeight="medium">
         {t(siteText, headingKey, lang)}
       </SectionHeading>
       <Text mt="4" fontSize={{ base: 'md', md: 'lg' }} color="fg.muted" maxW="4xl" whiteSpace="pre-line">

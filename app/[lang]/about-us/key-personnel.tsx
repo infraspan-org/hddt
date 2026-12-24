@@ -1,10 +1,9 @@
-import { Box, Card, Text } from '@chakra-ui/react';
-import Image from 'next/image';
+import { Avatar, Box, Card, Text } from '@chakra-ui/react';
 
 import { CardCarousel } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
 
-export type PersonnelCard = { id: string; name: string; role: string; bio: string; photo: string | null };
+export type PersonnelCard = { id: string; name: string; role: string; bio: React.ReactNode; photo: string | null };
 
 export function KeyPersonnelCarousel({
   people,
@@ -14,35 +13,21 @@ export function KeyPersonnelCarousel({
   labels: { previous: string; next: string };
 }) {
   return (
-    <CardCarousel labels={labels} arrowsMobileOnly>
-      {people.map((person, index) => (
+    <CardCarousel labels={labels} hideArrowsFrom={people.length <= 3 ? 'lg' : undefined}>
+      {people.map((person) => (
         <Card.Root key={person.id} variant="subtle" overflow="hidden" {...carouselItemProps}>
-          <Box position="relative" aspectRatio="wide" bg="bg.emphasized">
-            {person.photo && (
-              <Image
-                src={person.photo}
-                alt=""
-                fill
-                sizes="(min-width: 62em) 33vw, (min-width: 48em) 50vw, 75vw"
-                style={{ objectFit: 'cover' }}
-              />
-            )}
-          </Box>
-          <Card.Body gap="3">
-            <Box fontSize="xs" fontWeight="bold">
-              {index + 1}
-            </Box>
+          <Card.Body gap="3" alignItems="center" textAlign="center">
+            <Avatar.Root boxSize={{ base: '40', md: '48' }} fontSize="5xl" mb="2">
+              <Avatar.Fallback name={person.name} />
+              {person.photo && <Avatar.Image src={person.photo} alt={person.name} />}
+            </Avatar.Root>
             <Card.Title asChild fontSize={{ base: 'xl', xl: '2xl' }} fontWeight="bold">
               <h3>{person.name}</h3>
             </Card.Title>
             <Text fontSize="sm" fontWeight="bold" color="secondary.fg">
               {person.role}
             </Text>
-            {person.bio && (
-              <Text fontSize="md" whiteSpace="pre-line">
-                {person.bio}
-              </Text>
-            )}
+            {person.bio && <Box textAlign="start">{person.bio}</Box>}
           </Card.Body>
         </Card.Root>
       ))}

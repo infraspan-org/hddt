@@ -1,6 +1,5 @@
-import { Grid, Link as ChakraLink, Table, Text } from '@chakra-ui/react';
+import { Grid, Skeleton } from '@chakra-ui/react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { Section } from '@/components/section';
@@ -12,79 +11,90 @@ import { getProjects, getProjectsPageFeatured } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../page-header';
 import { ProjectCard } from '../project-card';
+import { ProjectsGrid, ProjectsGridSkeleton } from './projects-grid';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>): Promise<Metadata> {
   const { lang } = await params;
   return fixedPageMetadata(lang, 'projects', '/projects', { headingKey: 'projects_heading', title: 'Projects' });
 }
 
-async function ProjectLists({ params }: Pick<PageProps<'/[lang]/projects'>, 'params'>) {
+type Params = Pick<PageProps<'/[lang]/projects'>, 'params'>;
+
+const featuredColumns = { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' };
+
+async function FeaturedProjects({ params }: Params) {
   const { lang } = await params;
-  const [siteText, featured, projects] = await Promise.all([getSiteText(), getProjectsPageFeatured(), getProjects()]);
-  const columns = [
-    'projects_label_crossing_id',
-    'projects_label_year',
-    'projects_label_country',
-    'projects_label_project',
-    'projects_label_pipe_duct',
-    'projects_label_length',
-    'projects_label_ground_conditions',
-  ] as const;
+  const [siteText, featured] = await Promise.all([getSiteText(), getProjectsPageFeatured()]);
+  if (featured.length === 0) return null;
+  return (
+    <Grid gap="6" templateColumns={featuredColumns}>
+      {featured.map((project) => (
+        <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
+      ))}
+    </Grid>
+  );
+}
+
+async function AllProjects({ params }: Params) {
+  const { lang } = await params;
+  const [siteText, projects] = await Promise.all([getSiteText(), getProjects()]);
+
+  const countries = [...new Set(projects.map((project) => project.country).filter((code) => !!code))]
+    .map((code) => ({ value: code!, label: countryName(code, lang) }))
+    .sort((a, b) => a.label.localeCompare(b.label, lang));
+  const grounds = [...new Set(projects.flatMap((project) => project.ground_conditions ?? []))].sort((a, b) =>
+    a.localeCompare(b, lang)
+  );
 
   return (
-    <>
-      <Section id="featured-projects" reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
-        <SectionHeading href="#featured-projects" fontSize={{ base: '2xl', lg: '3xl' }} mb="6">
-          {t(siteText, 'projects_featured_heading', lang)}
-        </SectionHeading>
-        <Grid gap="6" templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}>
-          {featured.map((project) => (
-            <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
-          ))}
-        </Grid>
-      </Section>
-      <Section id="all-projects" reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
-        <SectionHeading href="#all-projects" fontSize={{ base: '2xl', lg: '3xl' }} mb="6">
-          {t(siteText, 'projects_all_heading', lang)}
-        </SectionHeading>
-        {projects.length === 0 ? (
-          <Text>{t(siteText, 'projects_empty', lang)}</Text>
-        ) : (
-          <Table.ScrollArea borderWidth="1px" rounded="md">
-            <Table.Root size="sm" interactive>
-              <Table.Header>
-                <Table.Row>
-                  {columns.map((key) => (
-                    <Table.ColumnHeader key={key} whiteSpace="nowrap">
-                      {t(siteText, key, lang)}
-                    </Table.ColumnHeader>
-                  ))}
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {projects.map((project) => (
-                  <Table.Row key={project._id}>
-                    <Table.Cell whiteSpace="nowrap">{project.crossing_id}</Table.Cell>
-                    <Table.Cell>{project.year}</Table.Cell>
-                    <Table.Cell>{project.country && countryName(project.country, lang)}</Table.Cell>
-                    <Table.Cell fontWeight="bold">
-                      <ChakraLink asChild color="secondary.fg">
-                        <Link href={`/${lang}/projects/${project.slug}`}>{localize(project.title, lang)}</Link>
-                      </ChakraLink>
-                    </Table.Cell>
-                    <Table.Cell>{project.pipe_duct}</Table.Cell>
-                    <Table.Cell whiteSpace="nowrap">
-                      {project.length != null && `${project.length.toLocaleString(lang)} m`}
-                    </Table.Cell>
-                    <Table.Cell>{project.ground_conditions?.join(', ')}</Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
-          </Table.ScrollArea>
-        )}
-      </Section>
-    </>
+    <ProjectsGrid
+      items={projects.map((project) => ({
+        id: project._id,
+        card: <ProjectCard project={project} lang={lang} siteText={siteText} />,
+        country: project.country,
+        length: project.length,
+        ground: project.ground_conditions ?? [],
+        search: [project.crossing_id, localize(project.title, lang), localize(project.summary, lang)]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase(),
+      }))}
+      countries={countries}
+      grounds={grounds}
+      labels={{
+        search: t(siteText, 'projects_filter_search', lang, 'Search'),
+        searchPlaceholder: t(
+          siteText,
+          'projects_filter_search_placeholder',
+          lang,
+          'Title, description or reference ID'
+        ),
+        country: t(siteText, 'projects_label_country', lang),
+        allCountries: t(siteText, 'projects_filter_all', lang, 'All countries'),
+        minLength: t(siteText, 'projects_filter_min_length', lang, 'Minimum length (m)'),
+        ground: t(siteText, 'projects_label_ground_conditions', lang),
+        groundPlaceholder: t(siteText, 'projects_filter_ground_placeholder', lang, 'Any ground'),
+        reset: t(siteText, 'projects_filter_reset', lang, 'Reset filters'),
+        end: t(siteText, 'news_end', lang),
+        backToTop: t(siteText, 'news_back_to_top', lang),
+        empty: t(siteText, 'projects_empty', lang),
+        noMatch: t(siteText, 'projects_no_match', lang, 'No projects match your filters.'),
+      }}
+    />
+  );
+}
+
+async function Heading({
+  params,
+  textKey,
+  id,
+}: Params & { textKey: 'projects_featured_heading' | 'projects_all_heading'; id: string }) {
+  const { lang } = await params;
+  const siteText = await getSiteText();
+  return (
+    <SectionHeading href={`#${id}`} fontSize={{ base: '2xl', lg: '3xl' }} mb="6" fontWeight="medium">
+      {t(siteText, textKey, lang)}
+    </SectionHeading>
   );
 }
 
@@ -96,9 +106,30 @@ export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_projects' }]}
         heading={{ textKey: 'projects_heading' }}
       />
-      <Suspense>
-        <ProjectLists params={props.params} />
-      </Suspense>
+      <Section id="featured-projects" reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
+        <Suspense fallback={<Skeleton h="9" w="64" mb="6" />}>
+          <Heading params={props.params} textKey="projects_featured_heading" id="featured-projects" />
+        </Suspense>
+        <Suspense
+          fallback={
+            <Grid gap="6" templateColumns={featuredColumns}>
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} h="72" rounded="md" />
+              ))}
+            </Grid>
+          }
+        >
+          <FeaturedProjects params={props.params} />
+        </Suspense>
+      </Section>
+      <Section id="all-projects" reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
+        <Suspense fallback={<Skeleton h="9" w="64" mb="6" />}>
+          <Heading params={props.params} textKey="projects_all_heading" id="all-projects" />
+        </Suspense>
+        <Suspense fallback={<ProjectsGridSkeleton />}>
+          <AllProjects params={props.params} />
+        </Suspense>
+      </Section>
     </main>
   );
 }
