@@ -2,13 +2,12 @@
 
 import {
   Box,
+  Button,
   Container,
   Flex,
   HStack,
   Icon,
   IconButton,
-  Link as ChakraLink,
-  Menu,
   Popover,
   Portal,
   RadioCard,
@@ -18,8 +17,8 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { Suspense, useEffect, useRef, useState } from 'react';
-import { LuChevronDown, LuGlobe, LuMoon, LuSun } from 'react-icons/lu';
+import { Suspense, useState } from 'react';
+import { LuGlobe, LuMoon, LuPhone, LuSun } from 'react-icons/lu';
 import { navigateToLocale } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
 import { MobileMenu } from './mobile-menu';
@@ -45,6 +44,7 @@ export type SettingsData = {
 };
 
 const NAV_HEIGHT = '20';
+const CONTACT_KEY = 'nav_contact_us';
 
 // usePathname() needs request data, so it lives inside its own Suspense boundary.
 // The fallback renders the same bar, which keeps prerendering static.
@@ -61,19 +61,9 @@ function NavBarWithPathname(props: NavBarProps) {
 }
 
 function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathname: string }) {
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Close both overlays whenever the viewport crosses the desktop/mobile breakpoint
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 80em)');
-    const reset = () => {
-      setOpenMenu(null);
-      setMobileOpen(false);
-    };
-    mq.addEventListener('change', reset);
-    return () => mq.removeEventListener('change', reset);
-  }, []);
+  const contact = entries.find((entry) => entry.key === CONTACT_KEY);
+  const menuEntries = entries.filter((entry) => entry.key !== CONTACT_KEY);
 
   return (
     <>
@@ -95,108 +85,30 @@ function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathn
       >
         <Container maxW="none" h="full" px="0">
           <Flex flex="1" h="full" align="center" justify="space-between" gap={4} mx="6">
-            <LogoLink href={home.href} label={home.label} alignSelf="center" maxW={{ base: '50%', xl: 'full' }} />
-            <HStack as="nav" aria-label="Main" display={{ base: 'none', xl: 'flex' }} gap={{ xl: 4, '2xl': 7 }}>
-              {entries.map((entry) =>
-                entry.items ? (
-                  <NavDropdown
-                    key={entry.key}
-                    entry={entry}
-                    open={openMenu === entry.key}
-                    onOpenChange={(open) => setOpenMenu(open ? entry.key : null)}
-                  />
-                ) : (
-                  <NavLink key={entry.key} href={entry.href ?? '#'}>
-                    {entry.label}
-                  </NavLink>
-                )
+            <LogoLink href={home.href} label={home.label} alignSelf="center" maxW="50%" />
+            <HStack gap={2}>
+              {contact && (
+                <Button asChild display={{ base: 'none', md: 'inline-flex' }} size="sm" colorPalette="secondary">
+                  <Link href={contact.href ?? '#'}>
+                    <LuPhone />
+                    {contact.label}
+                  </Link>
+                </Button>
               )}
+              <MobileMenu
+                open={mobileOpen}
+                setOpen={setMobileOpen}
+                home={home}
+                entries={menuEntries}
+                contact={contact}
+              />
               <SettingsMenu settings={settings} pathname={pathname} />
-            </HStack>
-            <HStack display={{ base: 'flex', xl: 'none' }} gap={3}>
-              <SettingsMenu settings={settings} pathname={pathname} />
-              <MobileMenu open={mobileOpen} setOpen={setMobileOpen} home={home} entries={entries} />
             </HStack>
           </Flex>
         </Container>
       </Box>
       <Box h={NAV_HEIGHT} aria-hidden />
     </>
-  );
-}
-
-function NavDropdown({
-  entry,
-  open,
-  onOpenChange,
-}: {
-  entry: NavEntryData;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // Hover opens the menu; a short delay on leaving lets the pointer cross the gap to the portaled content
-  const hoverOpen = () => {
-    clearTimeout(timer.current);
-    onOpenChange(true);
-  };
-  const hoverClose = () => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => onOpenChange(false), 120);
-  };
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  return (
-    <Menu.Root open={open} onOpenChange={(e) => onOpenChange(e.open)} positioning={{ placement: 'bottom-start' }}>
-      <Menu.Trigger asChild>
-        <ChakraLink
-          as="button"
-          color="fg"
-          cursor="pointer"
-          fontSize="md"
-          whiteSpace="nowrap"
-          _hover={{ textDecoration: 'underline' }}
-          onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen()}
-          onPointerLeave={(e) => e.pointerType === 'mouse' && hoverClose()}
-        >
-          <HStack as="span" gap={1}>
-            {entry.label}
-            <Icon
-              size="sm"
-              transition="transform 0.2s"
-              transform={open ? 'rotate(180deg)' : 'none'}
-              _motionReduce={{ transition: 'none' }}
-            >
-              <LuChevronDown />
-            </Icon>
-          </HStack>
-        </ChakraLink>
-      </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content
-            onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen()}
-            onPointerLeave={(e) => e.pointerType === 'mouse' && hoverClose()}
-          >
-            {entry.items?.map(({ key, href, label }) => (
-              <Menu.Item key={key} value={key} asChild cursor="pointer" minH="11">
-                <Link href={href}>{label}</Link>
-              </Menu.Item>
-            ))}
-          </Menu.Content>
-        </Menu.Positioner>
-      </Portal>
-    </Menu.Root>
-  );
-}
-
-function NavLink({ href, onClick, children }: { href: string; onClick?: () => void; children: React.ReactNode }) {
-  return (
-    <ChakraLink asChild color="fg" whiteSpace="nowrap" _hover={{ textDecoration: 'underline' }}>
-      <Link href={href} onClick={onClick}>
-        {children}
-      </Link>
-    </ChakraLink>
   );
 }
 

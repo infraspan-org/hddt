@@ -48,11 +48,13 @@ const menuButtonProps = {
 export function MobileMenu({
   home,
   entries,
+  contact,
   open,
   setOpen,
 }: {
   home: NavLinkData;
   entries: NavEntryData[];
+  contact?: NavEntryData;
   open: boolean;
   setOpen: (open: boolean) => void;
 }) {
@@ -66,11 +68,14 @@ export function MobileMenu({
   const close = () => changeOpen(false);
 
   return (
-    <Drawer.Root open={open} onOpenChange={(e) => changeOpen(e.open)} size="full" placement="end">
+    <Drawer.Root open={open} onOpenChange={(e) => changeOpen(e.open)} size="full" placement="bottom">
       <Drawer.Trigger asChild>
-        <IconButton variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Menu">
+        <Button variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Menu" px={{ base: 0, sm: 3 }}>
           <LuMenu />
-        </IconButton>
+          <Box as="span" display={{ base: 'none', sm: 'inline' }}>
+            Menu
+          </Box>
+        </Button>
       </Drawer.Trigger>
       <Portal>
         <Drawer.Backdrop />
@@ -164,6 +169,16 @@ export function MobileMenu({
                 </Stack>
               </Flex>
             </Drawer.Body>
+            {contact && (
+              <Drawer.Footer display={{ base: 'flex', md: 'none' }} px={5} pb={6}>
+                <Button asChild size="lg" colorPalette="secondary" w="full">
+                  <Link href={contact.href ?? '#'} onClick={close}>
+                    <LuPhone />
+                    {contact.label}
+                  </Link>
+                </Button>
+              </Drawer.Footer>
+            )}
           </Drawer.Content>
         </Drawer.Positioner>
       </Portal>
