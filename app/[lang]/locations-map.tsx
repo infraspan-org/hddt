@@ -154,7 +154,7 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                     alt=""
                     fill
                     sizes="(min-width: 62em) 33vw, (min-width: 48em) 50vw, 75vw"
-                    style={{ objectFit: 'cover' }}
+                    style={{ objectFit: 'contain' }}
                   />
                 )}
               </Box>
