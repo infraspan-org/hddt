@@ -69,6 +69,7 @@ function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathn
     <>
       <Box
         as="header"
+        className="site-header"
         position="fixed"
         top={0}
         insetX={0}

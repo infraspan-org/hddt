@@ -23,15 +23,31 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
     <main>
       <Hero lang={lang} />
       <AboutUs lang={lang} />
-      <StatsSection lang={lang} />
-      <Locations lang={lang} />
-      <CapabilitiesSection lang={lang} />
-      <ProjectsSection lang={lang} />
+      <div className="defer-section">
+        <StatsSection lang={lang} />
+      </div>
+      <div className="defer-section">
+        <Locations lang={lang} />
+      </div>
+      <div className="defer-section">
+        <CapabilitiesSection lang={lang} />
+      </div>
+      <div className="defer-section">
+        <ProjectsSection lang={lang} />
+      </div>
       {/* <MobiliseSection lang={lang} /> */}
-      <NewsSection lang={lang} />
-      <FleetSection lang={lang} />
-      <CareersSection lang={lang} />
-      <ContactUsSection lang={lang} />
+      <div className="defer-section">
+        <NewsSection lang={lang} />
+      </div>
+      <div className="defer-section">
+        <FleetSection lang={lang} />
+      </div>
+      <div className="defer-section">
+        <CareersSection lang={lang} />
+      </div>
+      <div className="defer-section">
+        <ContactUsSection lang={lang} />
+      </div>
     </main>
   );
 }
