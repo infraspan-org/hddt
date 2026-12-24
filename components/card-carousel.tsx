@@ -68,13 +68,12 @@ export function CardCarousel({
     el.scrollTo({ left: target?.offsetLeft ?? 0, behavior: 'smooth' });
   }, []);
 
-  // Large screens only, and never for visitors who prefer reduced motion. Stops for good at the first arrow click.
+  // Never for visitors who prefer reduced motion. Stops for good at the first arrow click or swipe.
   useEffect(() => {
     if (!autoScroll || interacted) return;
-    const largeScreen = window.matchMedia('(min-width: 48em)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const timer = setInterval(() => {
-      if (largeScreen.matches && !reducedMotion.matches) move(1);
+      if (!reducedMotion.matches) move(1);
     }, AUTO_SCROLL_MS);
     return () => clearInterval(timer);
   }, [autoScroll, interacted, move]);
@@ -97,6 +96,7 @@ export function CardCarousel({
       <Flex
         ref={track}
         onScroll={onScroll}
+        onTouchStart={() => setInteracted(true)}
         position="relative"
         gap={GAP}
         overflowX="auto"

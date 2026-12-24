@@ -29,14 +29,24 @@ export function ProjectCard({
           asChild
           color="fg"
           fontSize={large ? { base: '2xl', '2xl': '3xl' } : { base: 'xl', '2xl': '2xl' }}
-          fontWeight="bold"
+          fontWeight="medium"
         >
           <h3>{localize(project.title, lang)}</h3>
         </Card.Description>
         {summary && <Text color="fg.muted">{summary}</Text>}
-        {project.length != null && (
-          <Text fontSize={{ base: 'lg', '2xl': 'xl' }} fontWeight="semibold">
-            {project.length.toLocaleString(lang)} m
+        {(project.length != null || project.pipe_duct) && (
+          <Text fontSize={{ base: 'lg', '2xl': 'xl' }}>
+            {project.length != null && (
+              <Text as="span" fontWeight="semibold">
+                {project.length.toLocaleString(lang)} m
+              </Text>
+            )}
+            {project.length != null && project.pipe_duct && ', '}
+            {project.pipe_duct && (
+              <Text as="span" fontWeight="light">
+                {project.pipe_duct}
+              </Text>
+            )}
           </Text>
         )}
         {!!project.ground_conditions?.length && (

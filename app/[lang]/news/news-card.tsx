@@ -27,11 +27,12 @@ export function NewsCard({
         {item.image && <Image src={item.image} alt="" fill sizes={imageSizes} style={{ objectFit: 'cover' }} />}
       </Box>
       <Card.Body pt="4.5" gap="0">
+        {/* stackMeta puts the date above the badge on phones only */}
         <Flex
-          direction={stackMeta ? 'column' : 'row'}
-          justify={stackMeta ? 'flex-start' : 'space-between'}
-          align={stackMeta ? 'flex-start' : 'center'}
-          gap={stackMeta ? '2' : undefined}
+          direction={stackMeta ? { base: 'column', md: 'row' } : 'row'}
+          justify={stackMeta ? { base: 'flex-start', md: 'space-between' } : 'space-between'}
+          align={stackMeta ? { base: 'flex-start', md: 'center' } : 'center'}
+          gap={stackMeta ? { base: '2', md: '0' } : undefined}
           mb="2.5"
         >
           <Text fontSize="xs" fontWeight="bold" textTransform="uppercase" color="fg.muted">
@@ -39,7 +40,7 @@ export function NewsCard({
           </Text>
           {item.categoryLabel && <Badge colorPalette={item.categoryColor}>{item.categoryLabel}</Badge>}
         </Flex>
-        <Card.Title asChild fontSize="2xl" fontWeight="bold" mb="4" color="fg">
+        <Card.Title asChild fontSize="2xl" fontWeight="medium" mb="4" color="fg">
           <h3>{item.title}</h3>
         </Card.Title>
         {/* Auto margin pushes the link to the card's bottom, so links line up across a row */}

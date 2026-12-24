@@ -10,6 +10,7 @@ import {
   Link as ChakraLink,
   Portal,
   Text,
+  Stack,
 } from '@chakra-ui/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -204,10 +205,17 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                       )}
                       {selected.project && (
                         <Flex direction="column" gap="2">
-                          <Text fontSize="xs" fontWeight="bold" textTransform="uppercase" letterSpacing="widest">
+                          <Text
+                            fontSize="xs"
+                            fontWeight="bold"
+                            textTransform="uppercase"
+                            color="fg.muted"
+                            fontFamily="heading"
+                            letterSpacing="-.045em"
+                          >
                             {withCountry(labels.project)}
                           </Text>
-                          <ChakraLink asChild fontSize="lg" fontWeight="bold" color="fg">
+                          <ChakraLink asChild fontSize="xl" fontWeight="medium" color="fg">
                             <Link href={selected.project.href}>{selected.project.title}</Link>
                           </ChakraLink>
                           {selected.project.summary && (
@@ -215,10 +223,10 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                               {selected.project.summary}
                             </Text>
                           )}
-                          <Box mt="5">
+                          <Stack mt="5" gap="5">
                             <DialogLink href={selected.project.href}>{withCountry(labels.projectLink)}</DialogLink>
-                          </Box>
-                          <DialogLink href={selected.project.allHref}>{withCountry(labels.allProjects)}</DialogLink>
+                            <DialogLink href={selected.project.allHref}>{withCountry(labels.allProjects)}</DialogLink>
+                          </Stack>
                         </Flex>
                       )}
                     </Flex>

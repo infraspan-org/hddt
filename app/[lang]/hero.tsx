@@ -4,9 +4,13 @@ import { Suspense } from 'react';
 import { LuArrowDown, LuTruck } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
+import { sampleImage } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
 function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
+  // `next dev` doesn't load site text from Sanity, so show a placeholder there
+  const heroImage =
+    siteText?.hero_image?.url ?? (process.env.NODE_ENV === 'development' ? sampleImage('#0f766e', '#1e3a8a') : null);
   return (
     <Section
       id="home"
@@ -21,9 +25,9 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
     >
       <Box flex="1" position="relative" minH="48">
         <Box position="absolute" inset="0" overflow="hidden" borderRadius="md">
-          {siteText?.hero_image?.url && (
+          {heroImage && (
             <Image
-              src={siteText.hero_image.url}
+              src={heroImage}
               alt={t(siteText, 'hero_image_alt', lang)}
               fill
               preload
