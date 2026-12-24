@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 import { useEffect, useRef } from 'react';
 
 export type AboutStoryItem = { key: string; title: string; image?: string | null; content: React.ReactNode };

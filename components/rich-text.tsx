@@ -1,6 +1,6 @@
 import { Box, Heading, Link as ChakraLink, List, Stack, Text, type StackProps } from '@chakra-ui/react';
 import { PortableText, type PortableTextBlock, type PortableTextComponents } from 'next-sanity';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 
 // Rich text from Sanity (`localized_blocks`). A plain string (content saved before a field became rich text)
 // is shown as paragraphs split on blank lines.

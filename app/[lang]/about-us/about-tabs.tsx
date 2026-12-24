@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Center, Stack, Tabs } from '@chakra-ui/react';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 
 export type AboutTabItem = { key: string; title: string; image: string | null; content: React.ReactNode };
 

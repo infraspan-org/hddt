@@ -1,5 +1,5 @@
 import { Badge, Box, Card, Flex, Link as ChakraLink, Text, type CardRootProps } from '@chakra-ui/react';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 import Link from 'next/link';
 import { LuLink } from 'react-icons/lu';
 

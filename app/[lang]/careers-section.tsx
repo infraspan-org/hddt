@@ -1,5 +1,5 @@
 import { Box, Button, Flex, Text } from '@chakra-ui/react';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuBriefcase } from 'react-icons/lu';
@@ -18,7 +18,7 @@ function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: Si
         rounded="2xl"
         bg="gray.800"
         color="white"
-        minH={{ base: 'calc(100dvh - 7rem)', sm: '80vh', md: '80' }}
+        minH={{ base: 'calc(100vh - 7rem)', sm: '80vh', md: '80' }}
       >
         {image && <Image src={image} alt="" fill sizes="100vw" style={{ objectFit: 'cover' }} />}
         <Box

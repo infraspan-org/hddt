@@ -1,17 +1,18 @@
 import { Box, Button, Flex, Text } from '@chakra-ui/react';
 import { Suspense } from 'react';
-import { LuArrowDown, LuTruck } from 'react-icons/lu';
+import { LuTruck } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { HeroLogo } from './hero-logo';
+import { HeroProjectsButton } from './hero-projects-button';
 
 function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
   return (
     <Section
       id="home"
       position="relative"
-      minH="calc(100dvh - 5rem)"
+      minH="calc(100svh - 5rem)"
       contentProps={{
         direction: 'column',
         flex: '1',
@@ -38,19 +39,7 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
           {t(siteText, 'hero_subheading', lang)}
         </Text>
         <Flex mt="8" gap="3" direction={{ base: 'column', sm: 'row' }} w={{ base: 'full', sm: 'auto' }}>
-          <Button asChild colorPalette="secondary" size="xl">
-            <a href="#projects">
-              <Box
-                as="span"
-                display="inline-flex"
-                animation="bounce 1.6s infinite"
-                _motionReduce={{ animation: 'none' }}
-              >
-                <LuArrowDown />
-              </Box>
-              {t(siteText, 'hero_projects_button', lang)}
-            </a>
-          </Button>
+          <HeroProjectsButton label={t(siteText, 'hero_projects_button', lang)} />
           <Button asChild variant="ghost" colorPalette="secondary" size="xl">
             <a href="#capabilities">
               <LuTruck />

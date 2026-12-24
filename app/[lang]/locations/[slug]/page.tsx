@@ -1,6 +1,6 @@
 import { Box, Flex, Grid, Heading, Link as ChakraLink, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';

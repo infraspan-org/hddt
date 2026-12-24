@@ -12,7 +12,7 @@ import {
   Text,
   Stack,
 } from '@chakra-ui/react';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { LuArrowRight } from 'react-icons/lu';

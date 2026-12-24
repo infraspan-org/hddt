@@ -1,5 +1,5 @@
 import { Box, Button, Card, Text } from '@chakra-ui/react';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuUser } from 'react-icons/lu';
@@ -14,19 +14,24 @@ function AboutUsContent({ lang, siteText }: { lang: string; siteText?: SiteText 
     siteText?.about_image?.url ?? (process.env.NODE_ENV === 'development' ? sampleImage('#0f766e', '#134e4a') : null);
   return (
     <Section id="about-us" contentProps={{ direction: 'column', align: 'center', py: { base: 4, sm: 20 } }}>
-      <Card.Root w="full" overflow="hidden" variant="subtle" minH={{ base: 'calc(100dvh - 7rem)', sm: 'auto' }}>
+      <Card.Root w="full" overflow="hidden" variant="subtle" minH={{ base: 'calc(100vh - 7rem)', sm: 'auto' }}>
         {image && (
           <Box
             position="relative"
-            flex={{ base: '1', sm: 'none' }}
-            minH="0"
+            flex={{ base: '1 1 0', sm: 'none' }}
+            minH={{ base: '0', sm: 'auto' }}
             aspectRatio={{ sm: '2/1' }}
             bg="bg.emphasized"
           >
-            <Image src={image} alt="" fill sizes="(min-width: 48em) 768px, 100vw" style={{ objectFit: 'cover' }} />
+            <Image src={image} alt="" fill sizes="(min-width: 48em) 768px, 100vw" style={{ objectFit: 'contain' }} />
           </Box>
         )}
-        <Card.Body gap="5" flex="1" justifyContent={{ base: 'center', sm: 'flex-start' }} p={{ base: 6, md: 10 }}>
+        <Card.Body
+          gap="5"
+          flex={{ base: '1 1 0', sm: '1' }}
+          justifyContent={{ base: 'center', sm: 'flex-start' }}
+          p={{ base: 6, md: 10 }}
+        >
           <SectionHeading href="#about-us" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
             {t(siteText, 'about_heading', lang)}
           </SectionHeading>

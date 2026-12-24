@@ -54,7 +54,6 @@ async function FleetGallery({ params }: { params: Promise<{ lang: string }> }) {
       <ImageGallery
         images={images}
         thumbnails
-        autoplay
         labels={{
           gallery: t(siteText, 'nav_fleet_our_fleet', lang),
           previous: t(siteText, 'news_gallery_previous', lang),

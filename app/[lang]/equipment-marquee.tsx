@@ -1,5 +1,5 @@
 import { Box, Flex } from '@chakra-ui/react';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 
 import type { Equipment } from '@/sanity/lib/queries';
 

@@ -29,7 +29,7 @@ export function HeroLogo({ navHeight }: { navHeight: number }) {
       id="hero-logo"
       position="absolute"
       insetX="0"
-      top={`calc(50dvh - 68px - ${navHeight}rem)`}
+      top={`calc(50svh - 68px - ${navHeight}rem)`}
       transform="translateY(-50%)"
       display="flex"
       justifyContent="center"

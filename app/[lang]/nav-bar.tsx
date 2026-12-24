@@ -74,13 +74,11 @@ function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathn
         insetX={0}
         zIndex="sticky"
         h={NAV_HEIGHT}
-        bg={{ base: 'white/95', md: 'white/60', _dark: 'gray.900/90' }}
-        bgGradient="to-b"
-        gradientFrom={{ base: 'white/90', _dark: 'white/12' }}
-        gradientTo={{ base: 'white/40', _dark: 'white/3' }}
-        backdropFilter={{ base: 'none', md: 'auto' }}
-        backdropBlur={{ base: 'md', xl: 'xl' }}
-        backdropSaturate={{ base: '1', xl: '1.8' }}
+        id="site-header"
+        bg={{ base: 'white', _dark: 'gray.900' }}
+        borderBottomWidth="1px"
+        borderColor="border"
+        boxShadow="sm"
         color="fg"
       >
         <Container maxW="none" h="full" px="0">

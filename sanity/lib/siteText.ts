@@ -127,8 +127,8 @@ async function fetchSiteText() {
     ...,
     "about_story": null,
     "about_capabilities": null,
-    "about_image": about_image{ "url": asset->url },
-    "home_careers_image": home_careers_image{ "url": asset->url },
+    "about_image": about_image{ "url": asset->url + coalesce("#" + asset->metadata.lqip, "") },
+    "home_careers_image": home_careers_image{ "url": asset->url + coalesce("#" + asset->metadata.lqip, "") },
     "share_image": share_image{ "url": asset->url }
   }`);
 }

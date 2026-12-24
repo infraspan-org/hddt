@@ -80,7 +80,8 @@ export type AboutPage = {
 const localizedBlocks = (field: string) =>
   `{${languages
     .map(
-      (l) => `"${l.id}": coalesce(${field}.${l.id}[]{..., _type == "image" => {"url": asset->url}}, ${field}.${l.id})`
+      (l) =>
+        `"${l.id}": coalesce(${field}.${l.id}[]{..., _type == "image" => {"url": asset->url + coalesce("#" + asset->metadata.lqip, "")}}, ${field}.${l.id})`
     )
     .join(', ')}}`;
 
@@ -146,8 +147,8 @@ export async function getAboutPage(): Promise<AboutPage | null> {
   try {
     const page = await sanityFetch<AboutPage | null>(
       `*[_id == "site_text"][0]{
-        "tabs": about_story[]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}},
-        "capabilities": about_capabilities[0...3]{_key, title, "image": image.asset->url, "content": ${localizedBlocks('content')}}
+        "tabs": about_story[]{_key, title, "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, ""), "content": ${localizedBlocks('content')}},
+        "capabilities": about_capabilities[0...3]{_key, title, "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, ""), "content": ${localizedBlocks('content')}}
       }`
     );
     return page ?? (process.env.NODE_ENV === 'development' ? devSampleAboutPage() : null);
@@ -247,7 +248,7 @@ export const getNewsList = () =>
       await sanityFetch<NewsSummary[] | null>(
         `*[_type == "news_post" && defined(slug.current)]
         | order(published_at desc)
-        {_id, "slug": slug.current, title, excerpt, published_at, "category": category->{"id": _id, title, color}, "image": main_image.asset->url}`
+        {_id, "slug": slug.current, title, excerpt, published_at, "category": category->{"id": _id, title, color}, "image": main_image.asset->url + coalesce("#" + main_image.asset->metadata.lqip, "")}`
       ),
       () => devSampleNews()
     )
@@ -259,9 +260,9 @@ export const getNewsArticle = async (slug: string) =>
       `*[_type == "news_post" && slug.current == $slug][0]{
         _id, "slug": slug.current, title, excerpt, published_at,
         "category": category->{"id": _id, title, color},
-        "image": main_image.asset->url,
+        "image": main_image.asset->url + coalesce("#" + main_image.asset->metadata.lqip, ""),
         "body": ${localizedBlocks('body')},
-        "gallery": images[defined(asset)]{_key, "url": asset->url, caption}
+        "gallery": images[defined(asset)]{_key, "url": asset->url + coalesce("#" + asset->metadata.lqip, ""), caption}
       }`,
       { slug }
     ),
@@ -276,7 +277,7 @@ export const getNewsForSitemap = () =>
   );
 
 const projectFields = `_id, "slug": slug.current, crossing_id, title, summary, year, country, "operationId": operation._ref, pipe_duct, length,
-  "image": main_image.asset->url,
+  "image": main_image.asset->url + coalesce("#" + main_image.asset->metadata.lqip, ""),
   "ground_conditions": coalesce(ground_conditions, []) + coalesce(ground_conditions_other, [])`;
 
 // In `next dev` only: sample data when Sanity has none
@@ -335,7 +336,7 @@ export const getOperationProjects = (countryId: string) =>
 export const getProject = async (slug: string) => {
   const project = await sanityFetch<Project | null>(
     `*[_type == "project" && slug.current == $slug][0]{${projectFields}, "description": ${localizedBlocks('description')},
-      "gallery": images[defined(asset)]{_key, "url": asset->url, caption}}`,
+      "gallery": images[defined(asset)]{_key, "url": asset->url + coalesce("#" + asset->metadata.lqip, ""), caption}}`,
     { slug }
   );
   if (project || process.env.NODE_ENV !== 'development') return project;
@@ -475,7 +476,7 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 const countryFields = `_id, "slug": slug.current, name, code, "hasPage": has_page != false, "mapX": map_x, "mapY": map_y, "labelAbove": map_label_above,
-  "image": image.asset->url, summary, "content": ${localizedBlocks('content')}`;
+  "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, ""), summary, "content": ${localizedBlocks('content')}`;
 
 // Every country with a marker on the map, including those without a location page
 export const getMapCountries = () =>
@@ -547,7 +548,7 @@ const devSamplePersonnel = (): KeyPerson[] =>
 export const getKeyPersonnel = async () => {
   const people = await listOrEmpty('key personnel', () =>
     sanityFetch<KeyPerson[]>(
-      `*[_type == "key_personnel"] | order(order asc, _createdAt asc){_id, name, role, "bio": ${localizedBlocks('bio')}, "photo": photo.asset->url}`
+      `*[_type == "key_personnel"] | order(order asc, _createdAt asc){_id, name, role, "bio": ${localizedBlocks('bio')}, "photo": photo.asset->url + coalesce("#" + photo.asset->metadata.lqip, "")}`
     )
   );
   return people.length === 0 && process.env.NODE_ENV === 'development' ? devSamplePersonnel() : people;
@@ -616,7 +617,7 @@ const devSampleEquipment = (): Equipment[] =>
 export async function getEquipment(): Promise<Equipment[]> {
   const equipment = await listOrEmpty('equipment', () =>
     sanityFetch<Equipment[]>(
-      `*[_type == "equipment"] | order(order asc, _createdAt asc){_id, name, description, model, year, price, for_sale, featured, "image": image.asset->url, specs[]{_key, label, value}}`
+      `*[_type == "equipment"] | order(order asc, _createdAt asc){_id, name, description, model, year, price, for_sale, featured, "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, ""), specs[]{_key, label, value}}`
     )
   );
   return equipment.length === 0 && process.env.NODE_ENV === 'development' ? devSampleEquipment() : equipment;

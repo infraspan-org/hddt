@@ -6,7 +6,6 @@ import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 import { carouselItemProps } from './card-carousel-item';
 
 const GAP = '4';
-const AUTO_SCROLL_MS = 4000;
 
 // Card-shaped placeholders shown while the cards load
 export function CardCarouselSkeleton({ height = '96' }: { height?: string }) {
@@ -26,19 +25,16 @@ export function CardCarousel({
   labels,
   arrowsMobileOnly = false,
   hideArrowsFrom,
-  autoScroll = false,
 }: {
   children: React.ReactNode;
   labels: { previous: string; next: string };
   arrowsMobileOnly?: boolean;
   // Hides the arrows from this breakpoint up, e.g. 'lg' when all three cards fit on screen
   hideArrowsFrom?: 'md' | 'lg';
-  autoScroll?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
-  const [interacted, setInteracted] = useState(false);
 
   const update = useCallback(() => {
     const el = track.current;
@@ -60,31 +56,12 @@ export function CardCarousel({
     const el = track.current;
     if (!el) return;
     const items = Array.from(el.children) as HTMLElement[];
-    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
-    // Past the last card, going next wraps back to the first (only auto-scroll gets here, as the arrow is disabled)
     const target =
       direction === 1
-        ? atEnd
-          ? undefined
-          : items.find((item) => item.offsetLeft > el.scrollLeft + 1)
+        ? items.find((item) => item.offsetLeft > el.scrollLeft + 1)
         : [...items].reverse().find((item) => item.offsetLeft < el.scrollLeft - 1);
     el.scrollTo({ left: target?.offsetLeft ?? 0, behavior: 'smooth' });
   }, []);
-
-  // Never for visitors who prefer reduced motion. Stops for good at the first arrow click or swipe.
-  useEffect(() => {
-    if (!autoScroll || interacted) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const timer = setInterval(() => {
-      if (!reducedMotion.matches) move(1);
-    }, AUTO_SCROLL_MS);
-    return () => clearInterval(timer);
-  }, [autoScroll, interacted, move]);
-
-  const onArrow = (direction: 1 | -1) => {
-    setInteracted(true);
-    move(direction);
-  };
 
   const frame = useRef(0);
   const onScroll = useCallback(() => {
@@ -99,7 +76,6 @@ export function CardCarousel({
       <Flex
         ref={track}
         onScroll={onScroll}
-        onTouchStart={() => setInteracted(true)}
         position="relative"
         gap={GAP}
         overflowX="auto"
@@ -125,10 +101,10 @@ export function CardCarousel({
               : 'flex'
         }
       >
-        <IconButton aria-label={labels.previous} rounded="full" disabled={!canPrev} onClick={() => onArrow(-1)}>
+        <IconButton aria-label={labels.previous} rounded="full" disabled={!canPrev} onClick={() => move(-1)}>
           <LuArrowLeft />
         </IconButton>
-        <IconButton aria-label={labels.next} rounded="full" disabled={!canNext} onClick={() => onArrow(1)}>
+        <IconButton aria-label={labels.next} rounded="full" disabled={!canNext} onClick={() => move(1)}>
           <LuArrowRight />
         </IconButton>
       </Flex>

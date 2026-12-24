@@ -1,6 +1,6 @@
 import { Badge, Box, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 

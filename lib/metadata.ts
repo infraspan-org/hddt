@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getSiteText, t, type SiteTextKey } from '@/sanity/lib/siteText';
 import { locales, type Locale } from './i18n';
+import { splitImageUrl } from './image';
 import { localeAlternates } from './routes';
 
 export const DEFAULT_SITE_NAME = 'HDDT International';
@@ -11,7 +12,7 @@ const ogLocale = (locale: string) => ogLocales[locale] ?? 'en_US';
 
 // Sanity serves the image cropped to the size Facebook, LINE, LinkedIn, etc. display
 const shareImage = (url: string) => ({
-  url: `${url}?w=1200&h=630&fit=crop&auto=format`,
+  url: `${splitImageUrl(url).url}?w=1200&h=630&fit=crop&auto=format`,
   width: 1200,
   height: 630,
 });

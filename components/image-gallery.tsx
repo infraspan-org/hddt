@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Carousel, CloseButton, Dialog, IconButton, Portal, Text } from '@chakra-ui/react';
-import Image from 'next/image';
+import { CmsImage as Image } from '@/components/cms-image';
 import { useState } from 'react';
 import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 
@@ -10,8 +10,6 @@ type Props = {
   labels: { gallery: string; previous: string; next: string; close: string };
   // Small preview images instead of dots under the carousel
   thumbnails?: boolean;
-  // Slides on its own and loops, but not while the full screen viewer is open
-  autoplay?: boolean;
 };
 
 function ArrowButton({ label, side, children }: { label: string; side: 'prev' | 'next'; children: React.ReactNode }) {
@@ -25,21 +23,13 @@ function ArrowButton({ label, side, children }: { label: string; side: 'prev' | 
   );
 }
 
-export function ImageGallery({ images, labels, thumbnails = false, autoplay = false }: Props) {
+export function ImageGallery({ images, labels, thumbnails = false }: Props) {
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [page, setPage] = useState(0);
 
   return (
     <>
-      <Carousel.Root
-        slideCount={images.length}
-        position="relative"
-        w="full"
-        maxW="4xl"
-        aria-label={labels.gallery}
-        loop={autoplay}
-        autoplay={autoplay && lightbox === null}
-      >
+      <Carousel.Root slideCount={images.length} position="relative" w="full" maxW="4xl" aria-label={labels.gallery}>
         <Carousel.ItemGroup>
           {images.map((image, index) => (
             <Carousel.Item key={image.key} index={index} asChild>

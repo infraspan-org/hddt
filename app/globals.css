@@ -1,7 +1,6 @@
 /* Resets, colours and fonts come from Chakra (see /theme). */
 html {
   max-width: 100%;
-  overflow-x: clip;
 }
 
 /* `clip` rather than `hidden`, so the body doesn't become a scroll container and break position: sticky */
@@ -29,6 +28,8 @@ html[data-locale-redirect] #locale-redirect-screen {
   display: flex;
   width: max-content;
   animation: marquee-left 120s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 .marquee-track[data-direction='right'] {
   animation-name: marquee-right;
@@ -70,8 +71,13 @@ body:has(#hero-logo:not([data-away])) #nav-logo {
   }
 }
 
-/* Lets the browser skip rendering and animating sections that are far off-screen */
-.defer-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 800px;
+/* Border and shadow appear once the navbar logo has slid in */
+#site-header {
+  transition:
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+body:has(#hero-logo:not([data-away])) #site-header {
+  border-color: transparent;
+  box-shadow: none;
 }
