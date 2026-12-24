@@ -93,7 +93,7 @@ export function MobileMenu({
                 <Stack
                   as="nav"
                   aria-label="Main"
-                  gap={1}
+                  gap={3}
                   px={5}
                   w={{ base: '50%', sm: '80' }}
                   flexShrink={0}
