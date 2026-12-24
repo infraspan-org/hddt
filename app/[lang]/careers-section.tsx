@@ -18,16 +18,16 @@ function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: Si
         rounded="2xl"
         bg="gray.800"
         color="white"
-        minH={{ base: '96', md: '80' }}
+        minH={{ base: '80dvh', md: '80' }}
       >
         {image && <Image src={image} alt="" fill sizes="100vw" style={{ objectFit: 'cover' }} />}
         <Box
           position="absolute"
           inset="0"
           bgGradient={{ base: 'to-b', md: 'to-r' }}
-          gradientFrom="blackAlpha.900"
-          gradientVia="blackAlpha.800"
-          gradientTo="blackAlpha.500"
+          gradientFrom="blackAlpha.800"
+          gradientVia="blackAlpha.700"
+          gradientTo="blackAlpha.400"
         />
         <Flex
           position="relative"
@@ -51,7 +51,7 @@ function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: Si
             {t(siteText, 'home_careers_card_heading', lang)}
           </SectionHeading>
           <Text fontSize={{ base: 'md', md: 'lg' }}>{t(siteText, 'home_careers_card_subtext', lang)}</Text>
-          <Button asChild colorPalette="secondary" size="lg" mt="4">
+          <Button asChild colorPalette="accent" size="lg" mt="4">
             <Link href={`/${lang}/careers`}>
               <LuBriefcase />
               {t(siteText, 'home_careers_button', lang)}
