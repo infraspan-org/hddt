@@ -197,7 +197,7 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                       {selected.page && (
                         <Flex direction="column" gap="3">
                           {selected.page.summary && <Text color="fg.muted">{selected.page.summary}</Text>}
-                          <Box mt="5">
+                          <Box mt="3">
                             <DialogLink href={selected.page.href}>{withCountry(labels.visit)}</DialogLink>
                           </Box>
                         </Flex>
