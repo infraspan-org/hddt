@@ -18,15 +18,22 @@ export function NewsCard({
   item,
   cardLink,
   imageSizes,
+  stackMeta = false,
   ...props
-}: { item: NewsGridItem; cardLink: string; imageSizes: string } & CardRootProps) {
+}: { item: NewsGridItem; cardLink: string; imageSizes: string; stackMeta?: boolean } & CardRootProps) {
   return (
     <Card.Root className="group" position="relative" overflow="hidden" variant="subtle" {...props}>
       <Box position="relative" aspectRatio="wide" bg="bg.muted">
         {item.image && <Image src={item.image} alt="" fill sizes={imageSizes} style={{ objectFit: 'cover' }} />}
       </Box>
       <Card.Body pt="4.5" gap="0">
-        <Flex justify="space-between" align="center" mb="2.5">
+        <Flex
+          direction={stackMeta ? 'column' : 'row'}
+          justify={stackMeta ? 'flex-start' : 'space-between'}
+          align={stackMeta ? 'flex-start' : 'center'}
+          gap={stackMeta ? '2' : undefined}
+          mb="2.5"
+        >
           <Text fontSize="xs" fontWeight="bold" textTransform="uppercase">
             {item.date}
           </Text>

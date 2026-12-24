@@ -56,18 +56,20 @@ function PageHeaderContent({
   return (
     <Section id="page-header" reveal={false} contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
       <Breadcrumb.Root pt="9" pb="7">
-        <Breadcrumb.List>
+        <Breadcrumb.List flexWrap="nowrap" gap={{ base: '1.5', sm: '2' }}>
           {crumbs.map((crumb, index) => {
             const label = text(siteText, lang, crumb);
             const icon = 'textKey' in crumb ? crumbIcons[crumb.textKey] : undefined;
             const isLast = index === crumbs.length - 1;
             return (
               <Fragment key={index}>
-                <Breadcrumb.Item>
+                <Breadcrumb.Item minW="0" flexShrink={isLast ? 1 : 0}>
                   {isLast || !crumb.href ? (
-                    <Breadcrumb.CurrentLink display="inline-flex" alignItems="center" gap="1.5">
+                    <Breadcrumb.CurrentLink display="inline-flex" alignItems="center" gap="1.5" minW="0">
                       {icon}
-                      {label}
+                      <Box as="span" truncate>
+                        {label}
+                      </Box>
                     </Breadcrumb.CurrentLink>
                   ) : (
                     <Breadcrumb.Link
@@ -76,6 +78,7 @@ function PageHeaderContent({
                       display="inline-flex"
                       alignItems="center"
                       gap="1.5"
+                      whiteSpace="nowrap"
                     >
                       <Link href={`/${lang}${crumb.href === '/' ? '' : crumb.href}`}>
                         {icon}
@@ -84,7 +87,7 @@ function PageHeaderContent({
                     </Breadcrumb.Link>
                   )}
                 </Breadcrumb.Item>
-                {!isLast && <Breadcrumb.Separator>/</Breadcrumb.Separator>}
+                {!isLast && <Breadcrumb.Separator flexShrink={0}>/</Breadcrumb.Separator>}
               </Fragment>
             );
           })}

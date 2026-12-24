@@ -55,6 +55,7 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?
                 key={item.id}
                 item={item}
                 variant="subtle"
+                stackMeta
                 cardLink={t(siteText, 'news_card_link', lang)}
                 imageSizes="(min-width: 62em) 33vw, (min-width: 48em) 50vw, 75vw"
                 {...carouselItemProps}

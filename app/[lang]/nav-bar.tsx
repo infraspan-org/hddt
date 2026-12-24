@@ -22,7 +22,20 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useEffect, useState } from 'react';
-import { LuGlobe, LuChevronDown, LuMenu, LuMoon, LuPhone, LuSun, LuX } from 'react-icons/lu';
+import {
+  LuChevronDown,
+  LuGlobe,
+  LuHardHat,
+  LuHouse,
+  LuMapPin,
+  LuMenu,
+  LuMoon,
+  LuNewspaper,
+  LuPhone,
+  LuSun,
+  LuUser,
+  LuX,
+} from 'react-icons/lu';
 import { navigateToLocale } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
 
@@ -47,6 +60,12 @@ export type SettingsData = {
 };
 
 const NAV_HEIGHT = '20';
+
+const linkIcons: Record<string, React.ReactNode> = {
+  nav_about_us: <LuUser />,
+  nav_projects: <LuHardHat />,
+  nav_news: <LuNewspaper />,
+};
 
 // usePathname() needs request data, so it lives inside its own Suspense boundary.
 // The fallback renders the same bar with no active link, which keeps prerendering static.
@@ -162,6 +181,7 @@ function NavBarView({ home, links, locations, contact, settings, pathname }: Nav
                 contact={contact}
                 isActive={isActive}
                 activeStyle={activeStyle}
+                home={home}
               />
             </HStack>
           </Flex>
@@ -335,6 +355,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
 }
 
 function MobileMenu({
+  home,
   links,
   locations,
   contact,
@@ -342,7 +363,7 @@ function MobileMenu({
   setOpen,
   isActive,
   activeStyle,
-}: Omit<NavBarProps, 'home' | 'settings'> & {
+}: Omit<NavBarProps, 'settings'> & {
   open: boolean;
   setOpen: (open: boolean) => void;
   isActive: (href: string) => boolean;
@@ -370,8 +391,11 @@ function MobileMenu({
             </Drawer.Header>
             <Drawer.Body display="flex" flexDirection="column" px={5} pt={3} pb={6}>
               <Stack as="nav" aria-label="Main" gap={2} flex="1">
+                <MobileNavLink href={home.href} active={isActive(home.href)} onClick={close} icon={<LuHouse />}>
+                  {home.label}
+                </MobileNavLink>
                 {links.map(({ key, href, label }) => (
-                  <MobileNavLink key={key} href={href} active={isActive(href)} onClick={close}>
+                  <MobileNavLink key={key} href={href} active={isActive(href)} onClick={close} icon={linkIcons[key]}>
                     {label}
                   </MobileNavLink>
                 ))}
@@ -389,6 +413,7 @@ function MobileMenu({
                       fontWeight="normal"
                       _hover={{ textDecoration: 'underline' }}
                     >
+                      <LuMapPin />
                       {locations.label}
                       <Accordion.ItemIndicator>
                         <LuChevronDown />
@@ -420,17 +445,21 @@ function MobileNavLink({
   href,
   active,
   onClick,
+  icon,
   children,
 }: {
   href: string;
   active: boolean;
   onClick?: () => void;
+  icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <ChakraLink
       asChild
-      display="block"
+      display="flex"
+      alignItems="center"
+      gap={2}
       px={3}
       py={2}
       fontSize="md"
@@ -440,6 +469,7 @@ function MobileNavLink({
       _hover={{ textDecoration: 'underline' }}
     >
       <Link href={href} aria-current={active ? 'page' : undefined} onClick={onClick}>
+        {icon}
         {children}
       </Link>
     </ChakraLink>
