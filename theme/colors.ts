@@ -43,18 +43,3 @@ export const accent = {
   900: '#6e0000',
   950: '#420000',
 };
-
-// Replaces Chakra's default gray, which drives text, borders and backgrounds.
-export const gray = {
-  50: '#fdf9f9',
-  100: '#f4f1f1',
-  200: '#e5e2e2',
-  300: '#d3cccc',
-  400: '#aaa3a3',
-  500: '#857e7e',
-  600: '#636365',
-  700: '#413d3d',
-  800: '#393434',
-  900: '#1e1919',
-  950: '#000000',
-};

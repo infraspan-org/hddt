@@ -7,13 +7,13 @@ import { Suspense } from 'react';
 import { CopyLinkButton } from '@/components/copy-link-button';
 import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
+import { ImageGallery } from '@/components/image-gallery';
 import { pageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getNewsArticle } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader, PageHeaderSkeleton } from '../../page-header';
 import { formatNewsDate, newsBadge } from '../news-meta';
-import { NewsGallery } from './news-gallery';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/news/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -100,7 +100,7 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
       )}
       <Section reveal={false} contentProps={{ direction: 'column', align: 'flex-start', py: { base: 10, sm: 14 } }}>
         {gallery.length > 0 && (
-          <NewsGallery
+          <ImageGallery
             images={gallery}
             labels={{
               gallery: t(siteText, 'news_gallery_label', lang),

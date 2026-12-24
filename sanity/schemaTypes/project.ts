@@ -107,6 +107,26 @@ export const project = defineType({
       options: { layout: 'tags' },
     }),
     defineField({ name: 'summary', type: 'localized_text' }),
+    defineField({ name: 'main_image', type: 'image', options: { hotspot: true } }),
+    defineField({
+      name: 'images',
+      title: 'Image gallery',
+      type: 'array',
+      of: [
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'caption',
+              type: 'localized_string',
+              description: 'Shown under the image in the gallery.',
+            }),
+          ],
+        },
+      ],
+      options: { layout: 'grid' },
+    }),
     defineField({
       name: 'description',
       description: 'Longer description, shown on the project’s page. The summary above is the short version for cards.',

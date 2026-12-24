@@ -121,7 +121,7 @@ const devSampleAboutPage = (): AboutPage => ({
   capabilities: [1, 2, 3].map((n) => ({
     _key: `dev-sample-${n}`,
     title: { en: `Sample capability ${n}` },
-    image: null,
+    image: sampleImage(['#0f766e', '#b45309', '#1d4ed8'][n - 1], ['#134e4a', '#78350f', '#1e3a8a'][n - 1]),
     content: {
       en: [
         devSampleBlock(
@@ -479,6 +479,52 @@ export const getKeyPersonnel = () =>
     )
   );
 
+export type Equipment = {
+  _id: string;
+  name: Localized;
+  description: Localized;
+  image: string | null;
+  model: string | null;
+  year: number | null;
+  // Free text, e.g. "AUD 250,000" or "POA"
+  price: string | null;
+  specs: { _key: string; label: Localized; value: string }[] | null;
+  for_sale: boolean | null;
+  featured: boolean | null;
+};
+
+const devSampleEquipment = (): Equipment[] =>
+  [
+    ['Drilling rig truck', 'DR-450', '#0f766e', '#134e4a'],
+    ['Mud mixing truck', 'MM-200', '#b45309', '#78350f'],
+    ['Pipe handling truck', 'PH-120', '#1d4ed8', '#1e3a8a'],
+    ['Vacuum excavator truck', 'VX-90', '#7e22ce', '#581c87'],
+    ['Water supply truck', 'WS-300', '#be123c', '#881337'],
+    ['Reamer support truck', 'RS-75', '#0e7490', '#164e63'],
+    ['Crane truck', 'CT-60', '#4d7c0f', '#365314'],
+    ['Drill rod truck', 'DT-180', '#a16207', '#713f12'],
+  ].map(([name, model, from, to], i) => ({
+    _id: `dev-sample-equipment-${i + 1}`,
+    name: { en: name },
+    description: { en: 'Sample equipment description.' },
+    image: sampleImage(from, to),
+    model,
+    year: 2015 + i,
+    price: i % 3 === 0 ? 'POA' : `AUD ${(180 + i * 25).toLocaleString('en-AU')},000`,
+    specs: null,
+    for_sale: i >= 4,
+    featured: i < 3,
+  }));
+
+// Never throws: if Sanity is down the pages just show no equipment (sample items in `next dev`)
+export async function getEquipment(): Promise<Equipment[]> {
+  const equipment = await listOrEmpty('equipment', () =>
+    sanityFetch<Equipment[]>(
+      `*[_type == "equipment"] | order(order asc, _createdAt asc){_id, name, description, model, year, price, for_sale, featured, "image": image.asset->url, specs[]{_key, label, value}}`
+    )
+  );
+  return equipment.length === 0 && process.env.NODE_ENV === 'development' ? devSampleEquipment() : equipment;
+}
 export const getCareers = () =>
   listOrEmpty('careers', () =>
     sanityFetch<Career[]>(`*[_type == "career"] | order(_createdAt desc){_id, title, country, description}`)

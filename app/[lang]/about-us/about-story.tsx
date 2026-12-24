@@ -84,30 +84,27 @@ function StoryItem({ item, index }: { item: AboutStoryItem; index: number }) {
 
   return (
     <Box as="article">
-      {item.image ? (
-        <Box ref={track} h={TRACK_HEIGHT} position="relative">
-          <Flex position="sticky" top="0" h="100dvh" align="center" justify="center">
-            {/* Edge to edge on phones; inside the page margins from tablets up */}
-            <Box
-              position="relative"
-              overflow="hidden"
-              h={{ base: '100dvh', md: '80dvh' }}
-              w={{ base: '100vw', md: 'full' }}
-              borderRadius={{ base: '0', md: 'l3' }}
-            >
-              <Image src={item.image} alt="" fill sizes="100vw" style={{ objectFit: 'cover' }} />
-              <Box ref={veil} position="absolute" inset="0" bg="blackAlpha.600" />
-              <Flex ref={title} position="absolute" inset="0" align="center" justify="center" color="white">
-                {heading}
-              </Flex>
-            </Box>
-          </Flex>
-        </Box>
-      ) : (
-        <Flex justify="center" py={{ base: 10, md: 16 }} pb="0">
-          {heading}
+      <Box ref={track} h={TRACK_HEIGHT} position="relative">
+        <Flex position="sticky" top="0" h="100dvh" align="center" justify="center">
+          {/* Edge to edge on phones; inside the page margins from tablets up */}
+          <Box
+            position="relative"
+            overflow="hidden"
+            h={{ base: '100dvh', md: '80dvh' }}
+            w={{ base: '100vw', md: 'full' }}
+            borderRadius={{ base: '0', md: 'l3' }}
+            bgGradient="to-br"
+            gradientFrom="gray.700"
+            gradientTo="gray.900"
+          >
+            {item.image && <Image src={item.image} alt="" fill sizes="100vw" style={{ objectFit: 'cover' }} />}
+            <Box ref={veil} position="absolute" inset="0" bg="blackAlpha.600" />
+            <Flex ref={title} position="absolute" inset="0" align="center" justify="center" color="white">
+              {heading}
+            </Flex>
+          </Box>
         </Flex>
-      )}
+      </Box>
       <Box maxW="3xl" mx="auto" py={{ base: 10, md: 16 }} fontSize={{ base: 'xl', md: '2xl' }} lineHeight="tall">
         {item.content}
       </Box>

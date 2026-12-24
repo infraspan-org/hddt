@@ -1,5 +1,5 @@
 import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
-import { accent, brand, gray, secondary } from './colors';
+import { accent, brand, secondary } from './colors';
 
 const toTokens = (scale: Record<string, string>) =>
   Object.fromEntries(Object.entries(scale).map(([k, value]) => [k, { value }]));
@@ -74,7 +74,6 @@ const config = defineConfig({
         brand: toTokens(brand),
         secondary: toTokens(secondary),
         accent: toTokens(accent),
-        gray: toTokens(gray),
       },
       radii: { ...uniformRadii, tiny: { value: '2px' } },
       fonts: {

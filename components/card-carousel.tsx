@@ -25,11 +25,14 @@ export function CardCarousel({
   children,
   labels,
   arrowsMobileOnly = false,
+  hideArrowsFrom,
   autoScroll = false,
 }: {
   children: React.ReactNode;
   labels: { previous: string; next: string };
   arrowsMobileOnly?: boolean;
+  // Hides the arrows from this breakpoint up, e.g. 'lg' when all three cards fit on screen
+  hideArrowsFrom?: 'md' | 'lg';
   autoScroll?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -114,7 +117,13 @@ export function CardCarousel({
         mt="6"
         gap="2"
         justify={{ base: 'flex-end', md: 'center' }}
-        display={arrowsMobileOnly ? { base: 'flex', md: 'none' } : 'flex'}
+        display={
+          hideArrowsFrom
+            ? { base: 'flex', [hideArrowsFrom]: 'none' }
+            : arrowsMobileOnly
+              ? { base: 'flex', md: 'none' }
+              : 'flex'
+        }
       >
         <IconButton aria-label={labels.previous} rounded="full" disabled={!canPrev} onClick={() => onArrow(-1)}>
           <LuArrowLeft />

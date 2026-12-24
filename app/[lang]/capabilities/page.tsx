@@ -8,7 +8,7 @@ import { pageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getAboutPage } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
-import { AboutCapabilities } from '../about-us/about-capabilities';
+import { AboutStory } from '../about-us/about-story';
 import { PageHeader } from '../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/capabilities'>): Promise<Metadata> {
@@ -19,13 +19,17 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/capabiliti
 
 async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/capabilities'>, 'params'>) {
   const { lang } = await params;
-  const [about] = await Promise.all([getAboutPage()]);
-  const capabilities = (about?.capabilities ?? []).map((capability) => ({
-    title: localize(capability.title, lang),
-    image: capability.image,
-    content: <RichText value={localizeBlocks(capability.content, lang)} />,
-  }));
-  return <AboutCapabilities capabilities={capabilities} />;
+  const about = await getAboutPage();
+  return (
+    <AboutStory
+      items={(about?.capabilities ?? []).map((capability) => ({
+        key: capability._key,
+        title: localize(capability.title, lang),
+        image: capability.image,
+        content: <RichText value={localizeBlocks(capability.content, lang)} />,
+      }))}
+    />
+  );
 }
 
 export default function CapabilitiesPage({ params }: PageProps<'/[lang]/capabilities'>) {

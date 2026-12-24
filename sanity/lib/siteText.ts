@@ -41,6 +41,16 @@ export type SiteTextKey =
   | 'about_description'
   | 'about_button'
   | 'capabilities_heading'
+  | 'home_capabilities_heading'
+  | 'home_capabilities_button'
+  | 'home_fleet_heading'
+  | 'home_fleet_button'
+  | 'fleet_enquire_button'
+  | 'fleet_empty'
+  | `fleet_label_${'name' | 'model' | 'year' | 'price'}`
+  | 'fleet_select_all'
+  | 'fleet_select_row'
+  | 'fleet_selected'
   | 'specialties_heading'
   | `specialty_${1 | 2 | 3}_title`
   | 'home_projects_heading'

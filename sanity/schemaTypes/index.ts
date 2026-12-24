@@ -1,6 +1,7 @@
 import { localized_blocks, localized_string, localized_text } from './localized';
 import { career } from './career';
 import { country } from './country';
+import { equipment } from './equipment';
 import { key_personnel } from './key_personnel';
 import { news_category } from './news_category';
 import { news_post } from './news_post';
@@ -16,6 +17,7 @@ export const schemaTypes = [
   project,
   career,
   key_personnel,
+  equipment,
   news_category,
   news_post,
 ];

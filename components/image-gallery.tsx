@@ -8,6 +8,10 @@ import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 type Props = {
   images: { key: string; url: string; caption: string }[];
   labels: { gallery: string; previous: string; next: string; close: string };
+  // Small preview images instead of dots under the carousel
+  thumbnails?: boolean;
+  // Slides on its own and loops, but not while the full screen viewer is open
+  autoplay?: boolean;
 };
 
 function ArrowButton({ label, side, children }: { label: string; side: 'prev' | 'next'; children: React.ReactNode }) {
@@ -21,13 +25,21 @@ function ArrowButton({ label, side, children }: { label: string; side: 'prev' | 
   );
 }
 
-export function NewsGallery({ images, labels }: Props) {
+export function ImageGallery({ images, labels, thumbnails = false, autoplay = false }: Props) {
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [page, setPage] = useState(0);
 
   return (
     <>
-      <Carousel.Root slideCount={images.length} position="relative" w="full" maxW="4xl" aria-label={labels.gallery}>
+      <Carousel.Root
+        slideCount={images.length}
+        position="relative"
+        w="full"
+        maxW="4xl"
+        aria-label={labels.gallery}
+        loop={autoplay}
+        autoplay={autoplay && lightbox === null}
+      >
         <Carousel.ItemGroup>
           {images.map((image, index) => (
             <Carousel.Item key={image.key} index={index} asChild>
@@ -87,16 +99,29 @@ export function NewsGallery({ images, labels }: Props) {
             <LuArrowRight />
           </ArrowButton>
         </Carousel.Control>
-        {/* One dot per image */}
-        <Carousel.IndicatorGroup justifyContent="center" mt="4">
+        {/* One dot, or one thumbnail, per image */}
+        <Carousel.IndicatorGroup justifyContent="center" mt="4" gap={thumbnails ? '2' : undefined} flexWrap="wrap">
           {images.map((image, index) => (
             <Carousel.Indicator
               key={image.key}
               index={index}
-              bg="fg.muted/40"
-              _current={{ bg: 'brand.fg' }}
               aria-label={`${index + 1} / ${images.length}`}
-            />
+              {...(thumbnails
+                ? {
+                    position: 'relative',
+                    overflow: 'hidden',
+                    w: { base: '14', md: '20' },
+                    aspectRatio: 'wide',
+                    rounded: 'md',
+                    bg: 'bg.muted',
+                    opacity: 0.6,
+                    outlineOffset: '2px',
+                    _current: { opacity: 1, outline: '2px solid', outlineColor: 'brand.fg' },
+                  }
+                : { bg: 'fg.muted/40', _current: { bg: 'brand.fg' } })}
+            >
+              {thumbnails && <Image src={image.url} alt="" fill sizes="80px" style={{ objectFit: 'cover' }} />}
+            </Carousel.Indicator>
           ))}
         </Carousel.IndicatorGroup>
       </Carousel.Root>

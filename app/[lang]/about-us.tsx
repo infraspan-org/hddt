@@ -1,42 +1,58 @@
-import { Flex, Button, Text } from '@chakra-ui/react';
+import { Box, Button, Card, Text } from '@chakra-ui/react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { LuUser } from 'react-icons/lu';
 import { Suspense } from 'react';
+import { LuUser } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
+import { getAboutPage } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
-function AboutUsContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
+function AboutUsContent({ lang, siteText, image }: { lang: string; siteText?: SiteText; image?: string | null }) {
   return (
-    <Section
-      id="about-us"
-      contentProps={{
-        direction: { base: 'column', lg: 'row' },
-        gap: { base: 7, lg: 12 },
-        py: { base: 14, sm: 20 },
-      }}
-    >
-      <Flex flex="1" direction="column" align="flex-start" minW="0">
-        <SectionHeading href="#about-us" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
-          {t(siteText, 'about_heading', lang)}
-        </SectionHeading>
-        <Text fontSize={{ base: 'xl', xl: '3xl' }} mt="8" mb="6">
-          {t(siteText, 'about_description', lang)}
-        </Text>
-        <Button asChild colorPalette="secondary" variant="subtle" size="lg">
-          <Link href={`/${lang}/about-us`}>
-            <LuUser />
-            {t(siteText, 'about_button', lang)}
-          </Link>
-        </Button>
-      </Flex>
+    <Section id="about-us" contentProps={{ direction: 'column', align: 'center', py: { base: 4, sm: 20 } }}>
+      <Card.Root
+        w="full"
+        maxW="3xl"
+        overflow="hidden"
+        variant="subtle"
+        minH={{ base: 'calc(100dvh - 7rem)', sm: 'auto' }}
+      >
+        {image && (
+          <Box position="relative" aspectRatio="2/1" bg="bg.emphasized" flexShrink={0}>
+            <Image src={image} alt="" fill sizes="(min-width: 48em) 768px, 100vw" style={{ objectFit: 'cover' }} />
+          </Box>
+        )}
+        <Card.Body
+          gap="5"
+          justifyContent={{ base: 'center', sm: 'flex-start' }}
+          alignItems="center"
+          textAlign="center"
+          p={{ base: 6, md: 10 }}
+        >
+          <SectionHeading href="#about-us" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
+            {t(siteText, 'about_heading', lang)}
+          </SectionHeading>
+          <Text fontSize={{ base: 'lg', xl: 'xl' }} color="fg.muted">
+            {t(siteText, 'about_description', lang)}
+          </Text>
+          <Button asChild colorPalette="secondary" size="lg" mt="2" variant="outline" rounded="full">
+            <Link href={`/${lang}/about-us`}>
+              <LuUser />
+              {t(siteText, 'about_button', lang)}
+            </Link>
+          </Button>
+        </Card.Body>
+      </Card.Root>
     </Section>
   );
 }
 
 async function CmsAboutUs({ lang }: { lang: string }) {
-  return <AboutUsContent lang={lang} siteText={await getSiteText()} />;
+  const [siteText, about] = await Promise.all([getSiteText(), getAboutPage()]);
+  const image = about?.tabs?.find((tab) => tab.image)?.image;
+  return <AboutUsContent lang={lang} siteText={siteText} image={image} />;
 }
 
 export function AboutUs({ lang }: { lang: string }) {

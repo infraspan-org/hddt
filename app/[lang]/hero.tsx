@@ -67,7 +67,7 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
             </a>
           </Button>
           <Button asChild variant="ghost" colorPalette="secondary" size="xl">
-            <a href="#mobilise">
+            <a href="#capabilities">
               <LuTruck />
               {t(siteText, 'hero_primary_button', lang)}
             </a>

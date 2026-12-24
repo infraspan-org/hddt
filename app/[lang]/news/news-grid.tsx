@@ -173,6 +173,7 @@ export function NewsGrid({ items, categories, labels }: Props) {
           <Button
             variant="subtle"
             colorPalette="secondary"
+            rounded="full"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             {labels.backToTop}

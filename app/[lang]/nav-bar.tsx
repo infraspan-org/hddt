@@ -88,7 +88,13 @@ function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathn
             <LogoLink href={home.href} label={home.label} alignSelf="center" maxW="50%" />
             <HStack gap={2}>
               {contact && (
-                <Button asChild display={{ base: 'none', md: 'inline-flex' }} size="sm" colorPalette="secondary">
+                <Button
+                  asChild
+                  display={{ base: 'none', md: 'inline-flex' }}
+                  variant="subtle"
+                  colorPalette="secondary"
+                  borderRadius="full"
+                >
                   <Link href={contact.href ?? '#'}>
                     <LuPhone />
                     {contact.label}

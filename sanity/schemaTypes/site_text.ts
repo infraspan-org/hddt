@@ -114,6 +114,20 @@ export const site_text = defineType({
     text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.'),
     text('about_button', 'About us: Button', 'home', 'Button in the About Us section that goes to the About Us page.'),
     text('capabilities_heading', 'Capabilities: Heading', 'capabilities', 'Large title of the Capabilities page.'),
+    text('home_capabilities_heading', 'Capabilities: Home heading', 'home', 'Heading of the Capabilities section.'),
+    text(
+      'home_capabilities_button',
+      'Capabilities: Home button',
+      'home',
+      'Link in the Capabilities section that goes to the Capabilities page.'
+    ),
+    text('home_fleet_heading', 'Fleet: Heading', 'home', 'Heading of the Fleet and Equipment section.'),
+    text(
+      'home_fleet_button',
+      'Fleet: Button',
+      'home',
+      'Link in the Fleet and Equipment section that goes to the Fleet and Equipment page.'
+    ),
     defineField({
       name: 'about_story',
       title: 'About Us: Timeline',
@@ -143,7 +157,8 @@ export const site_text = defineType({
     defineField({
       name: 'about_capabilities',
       title: 'Capabilities: Cards',
-      description: 'Up to three capabilities in order, shown as a carousel of cards on the Capabilities page.',
+      description:
+        'Up to three capabilities in order. Shown as image cards on the home page and as a scrolling story on the Capabilities page.',
       group: 'capabilities',
       type: 'array',
       of: [
@@ -154,14 +169,15 @@ export const site_text = defineType({
             defineField({ name: 'title', type: 'localized_string', validation: (r) => r.required() }),
             defineField({
               name: 'image',
-              description: 'Shown at the top of the card. It is cropped, so keep the subject centred.',
+              description:
+                'Shown at the top of the home page card and full screen behind the title on the Capabilities page. Use a large landscape image and keep the subject centred.',
               type: 'image',
               options: { hotspot: true },
             }),
             defineField({
               name: 'content',
               title: 'Details',
-              description: 'Text shown on the card.',
+              description: 'Text shown on the Capabilities page. The home page card shows only the start of it.',
               type: 'localized_blocks',
             }),
           ],
@@ -276,6 +292,35 @@ export const site_text = defineType({
     text('projects_label_ground_conditions', 'Label: Ground conditions', 'projects', 'Table column and detail label.'),
     text('projects_empty', 'No projects text', 'projects', 'Shown when there are no projects yet.'),
     text('fleet_heading', 'Heading', 'fleet', 'Large title at the top of the Fleet and Equipment page.'),
+    text(
+      'fleet_enquire_button',
+      'Inquire now button',
+      'fleet',
+      'Button in the bar that appears when equipment is ticked in the Equipment sales table. Goes to the Contact Us page.'
+    ),
+    text('fleet_label_name', 'Table: Name', 'fleet', 'Column heading of the Equipment sales table.'),
+    text('fleet_label_model', 'Table: Model', 'fleet', 'Column heading of the Equipment sales table.'),
+    text('fleet_label_year', 'Table: Year', 'fleet', 'Column heading of the Equipment sales table.'),
+    text('fleet_label_price', 'Table: Price', 'fleet', 'Column heading of the Equipment sales table.'),
+    text(
+      'fleet_select_all',
+      'Table: Select all',
+      'fleet',
+      'Screen reader label of the checkbox that ticks every row. Not visible on screen.'
+    ),
+    text(
+      'fleet_select_row',
+      'Table: Select row',
+      'fleet',
+      'Screen reader label of each row checkbox, followed by the equipment name. Not visible on screen.'
+    ),
+    text(
+      'fleet_selected',
+      'Table: Selected count',
+      'fleet',
+      'Shown in the bar when rows are ticked. {count} is replaced with the number, e.g. "{count} selected".'
+    ),
+    text('fleet_empty', 'No equipment text', 'fleet', 'Shown in a section that has no machines yet.'),
     text('fleet_our_fleet_heading', 'Our fleet: Heading', 'fleet', 'Heading of the Our fleet section.'),
     text('fleet_our_fleet_description', 'Our fleet: Text', 'fleet', 'Text under the Our fleet heading.'),
     text(
