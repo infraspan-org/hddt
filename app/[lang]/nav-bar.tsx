@@ -85,7 +85,7 @@ function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathn
       >
         <Container maxW="none" h="full" px="0">
           <Flex flex="1" h="full" align="center" justify="space-between" gap={4} mx="6">
-            <LogoLink href={home.href} label={home.label} alignSelf="center" maxW="50%" />
+            <LogoLink id="nav-logo" href={home.href} label={home.label} alignSelf="center" maxW="50%" />
             <HStack gap={2}>
               {contact && (
                 <Button

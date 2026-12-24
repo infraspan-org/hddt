@@ -7,15 +7,17 @@ export function LogoLink({
   label,
   alignSelf = 'flex-start',
   maxW = 'full',
+  id,
 }: {
   href: string;
   label: string;
   alignSelf?: string;
   maxW?: BoxProps['maxW'];
+  id?: string;
 }) {
   return (
     <Box asChild alignSelf={alignSelf} maxW={maxW}>
-      <Link href={href} aria-label={label}>
+      <Link id={id} href={href} aria-label={label}>
         <Image
           src="/logo.png"
           alt="HDDT International"

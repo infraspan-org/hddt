@@ -18,25 +18,21 @@ function AboutUsContent({ lang, siteText, image }: { lang: string; siteText?: Si
             <Image src={image} alt="" fill sizes="(min-width: 48em) 768px, 100vw" style={{ objectFit: 'cover' }} />
           </Box>
         )}
-        <Card.Body
-          gap="5"
-          justifyContent={{ base: 'center', sm: 'flex-start' }}
-          alignItems="center"
-          textAlign="center"
-          p={{ base: 6, md: 10 }}
-        >
+        <Card.Body gap="5" justifyContent={{ base: 'center', sm: 'flex-start' }} p={{ base: 6, md: 10 }}>
           <SectionHeading href="#about-us" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
             {t(siteText, 'about_heading', lang)}
           </SectionHeading>
           <Text fontSize={{ base: 'lg', xl: 'xl' }} color="fg.muted">
             {t(siteText, 'about_description', lang)}
           </Text>
-          <Button asChild colorPalette="secondary" size="lg" mt="2" variant="outline" rounded="full">
-            <Link href={`/${lang}/about-us`}>
-              <LuUser />
-              {t(siteText, 'about_button', lang)}
-            </Link>
-          </Button>
+          <Box>
+            <Button asChild colorPalette="secondary" size="lg" mt="2" variant="outline" rounded="full">
+              <Link href={`/${lang}/about-us`}>
+                <LuUser />
+                {t(siteText, 'about_button', lang)}
+              </Link>
+            </Button>
+          </Box>
         </Card.Body>
       </Card.Root>
     </Section>

@@ -51,3 +51,8 @@ html[data-locale-redirect] #locale-redirect-screen {
     animation: none;
   }
 }
+
+/* The hero's logo stands in for the navbar logo while it is on the home page */
+body[data-hero-logo] #nav-logo {
+  visibility: hidden;
+}

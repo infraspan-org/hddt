@@ -1,16 +1,12 @@
 import { Box, Button, Flex, Text } from '@chakra-ui/react';
-import Image from 'next/image';
 import { Suspense } from 'react';
 import { LuArrowDown, LuTruck } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
-import { sampleImage } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
+import { HeroLogo } from './hero-logo';
 
 function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
-  // `next dev` doesn't load site text from Sanity, so show a placeholder there
-  const heroImage =
-    siteText?.hero_image?.url ?? (process.env.NODE_ENV === 'development' ? sampleImage('#0f766e', '#1e3a8a') : null);
   return (
     <Section
       id="home"
@@ -23,21 +19,10 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
         pb: { base: 10, sm: 14 },
       }}
     >
-      <Box flex="1" position="relative" minH="48">
-        <Box position="absolute" inset="0" overflow="hidden" borderRadius="md">
-          {heroImage && (
-            <Image
-              src={heroImage}
-              alt={t(siteText, 'hero_image_alt', lang)}
-              fill
-              preload
-              sizes="100vw"
-              style={{ objectFit: 'cover' }}
-            />
-          )}
-        </Box>
-      </Box>
-      <Flex direction="column" minW="0">
+      <Flex flex="1" align="center" justify="center" minH="48">
+        <HeroLogo href={`/${lang}`} label={t(siteText, 'hero_image_alt', lang)} />
+      </Flex>
+      <Flex direction="column" alignItems="center" textAlign="center" minW="0">
         <Box
           as="h1"
           mt="4"
