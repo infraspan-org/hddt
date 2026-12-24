@@ -8,7 +8,10 @@ const groups = [
   { name: 'footer', title: 'Footer (all pages)' },
   { name: 'home', title: 'Home page' },
   { name: 'about_us', title: 'About Us page' },
+  { name: 'capabilities', title: 'Capabilities page' },
   { name: 'projects', title: 'Projects page' },
+  { name: 'fleet', title: 'Fleet and Equipment page' },
+  { name: 'careers', title: 'Careers page' },
   { name: 'contact_us', title: 'Contact Us page' },
   { name: 'news', title: 'News page' },
   { name: 'seo', title: 'Search & sharing (SEO)' },
@@ -30,11 +33,25 @@ export const site_text = defineType({
       'menu',
       "Used for the breadcrumbs' first link and as the logo link's accessible name. Not shown in the menu."
     ),
-    text('nav_about_us', 'Menu: About Us', 'menu', 'Menu link that goes to the About Us page.'),
-    text('nav_projects', 'Menu: Projects', 'menu', 'Menu link that goes to the Projects page.'),
+    text(
+      'nav_about_us',
+      'Menu: About Us',
+      'menu',
+      'Menu dropdown. Also the name of its first item, which goes to the About Us page.'
+    ),
+    text('nav_key_personnel', 'Menu: Key personnel', 'menu', 'Item in the About Us dropdown.'),
+    text('nav_corporate_downloads', 'Menu: Corporate downloads', 'menu', 'Item in the About Us dropdown.'),
+    text('nav_capabilities', 'Menu: Capabilities', 'menu', 'Menu link that goes to the Capabilities page.'),
+    text('nav_projects', 'Menu: Projects', 'menu', 'Menu dropdown that lists the projects pages.'),
+    text('nav_projects_featured', 'Menu: Featured projects', 'menu', 'Item in the Projects dropdown.'),
+    text('nav_projects_all', 'Menu: All projects', 'menu', 'Item in the Projects dropdown.'),
+    text('nav_fleet', 'Menu: Fleet and Equipment', 'menu', 'Menu dropdown for the Fleet and Equipment page.'),
+    text('nav_fleet_our_fleet', 'Menu: Our fleet', 'menu', 'Item in the Fleet and Equipment dropdown.'),
+    text('nav_fleet_equipment_sales', 'Menu: Equipment sales', 'menu', 'Item in the Fleet and Equipment dropdown.'),
+    text('nav_careers', 'Menu: Careers', 'menu', 'Menu link that goes to the Careers page.'),
     text('nav_news', 'Menu: News', 'menu', 'Menu link that goes to the News page.'),
     text('nav_locations', 'Menu: Locations', 'menu', 'Menu dropdown that lists the countries.'),
-    text('nav_contact_us', 'Menu: Contact Us', 'menu', 'Highlighted menu button that goes to the Contact Us page.'),
+    text('nav_contact_us', 'Menu: Contact Us', 'menu', 'Menu link that goes to the Contact Us page.'),
     text(
       'nav_settings',
       'Settings button',
@@ -63,11 +80,12 @@ export const site_text = defineType({
     text('hero_heading', 'Hero: Heading', 'home', 'Large heading of the hero section.'),
     text('hero_subheading', 'Hero: Subheading', 'home', 'Short line below the heading.'),
     text(
-      'hero_primary_button',
+      'hero_projects_button',
       'Hero: Primary button',
       'home',
-      'Highlighted hero button that goes to the Contact Us page.'
+      'Highlighted hero button that scrolls down to the Projects section.'
     ),
+    text('hero_primary_button', 'Hero: Contact button', 'home', 'Subtle hero button that goes to the Contact Us page.'),
     defineField({
       name: 'hero_image',
       title: 'Hero: Image',
@@ -89,15 +107,10 @@ export const site_text = defineType({
     text(
       'capabilities_bullet',
       'Capabilities: Bullet link',
-      'home',
-      'Small uppercase link above the heading. Also used on the About Us page.'
+      'capabilities',
+      'Small uppercase link above the page heading.'
     ),
-    text(
-      'capabilities_heading',
-      'Capabilities: Heading',
-      'home',
-      'Heading of the Capabilities section. Also used on the About Us page.'
-    ),
+    text('capabilities_heading', 'Capabilities: Heading', 'capabilities', 'Large title of the Capabilities page.'),
     defineField({
       name: 'about_story',
       title: 'About Us: Timeline',
@@ -126,9 +139,9 @@ export const site_text = defineType({
     }),
     defineField({
       name: 'about_capabilities',
-      title: 'About Us: Capabilities',
-      description: 'Up to three capabilities in order, shown as a carousel of cards on the About Us page.',
-      group: 'about_us',
+      title: 'Capabilities: Cards',
+      description: 'Up to three capabilities in order, shown as a carousel of cards on the Capabilities page.',
+      group: 'capabilities',
       type: 'array',
       of: [
         {
@@ -182,25 +195,124 @@ export const site_text = defineType({
       'home',
       'Read aloud by screen readers to describe the world map.'
     ),
+    text('home_locations_visit', 'Locations dialog: Location link', 'home', 'Link to the country’s location page.'),
     text(
-      'home_locations_region',
-      'Locations: Card label',
+      'home_locations_project_label',
+      'Locations dialog: Featured project label',
       'home',
-      'Word after the number on each location card, e.g. “Region” in “1 / Region”.'
+      'Small label above the country’s featured project, e.g. “Featured project”.'
     ),
+    text('home_locations_project_link', 'Locations dialog: Project link', 'home', 'Link to the featured project.'),
+    text(
+      'home_locations_all_projects',
+      'Locations dialog: All projects link',
+      'home',
+      'Link to every project in that country, e.g. “All projects in this country”.'
+    ),
+    text('home_locations_close', 'Locations dialog: Close button label', 'home', 'Read aloud by screen readers.'),
     text('home_news_bullet', 'News: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_news_heading', 'News: Heading', 'home', 'Heading of the News section.'),
     text('home_news_button', 'News: Button', 'home', 'Button in the News section.'),
     text('home_contact_us_bullet', 'Contact Us: Bullet link', 'home', 'Small uppercase link above the heading.'),
     text('home_contact_us_heading', 'Contact Us: Heading', 'home', 'Heading of the Contact Us section.'),
     text('home_contact_us_button', 'Contact Us: Button', 'home', 'Button in the Contact Us section.'),
+    text('stats_crossings_label', 'Numbers: Crossings', 'home', 'Text under the number of completed crossings.'),
+    text('stats_length_label', 'Numbers: Length', 'home', 'Text under the total length, in metres.'),
+    text('stats_countries_label', 'Numbers: Countries', 'home', 'Text under the number of countries with projects.'),
+    text('stats_locations_label', 'Numbers: Locations', 'home', 'Text under the number of HDDT locations.'),
+    text('home_careers_bullet', 'Careers: Bullet link', 'home', 'Small uppercase link above the heading.'),
+    text('home_careers_heading', 'Careers: Heading', 'home', 'Heading of the Careers section.'),
+    text('home_careers_card_heading', 'Careers: Card text', 'home', 'Bold text on the Careers card.'),
+    text('home_careers_card_subtext', 'Careers: Card subtext', 'home', 'Smaller line under the card text.'),
+    defineField({
+      name: 'home_careers_image',
+      title: 'Careers: Card image',
+      description: 'Background of the Careers card. Text sits over it, so a calm image works best.',
+      group: 'home',
+      type: 'image',
+      options: { hotspot: true },
+    }),
+    text(
+      'home_careers_button',
+      'Careers: Button',
+      'home',
+      'Button in the Careers section that goes to the Careers page.'
+    ),
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
+    text(
+      'projects_featured_bullet',
+      'Featured projects: Bullet link',
+      'projects',
+      'Small uppercase link above the heading.'
+    ),
+    text('projects_featured_heading', 'Featured projects heading', 'projects', 'Heading above the featured projects.'),
+    text('projects_all_bullet', 'All projects: Bullet link', 'projects', 'Small uppercase link above the heading.'),
+    text('projects_all_heading', 'All projects heading', 'projects', 'Heading above the table of every project.'),
+    text('projects_label_year', 'Label: Year', 'projects', 'Table column and detail label.'),
+    text('projects_label_country', 'Label: Country', 'projects', 'Table column and detail label.'),
+    text('projects_label_project', 'Label: Project', 'projects', 'Table column label.'),
+    text('projects_label_crossing_id', 'Label: Crossing / reference ID', 'projects', 'Table column and detail label.'),
+    text('projects_label_pipe', 'Label: Pipe', 'projects', 'Table column and detail label.'),
+    text('projects_label_duct', 'Label: Duct', 'projects', 'Table column and detail label.'),
+    text('projects_label_length', 'Label: Length', 'projects', 'Table column and detail label. Values are in metres.'),
+    text('projects_label_ground_conditions', 'Label: Ground conditions', 'projects', 'Table column and detail label.'),
+    text('projects_empty', 'No projects text', 'projects', 'Shown when there are no projects yet.'),
+    text('fleet_bullet', 'Bullet link', 'fleet', 'Small uppercase link above the page heading.'),
+    text('fleet_heading', 'Heading', 'fleet', 'Large title at the top of the Fleet and Equipment page.'),
+    text('fleet_our_fleet_bullet', 'Our fleet: Bullet link', 'fleet', 'Small uppercase link above the heading.'),
+    text('fleet_our_fleet_heading', 'Our fleet: Heading', 'fleet', 'Heading of the Our fleet section.'),
+    text('fleet_our_fleet_description', 'Our fleet: Text', 'fleet', 'Text under the Our fleet heading.'),
+    text(
+      'fleet_equipment_sales_bullet',
+      'Equipment sales: Bullet link',
+      'fleet',
+      'Small uppercase link above the heading.'
+    ),
+    text(
+      'fleet_equipment_sales_heading',
+      'Equipment sales: Heading',
+      'fleet',
+      'Heading of the Equipment sales section.'
+    ),
+    text(
+      'fleet_equipment_sales_description',
+      'Equipment sales: Text',
+      'fleet',
+      'Text under the Equipment sales heading.'
+    ),
+    text('careers_bullet', 'Bullet link', 'careers', 'Small uppercase link above the page heading.'),
+    text('careers_heading', 'Heading', 'careers', 'Large title at the top of the Careers page.'),
+    text('careers_empty', 'No openings text', 'careers', 'Shown when there are no career postings.'),
+    text(
+      'about_key_personnel_bullet',
+      'Key personnel: Bullet link',
+      'about_us',
+      'Small uppercase link above the heading.'
+    ),
+    text('about_key_personnel_heading', 'Key personnel: Heading', 'about_us', 'Heading of the Key personnel section.'),
+    text('about_key_personnel_description', 'Key personnel: Text', 'about_us', 'Text under the Key personnel heading.'),
+    text(
+      'about_downloads_bullet',
+      'Corporate downloads: Bullet link',
+      'about_us',
+      'Small uppercase link above the heading.'
+    ),
+    text(
+      'about_downloads_heading',
+      'Corporate downloads: Heading',
+      'about_us',
+      'Heading of the Corporate downloads section.'
+    ),
+    text(
+      'about_downloads_description',
+      'Corporate downloads: Text',
+      'about_us',
+      'Text under the Corporate downloads heading.'
+    ),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),
     text('news_filter_label', 'Category filter label', 'news', 'Label shown above the category dropdown.'),
     text('news_filter_all', 'Category filter: All', 'news', 'Dropdown option that shows every category.'),
-    text('news_category_hdd_crossings', 'Category: HDD Crossings', 'news', 'Name of the category.'),
-    text('news_category_hddt_social', 'Category: HDDT Social', 'news', 'Name of the category.'),
     text('news_card_link', 'Card link', 'news', 'Link at the bottom of each article card, e.g. "Read more".'),
     text('news_end', 'End of list text', 'news', 'Shown after the last article, e.g. "You\'ve reached the end."'),
     text(

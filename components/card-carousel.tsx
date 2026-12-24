@@ -84,15 +84,24 @@ export function CardCarousel({
     move(direction);
   };
 
+  const frame = useRef(0);
+  const onScroll = useCallback(() => {
+    // One state update per frame instead of one per scroll event
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(update);
+  }, [update]);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
   return (
     <>
       <Flex
         ref={track}
-        onScroll={update}
+        onScroll={onScroll}
         position="relative"
         gap={GAP}
         overflowX="auto"
         overflowY="hidden"
+        overscrollBehaviorX="contain"
         scrollSnapType="x mandatory"
         css={{
           scrollbarWidth: 'none',

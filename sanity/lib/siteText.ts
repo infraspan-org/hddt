@@ -9,7 +9,16 @@ import { sanityFetch } from './client';
 export type SiteTextKey =
   | 'nav_home'
   | 'nav_about_us'
+  | 'nav_key_personnel'
+  | 'nav_corporate_downloads'
+  | 'nav_capabilities'
   | 'nav_projects'
+  | 'nav_projects_featured'
+  | 'nav_projects_all'
+  | 'nav_fleet'
+  | 'nav_fleet_our_fleet'
+  | 'nav_fleet_equipment_sales'
+  | 'nav_careers'
   | 'nav_contact_us'
   | 'nav_news'
   | 'nav_locations'
@@ -26,6 +35,7 @@ export type SiteTextKey =
   | 'hero_heading'
   | 'hero_subheading'
   | 'hero_primary_button'
+  | 'hero_projects_button'
   | 'hero_image_alt'
   | 'about_bullet'
   | 'about_heading'
@@ -43,20 +53,46 @@ export type SiteTextKey =
   | 'home_locations_bullet'
   | 'home_locations_heading'
   | 'home_locations_map_label'
-  | 'home_locations_region'
+  | 'home_locations_visit'
+  | 'home_locations_project_label'
+  | 'home_locations_project_link'
+  | 'home_locations_all_projects'
+  | 'home_locations_close'
   | 'home_news_bullet'
   | 'home_news_heading'
   | 'home_news_button'
   | 'home_contact_us_bullet'
   | 'home_contact_us_heading'
   | 'home_contact_us_button'
+  | `stats_${'crossings' | 'length' | 'countries' | 'locations'}_label`
+  | 'home_careers_bullet'
+  | 'home_careers_heading'
+  | 'home_careers_card_heading'
+  | 'home_careers_card_subtext'
+  | 'home_careers_button'
   | 'projects_heading'
+  | 'projects_featured_bullet'
+  | 'projects_featured_heading'
+  | 'projects_all_bullet'
+  | 'projects_all_heading'
+  | `projects_label_${'year' | 'country' | 'project' | 'crossing_id' | 'pipe' | 'duct' | 'length' | 'ground_conditions'}`
+  | 'projects_empty'
+  | 'fleet_bullet'
+  | 'fleet_heading'
+  | `fleet_${'our_fleet' | 'equipment_sales'}_${'bullet' | 'heading' | 'description'}`
+  | 'careers_bullet'
+  | 'careers_heading'
+  | 'careers_empty'
+  | 'about_key_personnel_bullet'
+  | 'about_key_personnel_heading'
+  | 'about_key_personnel_description'
+  | 'about_downloads_bullet'
+  | 'about_downloads_heading'
+  | 'about_downloads_description'
   | 'contact_us_heading'
   | 'news_heading'
   | 'news_filter_label'
   | 'news_filter_all'
-  | 'news_category_hdd_crossings'
-  | 'news_category_hddt_social'
   | 'news_card_link'
   | 'news_end'
   | 'news_back_to_top'
@@ -77,6 +113,7 @@ type LocalizedValue = Partial<Record<string, string | null>>;
 export type SiteText =
   | (Partial<Record<SiteTextKey, LocalizedValue | null>> & {
       hero_image?: { url: string } | null;
+      home_careers_image?: { url: string } | null;
       specialties_image?: { url: string } | null;
       share_image?: { url: string } | null;
     })
@@ -94,6 +131,7 @@ async function fetchSiteText() {
     "about_story": null,
     "about_capabilities": null,
     "hero_image": hero_image{ "url": asset->url },
+    "home_careers_image": home_careers_image{ "url": asset->url },
     "specialties_image": specialties_image{ "url": asset->url },
     "share_image": share_image{ "url": asset->url }
   }`);

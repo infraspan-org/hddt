@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { countryOptions } from '../lib/countryCodes';
 
 // Every country we operate in. Adding one here adds it to the Locations menu, the footer, the home page map
 // and gives it a /locations/<slug> page. Projects pick one country.
@@ -14,6 +15,21 @@ export const country = defineType({
       type: 'slug',
       options: { source: 'name.en' },
       validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'code',
+      title: 'Country',
+      description: 'Used to list this country’s projects on its page.',
+      type: 'string',
+      options: { list: countryOptions },
+    }),
+    defineField({
+      name: 'has_page',
+      title: 'HDDT operates here',
+      description:
+        'On: the country gets a location page, a menu entry and a footer link. Off: it only has a marker on the map, which shows its featured project.',
+      type: 'boolean',
+      initialValue: true,
     }),
     defineField({
       name: 'order',

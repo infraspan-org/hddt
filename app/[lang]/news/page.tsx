@@ -7,7 +7,7 @@ import { getNewsList } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { type Crumb, PageHeader, PageHeaderSkeleton } from '../page-header';
 import { NewsGrid, NewsGridSkeleton } from './news-grid';
-import { categoryKeys, formatNewsDate } from './news-meta';
+import { formatNewsDate, newsBadge, newsFilterOptions } from './news-meta';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/news'>): Promise<Metadata> {
   const { lang } = await params;
@@ -25,15 +25,14 @@ async function NewsList({ params }: Pick<PageProps<'/[lang]/news'>, 'params'>) {
     href: `/${lang}/news/${post.slug}`,
     title: localize(post.title, lang),
     date: formatNewsDate(lang, post.published_at),
-    category: post.category,
-    categoryLabel: post.category ? t(siteText, categoryKeys[post.category], lang) : '',
+    ...newsBadge(post.category, lang),
     image: post.image,
   }));
 
   return (
     <NewsGrid
       items={items}
-      categories={Object.entries(categoryKeys).map(([value, key]) => ({ value, label: t(siteText, key, lang) }))}
+      categories={newsFilterOptions(posts, lang)}
       labels={{
         filter: t(siteText, 'news_filter_label', lang),
         all: t(siteText, 'news_filter_all', lang),

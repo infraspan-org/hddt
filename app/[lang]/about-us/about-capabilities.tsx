@@ -1,43 +1,47 @@
-import { Box, Card } from '@chakra-ui/react';
+import { Box, Flex, Tabs } from '@chakra-ui/react';
 import Image from 'next/image';
-import { CardCarousel } from '@/components/card-carousel';
-import { carouselItemProps } from '@/components/card-carousel-item';
 
 export type AboutCapability = { title: string; image?: string | null; content: React.ReactNode };
 
-export function AboutCapabilities({
-  capabilities,
-  labels,
-}: {
-  capabilities: AboutCapability[];
-  labels: { previous: string; next: string };
-}) {
+export function AboutCapabilities({ capabilities }: { capabilities: AboutCapability[] }) {
+  if (capabilities.length === 0) return null;
   return (
-    <CardCarousel labels={labels} arrowsMobileOnly>
+    <Tabs.Root defaultValue="0" variant="line" colorPalette="secondary" lazyMount>
+      <Tabs.List overflowX="auto" overflowY="hidden" flexWrap="nowrap" css={{ scrollbarWidth: 'none' }}>
+        {capabilities.map((capability, index) => (
+          <Tabs.Trigger key={index} value={String(index)} flexShrink={0} fontSize={{ base: 'md', md: 'lg' }}>
+            {capability.title}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
       {capabilities.map((capability, index) => (
-        <Card.Root key={index} variant="subtle" overflow="hidden" {...carouselItemProps}>
-          <Box position="relative" aspectRatio="wide" bg="bg.emphasized">
+        <Tabs.Content key={index} value={String(index)} px="0" pt={{ base: 6, md: 8 }}>
+          <Flex direction={{ base: 'column', md: 'row' }} gap={{ base: 6, md: 10 }} align={{ md: 'flex-start' }}>
             {capability.image && (
-              <Image
-                src={capability.image}
-                alt=""
-                fill
-                sizes="(min-width: 62em) 33vw, (min-width: 48em) 50vw, 75vw"
-                style={{ objectFit: 'cover' }}
-              />
+              <Box
+                position="relative"
+                flex="1"
+                w="full"
+                aspectRatio="wide"
+                rounded="lg"
+                overflow="hidden"
+                bg="bg.emphasized"
+              >
+                <Image
+                  src={capability.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 48em) 50vw, 100vw"
+                  style={{ objectFit: 'cover' }}
+                />
+              </Box>
             )}
-          </Box>
-          <Card.Body gap="3">
-            <Box fontSize="xs" fontWeight="bold">
-              {index + 1}
+            <Box flex="1" fontSize={{ base: 'md', md: 'lg' }} lineHeight="tall">
+              {capability.content}
             </Box>
-            <Card.Title asChild fontSize={{ base: 'xl', xl: '2xl' }} fontWeight="bold">
-              <h3>{capability.title}</h3>
-            </Card.Title>
-            <Box fontSize="md">{capability.content}</Box>
-          </Card.Body>
-        </Card.Root>
+          </Flex>
+        </Tabs.Content>
       ))}
-    </CardCarousel>
+    </Tabs.Root>
   );
 }

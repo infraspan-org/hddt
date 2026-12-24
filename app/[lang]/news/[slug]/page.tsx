@@ -1,10 +1,8 @@
-import { Badge, Box, Flex, Link as ChakraLink, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
+import { Badge, Box, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { LuArrowLeft } from 'react-icons/lu';
 
 import { CopyLinkButton } from '@/components/copy-link-button';
 import { RichText } from '@/components/rich-text';
@@ -14,7 +12,7 @@ import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getNewsArticle } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader, PageHeaderSkeleton } from '../../page-header';
-import { categoryKeys, categoryPalettes, formatNewsDate } from '../news-meta';
+import { formatNewsDate, newsBadge } from '../news-meta';
 import { NewsGallery } from './news-gallery';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/news/[slug]'>): Promise<Metadata> {
@@ -58,8 +56,8 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
             <time dateTime={post.published_at}>{formatNewsDate(lang, post.published_at)}</time>
           </Text>
           {post.category && (
-            <Badge colorPalette={categoryPalettes[post.category]}>
-              {t(siteText, categoryKeys[post.category], lang)}
+            <Badge colorPalette={newsBadge(post.category, lang).categoryColor}>
+              {newsBadge(post.category, lang).categoryLabel}
             </Badge>
           )}
         </Flex>
@@ -112,12 +110,6 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
             }}
           />
         )}
-        <ChakraLink asChild mt={gallery.length > 0 ? '7' : '0'} fontWeight="bold" color="secondary.fg">
-          <Link href={`/${lang}/news`}>
-            <LuArrowLeft />
-            {t(siteText, 'news_back_link', lang)}
-          </Link>{' '}
-        </ChakraLink>
       </Section>
     </main>
   );

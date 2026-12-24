@@ -36,7 +36,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
   if (!hasLocale(lang)) notFound();
 
   return (
-    <html lang={lang} className={fontVariables} suppressHydrationWarning>
+    <html lang={lang} className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <Provider>
           {/* Reads the pathname, which isn't known while prerendering */}

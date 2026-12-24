@@ -1,17 +1,16 @@
-import { Box, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
+import { Box, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
-import { SectionBullet } from '@/components/section-bullet';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
-import { getAboutPage } from '@/sanity/lib/queries';
+import { getAboutPage, getKeyPersonnel } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../page-header';
-import { AboutCapabilities } from './about-capabilities';
-import { CardCarouselSkeleton } from '@/components/card-carousel';
+import { InfoSection } from '../info-section';
 import { AboutStory, AboutStorySkeleton } from './about-story';
+import { KeyPersonnelCarousel } from './key-personnel';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/about-us'>): Promise<Metadata> {
   const { lang } = await params;
@@ -40,32 +39,26 @@ async function AboutStoryContent({ params }: Pick<PageProps<'/[lang]/about-us'>,
   return <AboutStory items={items} />;
 }
 
-async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
+async function KeyPersonnelContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
   const { lang } = await params;
-  const [siteText, about] = await Promise.all([getSiteText(), getAboutPage()]);
-  const capabilities = (about?.capabilities ?? []).map((capability) => ({
-    title: localize(capability.title, lang),
-    image: capability.image,
-    content: <RichText value={localizeBlocks(capability.content, lang)} />,
-  }));
+  const [siteText, people] = await Promise.all([getSiteText(), getKeyPersonnel()]);
+  if (people.length === 0) return null;
   return (
-    <>
-      <Box>
-        <SectionBullet href="#capabilities" mb="4">
-          {t(siteText, 'capabilities_bullet', lang)}
-        </SectionBullet>
-      </Box>
-      <Box as="h2" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }} mb={{ base: 6, md: 8 }}>
-        {t(siteText, 'capabilities_heading', lang)}
-      </Box>
-      <AboutCapabilities
-        capabilities={capabilities}
+    <Box mt="8">
+      <KeyPersonnelCarousel
+        people={people.map((person) => ({
+          id: person._id,
+          name: person.name,
+          role: localize(person.role, lang),
+          bio: localize(person.bio, lang),
+          photo: person.photo,
+        }))}
         labels={{
           previous: t(siteText, 'news_gallery_previous', lang),
           next: t(siteText, 'news_gallery_next', lang),
         }}
       />
-    </>
+    </Box>
   );
 }
 
@@ -87,20 +80,26 @@ export default function AboutUsPage({ params }: PageProps<'/[lang]/about-us'>) {
           <AboutStoryContent params={params} />
         </Suspense>
       </Section>
-      {/* TODO */}
-      {/* <Section id="capabilities" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
-        <Suspense
-          fallback={
-            <>
-              <Skeleton h="4" w="28" mb="4" />
-              <Skeleton h={{ base: '8', lg: '9', xl: '12' }} w={{ base: '3/5', md: '1/3' }} mb={{ base: 6, md: 8 }} />
-              <CardCarouselSkeleton />
-            </>
-          }
+      <Suspense>
+        <InfoSection
+          id="key-personnel"
+          params={params}
+          headingKey="about_key_personnel_heading"
+          bulletKey="about_key_personnel_bullet"
+          descriptionKey="about_key_personnel_description"
         >
-          <CapabilitiesContent params={params} />
-        </Suspense>
-      </Section> */}
+          <Suspense>
+            <KeyPersonnelContent params={params} />
+          </Suspense>
+        </InfoSection>
+        <InfoSection
+          id="corporate-downloads"
+          params={params}
+          headingKey="about_downloads_heading"
+          bulletKey="about_downloads_bullet"
+          descriptionKey="about_downloads_description"
+        />
+      </Suspense>
     </main>
   );
 }

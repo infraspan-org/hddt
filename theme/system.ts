@@ -28,6 +28,12 @@ const uniformRadii = Object.fromEntries(
 
 const config = defineConfig({
   globalCss: {
+    html: {
+      scrollBehavior: 'smooth',
+      // Keeps anchor targets clear of the fixed navbar
+      scrollPaddingTop: '20',
+      '@media (prefers-reduced-motion: reduce)': { scrollBehavior: 'auto' },
+    },
     body: { bg: { base: 'white', _dark: 'gray.900' }, color: 'fg' },
     'h1, h2, h3, h4, h5, h6': {
       fontFamily: 'heading',

@@ -1,15 +1,23 @@
-import type { SiteTextKey } from '@/sanity/lib/siteText';
+import { localize } from '@/sanity/lib/localize';
+import type { NewsCategoryRef } from '@/sanity/lib/queries';
 
-// Keep in sync with the category options in sanity/schemaTypes/news_post.ts
-export const categoryKeys = {
-  hdd_crossings: 'news_category_hdd_crossings',
-  hddt_social: 'news_category_hddt_social',
-} as const satisfies Record<string, SiteTextKey>;
+// The badge of a news post's category: its id (for the filter), name and Chakra colour palette
+export function newsBadge(category: NewsCategoryRef | null, lang: string) {
+  return {
+    category: category?.id ?? null,
+    categoryLabel: category ? localize(category.title, lang) : '',
+    categoryColor: category?.color ?? 'gray',
+  };
+}
 
-export type NewsCategory = keyof typeof categoryKeys;
-
-// Chakra colour palette of each category badge
-export const categoryPalettes: Record<NewsCategory, string> = { hdd_crossings: 'orange', hddt_social: 'blue' };
+// The categories used by at least one post, for the filter dropdown
+export function newsFilterOptions(posts: { category: NewsCategoryRef | null }[], lang: string) {
+  const options = new Map<string, string>();
+  for (const { category } of posts) {
+    if (category && !options.has(category.id)) options.set(category.id, localize(category.title, lang));
+  }
+  return [...options].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, lang));
+}
 
 // e.g. "18 December 2026"; "th" uses Thai month names and the Buddhist year
 export const formatNewsDate = (lang: string, date: string) =>

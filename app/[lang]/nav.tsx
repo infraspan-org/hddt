@@ -1,30 +1,42 @@
 import { Suspense } from 'react';
-import { contactNavItem, navItems } from '@/lib/routes';
+import { navEntries } from '@/lib/routes';
 import { getCountries, type Country } from '@/sanity/lib/queries';
 import { toLanguageId } from '@/sanity/env';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
-import { NavBar } from './nav-bar';
+import { NavBar, type NavEntryData } from './nav-bar';
 
 function NavContent({ lang, siteText, countries = [] }: { lang: string; siteText?: SiteText; countries?: Country[] }) {
-  return (
-    <NavBar
-      home={{ key: 'nav_home', href: `/${lang}`, label: t(siteText, 'nav_home', lang) }}
-      links={navItems
-        .filter(({ key }) => key !== contactNavItem.key)
-        .map(({ href, key }) => ({ key, href: `/${lang}${href}`, label: t(siteText, key, lang) }))}
-      locations={{
-        label: t(siteText, 'nav_locations', lang),
+  const entries: NavEntryData[] = navEntries.map((entry) => {
+    const label = t(siteText, entry.key, lang);
+    if (entry.key === 'nav_locations') {
+      return {
+        key: entry.key,
+        label,
         items: countries.map(({ slug, name }) => ({
           key: slug,
           href: `/${lang}/locations/${slug}`,
           label: name?.[toLanguageId(lang)] || name?.en || slug,
         })),
-      }}
-      contact={{
-        key: contactNavItem.key,
-        href: `/${lang}${contactNavItem.href}`,
-        label: t(siteText, contactNavItem.key, lang),
-      }}
+      };
+    }
+    if (entry.children) {
+      return {
+        key: entry.key,
+        label,
+        items: entry.children.map((child) => ({
+          key: child.key,
+          href: `/${lang}${child.href}`,
+          label: t(siteText, child.key, lang),
+        })),
+      };
+    }
+    return { key: entry.key, label, href: `/${lang}${entry.href}` };
+  });
+
+  return (
+    <NavBar
+      home={{ key: 'nav_home', href: `/${lang}`, label: t(siteText, 'nav_home', lang) }}
+      entries={entries}
       settings={{
         label: t(siteText, 'nav_settings', lang),
         themeLabel: t(siteText, 'nav_settings_theme', lang),

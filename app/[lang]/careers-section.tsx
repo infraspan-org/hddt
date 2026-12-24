@@ -1,0 +1,72 @@
+import { Box, Button, Flex, Text } from '@chakra-ui/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { LuBriefcase } from 'react-icons/lu';
+
+import { Section } from '@/components/section';
+import { SectionBullet } from '@/components/section-bullet';
+import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
+
+function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
+  const image = siteText?.home_careers_image?.url;
+  return (
+    <Section id="careers" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
+      <SectionBullet href="#careers" mb="4">
+        {t(siteText, 'home_careers_bullet', lang)}
+      </SectionBullet>
+      <Box
+        position="relative"
+        overflow="hidden"
+        rounded="2xl"
+        bg="gray.800"
+        color="white"
+        minH={{ base: '96', md: '80' }}
+      >
+        {image && <Image src={image} alt="" fill sizes="100vw" style={{ objectFit: 'cover' }} />}
+        <Box
+          position="absolute"
+          inset="0"
+          bgGradient={{ base: 'to-b', md: 'to-r' }}
+          gradientFrom="blackAlpha.800"
+          gradientTo="blackAlpha.200"
+        />
+        <Flex
+          position="relative"
+          h="full"
+          minH="inherit"
+          direction="column"
+          justify={{ base: 'flex-start', md: 'center' }}
+          align={{ base: 'center', md: 'flex-start' }}
+          textAlign={{ base: 'center', md: 'start' }}
+          gap="3"
+          p={{ base: 8, md: 14 }}
+          maxW={{ md: '2xl' }}
+        >
+          <Box as="h2" fontSize={{ base: '2xl', md: '4xl' }} fontWeight="bold" lineHeight="short">
+            {t(siteText, 'home_careers_card_heading', lang)}
+          </Box>
+          <Text fontSize={{ base: 'md', md: 'lg' }}>{t(siteText, 'home_careers_card_subtext', lang)}</Text>
+          <Button asChild colorPalette="secondary" variant="subtle" size="lg" mt="4">
+            <Link href={`/${lang}/careers`}>
+              {t(siteText, 'home_careers_button', lang)}
+              <LuBriefcase />
+            </Link>
+          </Button>
+        </Flex>
+      </Box>
+    </Section>
+  );
+}
+
+async function CmsCareersSection({ lang }: { lang: string }) {
+  return <CareersSectionContent lang={lang} siteText={await getSiteText()} />;
+}
+
+export function CareersSection({ lang }: { lang: string }) {
+  return (
+    <Suspense fallback={<CareersSectionContent lang={lang} />}>
+      <CmsCareersSection lang={lang} />
+    </Suspense>
+  );
+}

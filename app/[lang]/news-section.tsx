@@ -1,7 +1,7 @@
-import { Box, Button, Flex } from '@chakra-ui/react';
+import { Box, Link as ChakraLink, Flex } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LuArrowUpRight } from 'react-icons/lu';
+import { LuArrowRight } from 'react-icons/lu';
 
 import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
@@ -11,18 +11,24 @@ import { localize } from '@/sanity/lib/localize';
 import { getNewsList } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { NewsCard, type NewsGridItem } from './news/news-card';
-import { categoryKeys, formatNewsDate } from './news/news-meta';
+import { formatNewsDate, newsBadge } from './news/news-meta';
 
 const LATEST_COUNT = 10;
 
 function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?: SiteText; items?: NewsGridItem[] }) {
   const allNewsButton = (
-    <Button asChild colorPalette="secondary" variant="subtle" size="lg" width="100%">
+    <ChakraLink
+      asChild
+      fontWeight="bold"
+      color="secondary.fg"
+      ml={{ md: 'auto' }}
+      _hover={{ textDecoration: 'underline' }}
+    >
       <Link href={`/${lang}/news`}>
         {t(siteText, 'home_news_button', lang)}
-        <LuArrowUpRight />
+        <LuArrowRight />
       </Link>
-    </Button>
+    </ChakraLink>
   );
   return (
     <Section id="news" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
@@ -35,9 +41,7 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?
             {t(siteText, 'home_news_heading', lang)}
           </Box>
         </Flex>
-        <Box display={{ base: 'none', md: 'block' }} ml="auto">
-          {allNewsButton}
-        </Box>
+        {allNewsButton}
       </Flex>
       {!items ? (
         <CardCarouselSkeleton height="80" />
@@ -64,9 +68,6 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?
           </CardCarousel>
         )
       )}
-      <Box display={{ base: 'block', md: 'none' }} mt="6">
-        {allNewsButton}
-      </Box>
     </Section>
   );
 }
@@ -78,8 +79,7 @@ async function CmsNewsSection({ lang }: { lang: string }) {
     href: `/${lang}/news/${post.slug}`,
     title: localize(post.title, lang),
     date: formatNewsDate(lang, post.published_at),
-    category: post.category,
-    categoryLabel: post.category ? t(siteText, categoryKeys[post.category], lang) : '',
+    ...newsBadge(post.category, lang),
     image: post.image,
   }));
   return <NewsSectionContent lang={lang} siteText={siteText} items={items} />;

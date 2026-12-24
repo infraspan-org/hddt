@@ -1,85 +1,13 @@
-import { Box, Button, Card, Flex, Grid, Link as ChakraLink } from '@chakra-ui/react';
-import Image from 'next/image';
+import { Box, Link as ChakraLink, Flex, Grid } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LuArrowUpRight } from 'react-icons/lu';
+import { LuArrowRight } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
-import { localize } from '@/sanity/lib/localize';
-import { getFeaturedProjects, type FeaturedProject } from '@/sanity/lib/queries';
+import { getFeaturedProjects, type Project } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
-
-type CardProps = { project: FeaturedProject; lang: string; siteText?: SiteText };
-
-const countryName = ({ project, lang }: CardProps) => localize(project.country?.name, lang).toUpperCase();
-
-function ProjectLink({ project, lang, siteText }: CardProps) {
-  return (
-    <ChakraLink
-      asChild
-      fontSize="sm"
-      fontWeight="bold"
-      color="secondary.fg"
-      _groupHover={{ textDecoration: 'underline' }}
-      _hover={{ textDecoration: 'underline' }}
-      _after={{ content: '""', position: 'absolute', inset: 0 }}
-    >
-      <Link href={`/${lang}/projects/${project.slug}`}>
-        {t(siteText, 'home_projects_card_link', lang)}
-        <LuArrowUpRight />
-      </Link>
-    </ChakraLink>
-  );
-}
-
-function LargeProjectCard(props: CardProps) {
-  const { project, lang } = props;
-  return (
-    <Card.Root className="group" position="relative" overflow="hidden" h="100%" gridRow={{ md: 'span 2' }}>
-      <Box position="relative" aspectRatio="wide" bg="bg.muted">
-        {project.image && (
-          <Image src={project.image} alt="" fill sizes="(min-width: 48em) 50vw, 100vw" style={{ objectFit: 'cover' }} />
-        )}
-      </Box>
-      <Card.Body gap="2">
-        <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase">
-          {countryName(props)}
-        </Card.Title>
-        <Card.Description asChild color="fg" fontSize={{ base: '2xl', '2xl': '3xl' }} fontWeight="bold">
-          <h3>{localize(project.title, lang)}</h3>
-        </Card.Description>
-      </Card.Body>
-      <Card.Footer>
-        <ProjectLink {...props} />
-      </Card.Footer>
-    </Card.Root>
-  );
-}
-
-function SmallProjectCard(props: CardProps) {
-  const { project, lang } = props;
-  return (
-    <Card.Root className="group" position="relative" flexDirection="row" overflow="hidden">
-      <Box position="relative" flexShrink={0} w="48" maxW="2/5" bg="bg.muted">
-        {project.image && <Image src={project.image} alt="" fill sizes="192px" style={{ objectFit: 'cover' }} />}
-      </Box>
-      <Flex direction="column" flex="1" minW="0">
-        <Card.Body gap="2">
-          <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase">
-            {countryName(props)}
-          </Card.Title>
-          <Card.Description asChild color="fg" fontSize={{ base: '2xl', '2xl': '3xl' }} fontWeight="bold">
-            <h3>{localize(project.title, lang)}</h3>
-          </Card.Description>
-        </Card.Body>
-        <Card.Footer>
-          <ProjectLink {...props} />
-        </Card.Footer>
-      </Flex>
-    </Card.Root>
-  );
-}
+import { ProjectCard } from './project-card';
 
 function ProjectsSectionContent({
   lang,
@@ -88,9 +16,8 @@ function ProjectsSectionContent({
 }: {
   lang: string;
   siteText?: SiteText;
-  projects?: FeaturedProject[];
+  projects?: Project[];
 }) {
-  const [first, ...rest] = [...projects].sort((a, b) => a.featured_rank - b.featured_rank);
   return (
     <Section id="projects" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }}>
@@ -102,18 +29,23 @@ function ProjectsSectionContent({
             {t(siteText, 'home_projects_heading', lang)}
           </Box>
         </Flex>
-        <Button asChild colorPalette="secondary" variant="subtle" size="lg" ml={{ md: 'auto' }}>
+        <ChakraLink
+          asChild
+          fontWeight="bold"
+          color="secondary.fg"
+          ml={{ md: 'auto' }}
+          _hover={{ textDecoration: 'underline' }}
+        >
           <Link href={`/${lang}/projects`}>
             {t(siteText, 'home_projects_button', lang)}
-            <LuArrowUpRight />
+            <LuArrowRight />
           </Link>
-        </Button>
+        </ChakraLink>
       </Flex>
-      {first && (
-        <Grid mt="8" gap="6" templateColumns={{ md: '1fr 1fr' }} templateRows={{ md: '1fr 1fr' }}>
-          <LargeProjectCard project={first} lang={lang} siteText={siteText} />
-          {rest.slice(0, 2).map((project) => (
-            <SmallProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
+      {projects.length > 0 && (
+        <Grid mt="8" gap="6" templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}>
+          {projects.slice(0, 6).map((project) => (
+            <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
           ))}
         </Grid>
       )}

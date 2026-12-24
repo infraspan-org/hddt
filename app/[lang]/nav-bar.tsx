@@ -1,11 +1,8 @@
 'use client';
 
 import {
-  Accordion,
   Box,
-  Button,
   Container,
-  Drawer,
   Flex,
   HStack,
   Icon,
@@ -21,31 +18,19 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { Suspense, useEffect, useState } from 'react';
-import {
-  LuChevronDown,
-  LuGlobe,
-  LuHardHat,
-  LuHouse,
-  LuMapPin,
-  LuMenu,
-  LuMoon,
-  LuNewspaper,
-  LuPhone,
-  LuSun,
-  LuUser,
-  LuX,
-} from 'react-icons/lu';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { LuChevronDown, LuGlobe, LuMoon, LuSun } from 'react-icons/lu';
 import { navigateToLocale } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
+import { MobileMenu } from './mobile-menu';
 
 export type NavLinkData = { key: string; href: string; label: string };
+// A plain link when `href` is set, otherwise a dropdown of `items`
+export type NavEntryData = { key: string; label: string; href?: string; items?: NavLinkData[] };
 
 type NavBarProps = {
   home: NavLinkData;
-  links: NavLinkData[];
-  locations: { label: string; items: NavLinkData[] };
-  contact: NavLinkData;
+  entries: NavEntryData[];
   settings: SettingsData;
 };
 
@@ -61,14 +46,8 @@ export type SettingsData = {
 
 const NAV_HEIGHT = '20';
 
-const linkIcons: Record<string, React.ReactNode> = {
-  nav_about_us: <LuUser />,
-  nav_projects: <LuHardHat />,
-  nav_news: <LuNewspaper />,
-};
-
 // usePathname() needs request data, so it lives inside its own Suspense boundary.
-// The fallback renders the same bar with no active link, which keeps prerendering static.
+// The fallback renders the same bar, which keeps prerendering static.
 export function NavBar(props: NavBarProps) {
   return (
     <Suspense fallback={<NavBarView {...props} pathname="" />}>
@@ -81,24 +60,20 @@ function NavBarWithPathname(props: NavBarProps) {
   return <NavBarView {...props} pathname={usePathname()} />;
 }
 
-function NavBarView({ home, links, locations, contact, settings, pathname }: NavBarProps & { pathname: string }) {
-  const [locationsOpen, setLocationsOpen] = useState(false);
+function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathname: string }) {
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Close both overlays whenever the viewport crosses the desktop/mobile breakpoint
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 64em)');
+    const mq = window.matchMedia('(min-width: 80em)');
     const reset = () => {
-      setLocationsOpen(false);
+      setOpenMenu(null);
       setMobileOpen(false);
     };
     mq.addEventListener('change', reset);
     return () => mq.removeEventListener('change', reset);
   }, []);
-
-  const isActive = (href: string) => (href === home.href ? pathname === href : pathname.startsWith(href));
-  const activeStyle = (href: string) =>
-    isActive(href) ? { fontWeight: 'bold', textDecoration: 'underline' } : { fontWeight: 'normal' };
 
   return (
     <>
@@ -114,75 +89,33 @@ function NavBarView({ home, links, locations, contact, settings, pathname }: Nav
         gradientFrom={{ base: 'white/90', _dark: 'white/12' }}
         gradientTo={{ base: 'white/40', _dark: 'white/3' }}
         backdropFilter="auto"
-        backdropBlur="xl"
-        backdropSaturate="1.8"
+        backdropBlur={{ base: 'md', xl: 'xl' }}
+        backdropSaturate={{ base: '1', xl: '1.8' }}
         color="fg"
       >
         <Container maxW="none" h="full" px="0">
-          <Flex flex="1" h="full" align="center" justify="space-between" gap={4} mx={{ base: 5, sm: 9, md: 14 }}>
-            <LogoLink href={home.href} label={home.label} alignSelf="center" maxW={{ base: '50%', lg: 'full' }} />
-            <HStack as="nav" aria-label="Main" display={{ base: 'none', lg: 'flex' }} gap={{ lg: 5, xl: 7, '2xl': 8 }}>
-              {links.map(({ key, href, label }) => (
-                <NavLink key={key} href={href} active={isActive(href)}>
-                  {label}
-                </NavLink>
-              ))}
-              <Menu.Root
-                open={locationsOpen}
-                onOpenChange={(e) => setLocationsOpen(e.open)}
-                positioning={{ placement: 'bottom-start' }}
-              >
-                <Menu.Trigger asChild>
-                  <ChakraLink
-                    as="button"
-                    color="fg"
-                    cursor="pointer"
-                    fontSize="md"
-                    fontWeight="normal"
-                    _hover={{ textDecoration: 'underline' }}
-                  >
-                    <HStack as="span" gap={1}>
-                      {locations.label}
-                      <Icon
-                        size="sm"
-                        transition="transform 0.2s"
-                        transform={locationsOpen ? 'rotate(180deg)' : 'none'}
-                        _motionReduce={{ transition: 'none' }}
-                      >
-                        <LuChevronDown />
-                      </Icon>
-                    </HStack>
-                  </ChakraLink>
-                </Menu.Trigger>
-                <Portal>
-                  <Menu.Positioner>
-                    <Menu.Content>
-                      {locations.items.map(({ key, href, label }) => (
-                        <Menu.Item key={key} value={key} asChild cursor="pointer" minH="11">
-                          <Link href={href}>{label}</Link>
-                        </Menu.Item>
-                      ))}
-                    </Menu.Content>
-                  </Menu.Positioner>
-                </Portal>
-              </Menu.Root>
-              <HStack gap={2}>
-                <ContactButton contact={contact} style={activeStyle(contact.href)} />
-                <SettingsMenu settings={settings} pathname={pathname} />
-              </HStack>
-            </HStack>
-            <HStack display={{ base: 'flex', lg: 'none' }} gap={3}>
+          <Flex flex="1" h="full" align="center" justify="space-between" gap={4} mx="6">
+            <LogoLink href={home.href} label={home.label} alignSelf="center" maxW={{ base: '50%', xl: 'full' }} />
+            <HStack as="nav" aria-label="Main" display={{ base: 'none', xl: 'flex' }} gap={{ xl: 4, '2xl': 7 }}>
+              {entries.map((entry) =>
+                entry.items ? (
+                  <NavDropdown
+                    key={entry.key}
+                    entry={entry}
+                    open={openMenu === entry.key}
+                    onOpenChange={(open) => setOpenMenu(open ? entry.key : null)}
+                  />
+                ) : (
+                  <NavLink key={entry.key} href={entry.href ?? '#'}>
+                    {entry.label}
+                  </NavLink>
+                )
+              )}
               <SettingsMenu settings={settings} pathname={pathname} />
-              <MobileMenu
-                open={mobileOpen}
-                setOpen={setMobileOpen}
-                links={links}
-                locations={locations}
-                contact={contact}
-                isActive={isActive}
-                activeStyle={activeStyle}
-                home={home}
-              />
+            </HStack>
+            <HStack display={{ base: 'flex', xl: 'none' }} gap={3}>
+              <SettingsMenu settings={settings} pathname={pathname} />
+              <MobileMenu open={mobileOpen} setOpen={setMobileOpen} home={home} entries={entries} />
             </HStack>
           </Flex>
         </Container>
@@ -192,58 +125,78 @@ function NavBarView({ home, links, locations, contact, settings, pathname }: Nav
   );
 }
 
-function NavLink({
-  href,
-  active,
-  onClick,
-  children,
+function NavDropdown({
+  entry,
+  open,
+  onOpenChange,
 }: {
-  href: string;
-  active: boolean;
-  onClick?: () => void;
-  children: React.ReactNode;
+  entry: NavEntryData;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Hover opens the menu; a short delay on leaving lets the pointer cross the gap to the portaled content
+  const hoverOpen = () => {
+    clearTimeout(timer.current);
+    onOpenChange(true);
+  };
+  const hoverClose = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => onOpenChange(false), 120);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   return (
-    <ChakraLink
-      asChild
-      color="fg"
-      fontWeight={active ? 'bold' : 'normal'}
-      textDecoration={active ? 'underline' : 'none'}
-      _hover={{ textDecoration: 'underline' }}
-    >
-      <Link href={href} aria-current={active ? 'page' : undefined} onClick={onClick}>
-        {children}
-      </Link>
-    </ChakraLink>
+    <Menu.Root open={open} onOpenChange={(e) => onOpenChange(e.open)} positioning={{ placement: 'bottom-start' }}>
+      <Menu.Trigger asChild>
+        <ChakraLink
+          as="button"
+          color="fg"
+          cursor="pointer"
+          fontSize="md"
+          whiteSpace="nowrap"
+          _hover={{ textDecoration: 'underline' }}
+          onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen()}
+          onPointerLeave={(e) => e.pointerType === 'mouse' && hoverClose()}
+        >
+          <HStack as="span" gap={1}>
+            {entry.label}
+            <Icon
+              size="sm"
+              transition="transform 0.2s"
+              transform={open ? 'rotate(180deg)' : 'none'}
+              _motionReduce={{ transition: 'none' }}
+            >
+              <LuChevronDown />
+            </Icon>
+          </HStack>
+        </ChakraLink>
+      </Menu.Trigger>
+      <Portal>
+        <Menu.Positioner>
+          <Menu.Content
+            onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen()}
+            onPointerLeave={(e) => e.pointerType === 'mouse' && hoverClose()}
+          >
+            {entry.items?.map(({ key, href, label }) => (
+              <Menu.Item key={key} value={key} asChild cursor="pointer" minH="11">
+                <Link href={href}>{label}</Link>
+              </Menu.Item>
+            ))}
+          </Menu.Content>
+        </Menu.Positioner>
+      </Portal>
+    </Menu.Root>
   );
 }
 
-function ContactButton({
-  contact,
-  style,
-  fullWidth,
-  onClick,
-}: {
-  contact: NavLinkData;
-  style: { fontWeight: string; textDecoration?: string };
-  fullWidth?: boolean;
-  onClick?: () => void;
-}) {
+function NavLink({ href, onClick, children }: { href: string; onClick?: () => void; children: React.ReactNode }) {
   return (
-    <Button
-      asChild
-      variant={fullWidth ? 'solid' : 'subtle'}
-      colorPalette="secondary"
-      fontSize="md"
-      w={fullWidth ? 'full' : undefined}
-      size={fullWidth ? 'lg' : 'sm'}
-      {...style}
-    >
-      <Link href={contact.href} onClick={onClick}>
-        <LuPhone />
-        {contact.label}
+    <ChakraLink asChild color="fg" whiteSpace="nowrap" _hover={{ textDecoration: 'underline' }}>
+      <Link href={href} onClick={onClick}>
+        {children}
       </Link>
-    </Button>
+    </ChakraLink>
   );
 }
 
@@ -351,127 +304,5 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
         </Popover.Positioner>
       </Portal>
     </Popover.Root>
-  );
-}
-
-function MobileMenu({
-  home,
-  links,
-  locations,
-  contact,
-  open,
-  setOpen,
-  isActive,
-  activeStyle,
-}: Omit<NavBarProps, 'settings'> & {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  isActive: (href: string) => boolean;
-  activeStyle: (href: string) => { fontWeight: string; textDecoration?: string };
-}) {
-  const close = () => setOpen(false);
-
-  return (
-    <Drawer.Root open={open} onOpenChange={(e) => setOpen(e.open)} size="full" placement="end">
-      <Drawer.Trigger asChild>
-        <IconButton variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Menu">
-          <LuMenu />
-        </IconButton>
-      </Drawer.Trigger>
-      <Portal>
-        <Drawer.Backdrop />
-        <Drawer.Positioner>
-          <Drawer.Content>
-            <Drawer.Header justifyContent="flex-end" px={5} h={NAV_HEIGHT} flexShrink={0}>
-              <Drawer.CloseTrigger asChild position="static">
-                <IconButton variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Close">
-                  <LuX />
-                </IconButton>
-              </Drawer.CloseTrigger>
-            </Drawer.Header>
-            <Drawer.Body display="flex" flexDirection="column" px={5} pt={3} pb={6}>
-              <Stack as="nav" aria-label="Main" gap={2} flex="1">
-                <MobileNavLink href={home.href} active={isActive(home.href)} onClick={close} icon={<LuHouse />}>
-                  {home.label}
-                </MobileNavLink>
-                {links.map(({ key, href, label }) => (
-                  <MobileNavLink key={key} href={href} active={isActive(href)} onClick={close} icon={linkIcons[key]}>
-                    {label}
-                  </MobileNavLink>
-                ))}
-                <Accordion.Root collapsible defaultValue={['locations']} variant="plain">
-                  <Accordion.Item value="locations" borderBottomWidth="0">
-                    <Accordion.ItemTrigger
-                      px={3}
-                      h="10"
-                      justifyContent="flex-start"
-                      gap={2}
-                      cursor="pointer"
-                      color="fg"
-                      fontSize="md"
-                      lineHeight="inherit"
-                      fontWeight="normal"
-                      _hover={{ textDecoration: 'underline' }}
-                    >
-                      <LuMapPin />
-                      {locations.label}
-                      <Accordion.ItemIndicator>
-                        <LuChevronDown />
-                      </Accordion.ItemIndicator>
-                    </Accordion.ItemTrigger>
-                    <Accordion.ItemContent>
-                      <Accordion.ItemBody pb={0} pt={2} pl={3}>
-                        <Stack gap={2}>
-                          {locations.items.map(({ key, href, label }) => (
-                            <MobileNavLink key={key} href={href} active={false} onClick={close}>
-                              {label}
-                            </MobileNavLink>
-                          ))}
-                        </Stack>
-                      </Accordion.ItemBody>
-                    </Accordion.ItemContent>
-                  </Accordion.Item>
-                </Accordion.Root>
-              </Stack>
-              <ContactButton contact={contact} style={activeStyle(contact.href)} fullWidth onClick={close} />
-            </Drawer.Body>
-          </Drawer.Content>
-        </Drawer.Positioner>
-      </Portal>
-    </Drawer.Root>
-  );
-}
-function MobileNavLink({
-  href,
-  active,
-  onClick,
-  icon,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  onClick?: () => void;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <ChakraLink
-      asChild
-      display="flex"
-      alignItems="center"
-      gap={2}
-      px={3}
-      py={2}
-      fontSize="md"
-      color="fg"
-      fontWeight={active ? 'bold' : 'normal'}
-      textDecoration={active ? 'underline' : 'none'}
-      _hover={{ textDecoration: 'underline' }}
-    >
-      <Link href={href} aria-current={active ? 'page' : undefined} onClick={onClick}>
-        {icon}
-        {children}
-      </Link>
-    </ChakraLink>
   );
 }

@@ -15,14 +15,9 @@ export const news_post = defineType({
     defineField({ name: 'published_at', type: 'datetime', validation: (r) => r.required() }),
     defineField({
       name: 'category',
-      type: 'string',
-      options: {
-        list: [
-          { title: 'HDD Crossings', value: 'hdd_crossings' },
-          { title: 'HDDT Social', value: 'hddt_social' },
-        ],
-        layout: 'radio',
-      },
+      description: 'Create more categories (and pick their badge colour) under "News category".',
+      type: 'reference',
+      to: [{ type: 'news_category' }],
       validation: (r) => r.required(),
     }),
     defineField({ name: 'excerpt', type: 'localized_text' }),

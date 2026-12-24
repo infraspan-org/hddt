@@ -1,7 +1,17 @@
 import { Box, Breadcrumb, Flex, HStack, Skeleton } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Fragment, Suspense } from 'react';
-import { LuHardHat, LuHouse, LuMapPin, LuNewspaper, LuPhone, LuUser } from 'react-icons/lu';
+import {
+  LuBriefcase,
+  LuHardHat,
+  LuHouse,
+  LuMapPin,
+  LuNewspaper,
+  LuPhone,
+  LuTruck,
+  LuUser,
+  LuWrench,
+} from 'react-icons/lu';
 import { Section } from '@/components/section';
 import { SectionBullet } from '@/components/section-bullet';
 import { fill } from '@/lib/template';
@@ -29,6 +39,9 @@ const crumbIcons: Partial<Record<SiteTextKey, React.ReactNode>> = {
   nav_news: <LuNewspaper />,
   nav_locations: <LuMapPin />,
   nav_contact_us: <LuPhone />,
+  nav_capabilities: <LuWrench />,
+  nav_fleet: <LuTruck />,
+  nav_careers: <LuBriefcase />,
 };
 
 const text = (

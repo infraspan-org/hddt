@@ -1,0 +1,223 @@
+'use client';
+
+import {
+  Box,
+  type BoxProps,
+  Card,
+  CloseButton,
+  Dialog,
+  Flex,
+  Link as ChakraLink,
+  Portal,
+  Text,
+} from '@chakra-ui/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from 'react';
+import { LuArrowRight } from 'react-icons/lu';
+import { CardCarousel } from '@/components/card-carousel';
+import { carouselItemProps } from '@/components/card-carousel-item';
+
+// Marker positions are percentages of the 900 x 374 /world-map.svg
+const MAP = { width: 900, height: 374 };
+
+export type MapLocation = {
+  slug: string;
+  name: string;
+  x: number;
+  y: number;
+  labelAbove: boolean;
+  image: string | null;
+  // Present when HDDT operates in the country
+  page?: { href: string; summary: string | null };
+  project?: { title: string; summary: string | null; href: string; allHref: string };
+};
+
+export type MapLabels = {
+  map: string;
+  visit: string;
+  project: string;
+  projectLink: string;
+  allProjects: string;
+  previous: string;
+  next: string;
+  close: string;
+};
+
+// Concentric circles of a map marker, centred on the marker's position
+function Layer({ size, bg, grow }: { size: BoxProps['boxSize']; bg: string; grow?: boolean }) {
+  return (
+    <Box
+      position="absolute"
+      top="50%"
+      left="50%"
+      transform="translate(-50%, -50%)"
+      boxSize={size}
+      rounded="full"
+      bg={bg}
+      transition="transform 0.2s"
+      {...(grow
+        ? {
+            _groupHover: { transform: 'translate(-50%, -50%) scale(1.25)' },
+            _groupFocusVisible: { transform: 'translate(-50%, -50%) scale(1.25)' },
+          }
+        : { _groupFocusVisible: { outline: 'md', outlineColor: 'brand.fg', outlineOffset: '1' } })}
+    />
+  );
+}
+
+function DialogLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <ChakraLink asChild fontWeight="bold" color="secondary.fg" alignSelf="flex-start">
+      <Link href={href}>
+        {children}
+        <LuArrowRight />
+      </Link>
+    </ChakraLink>
+  );
+}
+
+export function LocationsMap({ locations, labels }: { locations: MapLocation[]; labels: MapLabels }) {
+  const [selected, setSelected] = useState<MapLocation | null>(null);
+
+  return (
+    <>
+      <Box
+        role="group"
+        aria-label={labels.map}
+        position="relative"
+        w="full"
+        style={{ aspectRatio: `${MAP.width} / ${MAP.height}` }}
+      >
+        <Box
+          position="absolute"
+          inset="0"
+          bg={{ base: 'brand.solid/20', _dark: 'white/8' }}
+          css={{
+            maskImage: 'url(/world-map.svg)',
+            maskSize: '100% 100%',
+            maskRepeat: 'no-repeat',
+          }}
+        />
+        {locations.map((location) => {
+          const { slug, name, x, y, labelAbove } = location;
+          return (
+            <Box
+              asChild
+              key={slug}
+              className="group"
+              onClick={() => setSelected(location)}
+              position="absolute"
+              left={`${x}%`}
+              top={`${y}%`}
+              boxSize="0"
+              cursor="pointer"
+              _focusVisible={{ outline: 'none' }}
+            >
+              <button type="button" aria-haspopup="dialog" aria-label={name}>
+                <Layer size={{ base: 7, md: 11 }} bg="brand.fg/15" grow />
+                <Layer size={{ base: 5, md: 7 }} bg="brand.fg/25" grow />
+                <Layer size={{ base: 2, md: 2.5 }} bg="brand.fg" />
+                <Box
+                  as="span"
+                  position="absolute"
+                  left="50%"
+                  transform="translateX(-50%)"
+                  {...(labelAbove ? { bottom: { base: 4, md: 7 } } : { top: { base: 4, md: 7 } })}
+                  fontSize={{ base: '2xs', md: 'sm' }}
+                  fontWeight="bold"
+                  whiteSpace="nowrap"
+                >
+                  {name}
+                </Box>
+              </button>
+            </Box>
+          );
+        })}
+      </Box>
+      <CardCarousel labels={{ previous: labels.previous, next: labels.next }} arrowsMobileOnly>
+        {locations.map((location) => (
+          <Card.Root
+            asChild
+            key={location.slug}
+            variant="subtle"
+            overflow="hidden"
+            cursor="pointer"
+            textAlign="start"
+            {...carouselItemProps}
+          >
+            <button type="button" aria-haspopup="dialog" onClick={() => setSelected(location)}>
+              <Box position="relative" aspectRatio="wide" bg="bg.emphasized" w="full">
+                {location.image && (
+                  <Image
+                    src={location.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 62em) 33vw, (min-width: 48em) 50vw, 75vw"
+                    style={{ objectFit: 'cover' }}
+                  />
+                )}
+              </Box>
+              <Card.Body gap="3" w="full">
+                <Card.Title fontSize={{ base: 'xl', xl: '2xl' }} fontWeight="bold">
+                  {location.name}
+                </Card.Title>
+              </Card.Body>
+            </button>
+          </Card.Root>
+        ))}
+      </CardCarousel>
+      <Dialog.Root
+        open={selected !== null}
+        onOpenChange={(e) => !e.open && setSelected(null)}
+        placement="center"
+        motionPreset="slide-in-bottom"
+      >
+        <Portal>
+          <Dialog.Backdrop />
+          <Dialog.Positioner>
+            <Dialog.Content mx="4">
+              {selected && (
+                <>
+                  <Dialog.Header>
+                    <Dialog.Title fontSize="2xl">{selected.name}</Dialog.Title>
+                  </Dialog.Header>
+                  <Dialog.Body>
+                    <Flex direction="column" gap="6">
+                      {selected.page && (
+                        <Flex direction="column" gap="3">
+                          {selected.page.summary && <Text color="fg.muted">{selected.page.summary}</Text>}
+                          <DialogLink href={selected.page.href}>{labels.visit}</DialogLink>
+                        </Flex>
+                      )}
+                      {selected.project && (
+                        <Flex direction="column" gap="2">
+                          <Text fontSize="xs" fontWeight="bold" textTransform="uppercase" letterSpacing="widest">
+                            {labels.project}
+                          </Text>
+                          <ChakraLink asChild fontSize="lg" fontWeight="bold" color="fg">
+                            <Link href={selected.project.href}>{selected.project.title}</Link>
+                          </ChakraLink>
+                          {selected.project.summary && (
+                            <Text color="fg.muted" lineClamp="3">
+                              {selected.project.summary}
+                            </Text>
+                          )}
+                          <DialogLink href={selected.project.href}>{labels.projectLink}</DialogLink>
+                          <DialogLink href={selected.project.allHref}>{labels.allProjects}</DialogLink>
+                        </Flex>
+                      )}
+                    </Flex>
+                  </Dialog.Body>
+                  <Dialog.CloseTrigger asChild>
+                    <CloseButton size="sm" borderRadius="full" aria-label={labels.close} />
+                  </Dialog.CloseTrigger>
+                </>
+              )}
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+    </>
+  );
+}

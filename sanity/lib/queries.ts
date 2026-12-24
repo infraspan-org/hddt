@@ -9,13 +9,15 @@ export type Localized = Record<string, string | null> | null;
 // Rich text per language. A string is content saved before the field became rich text.
 export type LocalizedBlocks = Record<string, PortableTextBlock[] | string | null> | null;
 
+export type NewsCategoryRef = { id: string; title: Localized; color: string | null };
+
 export type NewsSummary = {
   _id: string;
   slug: string;
   title: Localized;
   excerpt: Localized;
   published_at: string;
-  category: 'hdd_crossings' | 'hddt_social' | null;
+  category: NewsCategoryRef | null;
   image: string | null;
 };
 
@@ -25,26 +27,25 @@ export type NewsArticle = NewsSummary & {
   gallery: { _key: string; url: string; caption: Localized }[] | null;
 };
 
-export type ProjectSummary = {
+export type Project = {
   _id: string;
   slug: string;
   title: Localized;
   summary: Localized;
+  year: number | null;
+  // ISO 3166-1 alpha-2 code
+  country: string | null;
+  crossing_id: string | null;
+  pipe: string | null;
+  duct: string | null;
+  // Metres
+  length: number | null;
+  ground_conditions: string[] | null;
 };
 
-export type Project = ProjectSummary & {
-  image: string | null;
-  country: { slug: string; name: Localized } | null;
-};
+export type Career = { _id: string; title: Localized; country: string | null; description: Localized };
 
-export type FeaturedProject = {
-  _id: string;
-  slug: string;
-  title: Localized;
-  country: { name: Localized } | null;
-  featured_rank: number;
-  image: string | null;
-};
+export type Stats = { crossings: number; length: number; countries: number; locations: number };
 
 // Lists never throw: if Sanity is down the page just shows no items instead of an error page
 async function listOrEmpty<T>(label: string, fetch: () => Promise<T[] | null>): Promise<T[]> {
@@ -192,6 +193,11 @@ const devSampleGallery = (n: number) =>
     caption: { en: caption, th: `(TH) ${caption}` },
   }));
 
+const devCategories = {
+  hdd_crossings: { id: 'dev-category-crossings', title: { en: 'HDD Crossings' }, color: 'orange' },
+  hddt_social: { id: 'dev-category-social', title: { en: 'HDDT Social' }, color: 'blue' },
+} satisfies Record<string, NewsCategoryRef>;
+
 // Only used by `next dev` (Sanity isn't called there, or can't be reached), so the News pages can be developed offline
 const devSampleNews = (): NewsArticle[] =>
   (
@@ -220,7 +226,7 @@ const devSampleNews = (): NewsArticle[] =>
     title: { en: title, th: `(TH) ${title}` },
     excerpt: { en: `Sample excerpt for "${title}". Lorem ipsum dolor sit amet, consectetur adipiscing elit.` },
     published_at: `${date}T00:00:00Z`,
-    category,
+    category: devCategories[category],
     image: i === 3 ? null : sampleImage(from, to),
     body: { en: devSampleBody(i + 1) },
     // The second post has no gallery, to check the page without one
@@ -236,7 +242,7 @@ export const getNewsList = () =>
       await sanityFetch<NewsSummary[] | null>(
         `*[_type == "news_post" && defined(slug.current)]
         | order(published_at desc)
-        {_id, "slug": slug.current, title, excerpt, published_at, category, "image": main_image.asset->url}`
+        {_id, "slug": slug.current, title, excerpt, published_at, "category": category->{"id": _id, title, color}, "image": main_image.asset->url}`
       ),
       () => devSampleNews()
     )
@@ -246,7 +252,8 @@ export const getNewsArticle = async (slug: string) =>
   devNewsFallback(
     await sanityFetch<NewsArticle | null>(
       `*[_type == "news_post" && slug.current == $slug][0]{
-        _id, "slug": slug.current, title, excerpt, published_at, category,
+        _id, "slug": slug.current, title, excerpt, published_at,
+        "category": category->{"id": _id, title, color},
         "image": main_image.asset->url,
         "body": ${localizedBlocks('body')},
         "gallery": images[defined(asset)]{_key, "url": asset->url, caption}
@@ -263,24 +270,22 @@ export const getNewsForSitemap = () =>
       {"slug": slug.current, "updatedAt": _updatedAt}`
   );
 
-// Every project, or only the ones in the country with this slug
-export const getProjects = (countrySlug?: string) =>
+const projectFields = `_id, "slug": slug.current, title, summary, year, country, crossing_id, pipe, duct, length,
+  "ground_conditions": coalesce(ground_conditions, []) + coalesce(ground_conditions_other, [])`;
+
+// Every project, newest first, or only the ones in this country (an ISO code such as "AU")
+export const getProjects = (countryCode?: string) =>
   listOrEmpty('projects', () =>
-    sanityFetch<ProjectSummary[]>(
-      `*[_type == "project" && defined(slug.current) && ($country == "" || country->slug.current == $country)]
-        | order(_createdAt desc)
-        {_id, "slug": slug.current, title, summary}`,
-      { country: countrySlug ?? '' }
+    sanityFetch<Project[]>(
+      `*[_type == "project" && defined(slug.current) && ($country == "" || country == $country)]
+        | order(year desc, _createdAt desc)
+        {${projectFields}}`,
+      { country: countryCode ?? '' }
     )
   );
 
 export const getProject = (slug: string) =>
-  sanityFetch<Project | null>(
-    `*[_type == "project" && slug.current == $slug][0]
-      {_id, "slug": slug.current, title, summary, "image": main_image.asset->url,
-       "country": country->{"slug": slug.current, "name": name}}`,
-    { slug }
-  );
+  sanityFetch<Project | null>(`*[_type == "project" && slug.current == $slug][0]{${projectFields}}`, { slug });
 
 // For the sitemap
 export const getProjectsForSitemap = () =>
@@ -290,27 +295,35 @@ export const getProjectsForSitemap = () =>
   );
 
 // Only used by `next dev` when Sanity can't be reached, so the layout can still be developed offline
-const devSampleProjects = (): FeaturedProject[] =>
+const devSampleProjects = (): Project[] =>
   [
-    'Sample project one, a long title to check how the large card wraps',
+    'Sample project one, a long title to check how the card wraps',
     'Sample project two',
     'Sample project three',
+    'Sample project four',
+    'Sample project five',
+    'Sample project six',
   ].map((title, i) => ({
     _id: `dev-sample-${i + 1}`,
     slug: `sample-project-${i + 1}`,
     title: { en: title },
-    country: null,
-    featured_rank: i + 1,
-    image: null,
+    summary: { en: 'Sample summary of a crossing completed by HDDT, used only while developing offline.' },
+    year: 2026 - i,
+    country: ['AU', 'TH', 'GY', 'US', 'NZ', 'MY'][i],
+    crossing_id: `FTP${i + 1} KP ${280 + i}.365`,
+    pipe: '42"',
+    duct: '6"',
+    length: 400 + i * 120,
+    ground_conditions: i % 2 ? ['Rock', 'Clay'] : ['Sand'],
   }));
 
-// Featured #1 to #3 for the home page. Never throws: if Sanity is down the section just shows no projects.
-export async function getFeaturedProjects(): Promise<FeaturedProject[]> {
+// The projects marked as featured, for the home page. Never throws: if Sanity is down the section just shows no projects.
+export async function getFeaturedProjects(): Promise<Project[]> {
   try {
-    const projects = await sanityFetch<FeaturedProject[] | null>(
-      `*[_type == "project" && defined(slug.current) && featured_rank in [1, 2, 3]]
-        | order(featured_rank asc)
-        {_id, "slug": slug.current, title, "country": country->{name}, featured_rank, "image": main_image.asset->url}`
+    const projects = await sanityFetch<Project[] | null>(
+      `*[_type == "project" && defined(slug.current) && featured == true]
+        | order(year desc, _createdAt desc)[0...6]
+        {${projectFields}}`
     );
     return projects ?? (process.env.NODE_ENV === 'development' ? devSampleProjects() : []);
   } catch (error) {
@@ -328,7 +341,10 @@ export type Country = {
   _id: string;
   slug: string;
   name: Localized;
-  // Marker position on the world map, in percent
+  // ISO 3166-1 alpha-2 code, to find the projects done in this country
+  code: string | null;
+  // False for a country that only has a marker on the map, for its projects
+  hasPage: boolean;
   mapX: number | null;
   mapY: number | null;
   labelAbove: boolean | null;
@@ -339,22 +355,44 @@ export type Country = {
 
 // Used until the countries are created in Sanity, so the menus and map are never empty
 const defaultCountries: Country[] = [
-  { slug: 'australia', name: 'Australia', mapX: 87.2, mapY: 72.9, labelAbove: false },
-  { slug: 'thailand', name: 'Thailand', mapX: 78, mapY: 46.1, labelAbove: true },
-  { slug: 'guyana', name: 'Guyana', mapX: 33.6, mapY: 52.9, labelAbove: true },
+  { slug: 'australia', code: 'AU', name: 'Australia', mapX: 87.2, mapY: 72.9, labelAbove: false },
+  { slug: 'thailand', code: 'TH', name: 'Thailand', mapX: 78, mapY: 46.1, labelAbove: true },
+  { slug: 'guyana', code: 'GY', name: 'Guyana', mapX: 33.6, mapY: 52.9, labelAbove: true },
 ].map(({ name, ...country }) => ({
   ...country,
   _id: `default-${country.slug}`,
+  hasPage: true,
   name: { en: name, th: { Australia: 'ออสเตรเลีย', Thailand: 'ประเทศไทย', Guyana: 'กายอานา' }[name]! },
   image: null,
-  summary: null,
+  summary:
+    process.env.NODE_ENV === 'development'
+      ? { en: `Sample summary for ${name}. Horizontal directional drilling across rivers, roads and pipelines.` }
+      : null,
   content: null,
 }));
 
-const countryFields = `_id, "slug": slug.current, name, "mapX": map_x, "mapY": map_y, "labelAbove": map_label_above,
+// Dev only: a country with a map marker and a project but no location page
+if (process.env.NODE_ENV === 'development') {
+  defaultCountries.push({
+    _id: 'default-united-states',
+    slug: 'united-states',
+    code: 'US',
+    hasPage: false,
+    name: { en: 'United States' },
+    mapX: 22,
+    mapY: 36,
+    labelAbove: true,
+    image: null,
+    summary: null,
+    content: null,
+  });
+}
+
+const countryFields = `_id, "slug": slug.current, name, code, "hasPage": has_page != false, "mapX": map_x, "mapY": map_y, "labelAbove": map_label_above,
   "image": image.asset->url, summary, "content": ${localizedBlocks('content')}`;
 
-export const getCountries = () =>
+// Every country with a marker on the map, including those without a location page
+export const getMapCountries = () =>
   listOrEmpty('countries', async () => {
     const countries = await sanityFetch<Country[] | null>(
       `*[_type == "country" && defined(slug.current)] | order(order asc, name.en asc){${countryFields}}`
@@ -362,18 +400,77 @@ export const getCountries = () =>
     return countries?.length ? countries : defaultCountries;
   });
 
+// Only the countries HDDT operates in, which have a location page
+export const getCountries = async () => (await getMapCountries()).filter((country) => country.hasPage);
+
 export async function getCountry(slug: string): Promise<Country | null> {
   const country = await sanityFetch<Country | null>(
-    `*[_type == "country" && slug.current == $slug][0]{${countryFields}}`,
+    `*[_type == "country" && slug.current == $slug && has_page != false][0]{${countryFields}}`,
     { slug }
   );
   return country ?? defaultCountries.find((c) => c.slug === slug) ?? null;
 }
 
+// The project each country shows in its map dialog
+export const getCountryProjects = () =>
+  listOrEmpty('country projects', async () => {
+    const projects = await sanityFetch<Project[]>(
+      `*[_type == "project" && defined(slug.current) && featured_for_country == true]{${projectFields}}`
+    );
+    // Dev only: sample projects for Australia (has a page) and the United States (no page)
+    return projects?.length || process.env.NODE_ENV !== 'development'
+      ? projects
+      : devSampleProjects().filter((project) => project.country === 'AU' || project.country === 'US');
+  });
+
 // For the sitemap
 export const getCountriesForSitemap = async () => {
   const countries = await sanityFetch<{ slug: string; updatedAt: string }[] | null>(
-    `*[_type == "country" && defined(slug.current)]{"slug": slug.current, "updatedAt": _updatedAt}`
+    `*[_type == "country" && defined(slug.current) && has_page != false]{"slug": slug.current, "updatedAt": _updatedAt}`
   );
   return countries?.length ? countries : defaultCountries.map(({ slug }) => ({ slug, updatedAt: undefined }));
 };
+
+export type KeyPerson = { _id: string; name: string; role: Localized; bio: Localized; photo: string | null };
+
+export const getKeyPersonnel = () =>
+  listOrEmpty('key personnel', () =>
+    sanityFetch<KeyPerson[]>(
+      `*[_type == "key_personnel"] | order(order asc, _createdAt asc){_id, name, role, bio, "photo": photo.asset->url}`
+    )
+  );
+
+export const getCareers = () =>
+  listOrEmpty('careers', () =>
+    sanityFetch<Career[]>(`*[_type == "career"] | order(_createdAt desc){_id, title, country, description}`)
+  );
+
+// Totals for the home page numbers. Never throws: if Sanity is down they show as zero.
+export async function getStats(): Promise<Stats> {
+  try {
+    const [totals, countries] = await Promise.all([
+      sanityFetch<Pick<Stats, 'crossings' | 'length' | 'countries'> | null>(
+        `{
+          "crossings": count(*[_type == "project"]),
+          "length": math::sum(*[_type == "project" && defined(length)].length),
+          "countries": count(array::unique(*[_type == "project" && defined(country)].country))
+        }`
+      ),
+      getCountries(),
+    ]);
+    return {
+      crossings: totals?.crossings ?? 0,
+      length: totals?.length ?? 0,
+      countries: totals?.countries ?? 0,
+      locations: countries.length,
+    };
+  } catch (error) {
+    // Let Next.js handle its own errors, e.g. requests cancelled at the end of a prerender
+    unstable_rethrow(error);
+    console.warn('Failed to load the numbers from Sanity', error instanceof Error ? error.message : error);
+    if (process.env.NODE_ENV === 'development') return { crossings: 0, length: 0, countries: 0, locations: 0 };
+    // During a prerender this never resolves, so the failure isn't built into the page
+    await connection();
+    return { crossings: 0, length: 0, countries: 0, locations: 0 };
+  }
+}

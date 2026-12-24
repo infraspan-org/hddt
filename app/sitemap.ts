@@ -3,7 +3,16 @@ import { locales } from '@/lib/i18n';
 import { SITE_ORIGIN } from '@/lib/routes';
 import { getCountriesForSitemap, getNewsForSitemap, getProjectsForSitemap } from '@/sanity/lib/queries';
 
-const paths = ['', '/about-us', '/projects', '/contact-us', '/news'];
+const paths = [
+  '',
+  '/about-us',
+  '/capabilities',
+  '/fleet-and-equipment',
+  '/careers',
+  '/projects',
+  '/contact-us',
+  '/news',
+];
 
 type Doc = { slug: string; updatedAt?: string };
 

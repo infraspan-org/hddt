@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/locations/
   });
 }
 
-async function CountryProjects({ lang, slug }: { lang: string; slug: string }) {
-  const [projects, siteText] = await Promise.all([getProjects(slug), getSiteText()]);
+async function CountryProjects({ lang, code }: { lang: string; code: string }) {
+  const [projects, siteText] = await Promise.all([getProjects(code), getSiteText()]);
   if (projects.length === 0) return null;
   return (
     <Flex direction="column" gap="3" mt="10">
@@ -72,9 +72,11 @@ async function CountryDetail({ params }: Pick<PageProps<'/[lang]/locations/[slug
         <Box fontSize={{ base: 'lg', md: 'xl' }} lineHeight="tall">
           <RichText value={localizeBlocks(country.content, lang)} />
         </Box>
-        <Suspense>
-          <CountryProjects lang={lang} slug={slug} />
-        </Suspense>
+        {country.code && (
+          <Suspense>
+            <CountryProjects lang={lang} code={country.code} />
+          </Suspense>
+        )}
       </Section>
     </main>
   );
