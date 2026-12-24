@@ -34,7 +34,7 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
           )}
         </Box>
       </Box>
-      <Flex direction="column" align="center" textAlign="center" minW="0">
+      <Flex direction="column" minW="0">
         <Box
           as="h1"
           mt="4"

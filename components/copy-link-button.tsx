@@ -31,7 +31,7 @@ export function CopyLinkButton({ labels, ...props }: Props) {
   };
 
   return (
-    <Button size="xs" variant="subtle" onClick={copy} {...props}>
+    <Button size="xs" onClick={copy} {...props}>
       {copied ? <LuClipboardCheck /> : <LuClipboard />}
       {labels.button}
     </Button>

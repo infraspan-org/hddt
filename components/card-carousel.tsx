@@ -116,22 +116,10 @@ export function CardCarousel({
         justify={{ base: 'flex-end', md: 'center' }}
         display={arrowsMobileOnly ? { base: 'flex', md: 'none' } : 'flex'}
       >
-        <IconButton
-          aria-label={labels.previous}
-          variant="subtle"
-          rounded="full"
-          disabled={!canPrev}
-          onClick={() => onArrow(-1)}
-        >
+        <IconButton aria-label={labels.previous} rounded="full" disabled={!canPrev} onClick={() => onArrow(-1)}>
           <LuArrowLeft />
         </IconButton>
-        <IconButton
-          aria-label={labels.next}
-          variant="subtle"
-          rounded="full"
-          disabled={!canNext}
-          onClick={() => onArrow(1)}
-        >
+        <IconButton aria-label={labels.next} rounded="full" disabled={!canNext} onClick={() => onArrow(1)}>
           <LuArrowRight />
         </IconButton>
       </Flex>
