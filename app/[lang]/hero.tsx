@@ -10,6 +10,7 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
   return (
     <Section
       id="home"
+      position="relative"
       minH="calc(100dvh - 5rem)"
       contentProps={{
         direction: 'column',
@@ -19,9 +20,8 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
         pb: { base: 10, sm: 14 },
       }}
     >
-      <Flex flex="1" align="center" justify="center" minH="48">
-        <HeroLogo href={`/${lang}`} label={t(siteText, 'hero_image_alt', lang)} />
-      </Flex>
+      <Flex flex="1" minH="48" />
+      <HeroLogo navHeight={5} />
       <Flex direction="column" alignItems="center" textAlign="center" minW="0">
         <Box
           as="h1"

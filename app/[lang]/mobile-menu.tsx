@@ -44,7 +44,11 @@ const menuButtonProps = {
   color: 'fg',
 } as const;
 
-// Below `sm` a dropdown slides to its own panel with a back button. From `sm` up its items open inline under a divider.
+// From `md` up, with a mouse, the sub menu follows the pointer instead of waiting for a click
+const hoverMenu = () => window.matchMedia('(min-width: 48em) and (hover: hover)').matches;
+const hoverOpens = (e: React.PointerEvent) => e.pointerType === 'mouse' && hoverMenu();
+
+// Below `md` a dropdown slides to its own panel with a back button. From `md` up its items open inline under a divider.
 export function MobileMenu({
   home,
   entries,
@@ -70,9 +74,9 @@ export function MobileMenu({
   return (
     <Drawer.Root open={open} onOpenChange={(e) => changeOpen(e.open)} size="full" placement="bottom">
       <Drawer.Trigger asChild>
-        <Button variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Menu" px={{ base: 0, sm: 3 }}>
+        <Button variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Menu" px={{ base: 0, md: 3 }}>
           <LuMenu />
-          <Box as="span" display={{ base: 'none', sm: 'inline' }}>
+          <Box as="span" display={{ base: 'none', md: 'inline' }}>
             Menu
           </Box>
         </Button>
@@ -90,9 +94,11 @@ export function MobileMenu({
             </Drawer.Header>
             <Drawer.Body px={0} pt={3} pb={6} overflowX="hidden">
               <Flex
-                w={{ base: '200%', sm: 'full' }}
-                transform={{ base: panel ? 'translateX(-50%)' : 'none', sm: 'none' }}
-                transition={{ base: `transform ${SLIDE}`, sm: 'none' }}
+                w={{ base: '200%', md: 'full' }}
+                justifyContent={{ md: 'center' }}
+                onPointerLeave={(e) => hoverOpens(e) && setPanel(null)}
+                transform={{ base: panel ? 'translateX(-50%)' : 'none', md: 'none' }}
+                transition={{ base: `transform ${SLIDE}`, md: 'none' }}
                 _motionReduce={{ transition: 'none' }}
               >
                 <Stack
@@ -100,12 +106,12 @@ export function MobileMenu({
                   aria-label="Main"
                   gap={3}
                   px={5}
-                  w={{ base: '50%', sm: '80' }}
+                  w={{ base: '50%', md: 'min(20rem, 50%)' }}
                   flexShrink={0}
-                  visibility={{ base: panel ? 'hidden' : 'visible', sm: 'visible' }}
-                  transition={{ base: panel ? `visibility 0s ${SLIDE}` : 'none', sm: 'none' }}
+                  visibility={{ base: panel ? 'hidden' : 'visible', md: 'visible' }}
+                  transition={{ base: panel ? `visibility 0s ${SLIDE}` : 'none', md: 'none' }}
                 >
-                  <Button asChild {...menuButtonProps}>
+                  <Button asChild {...menuButtonProps} onPointerEnter={(e) => hoverOpens(e) && setPanel(null)}>
                     <Link href={home.href} onClick={close}>
                       <LuHouse />
                       {home.label}
@@ -114,7 +120,12 @@ export function MobileMenu({
                   {entries.map((entry) => {
                     if (!entry.items) {
                       return (
-                        <Button key={entry.key} asChild {...menuButtonProps}>
+                        <Button
+                          key={entry.key}
+                          asChild
+                          {...menuButtonProps}
+                          onPointerEnter={(e) => hoverOpens(e) && setPanel(null)}
+                        >
                           <Link href={entry.href ?? '#'} onClick={close}>
                             {entryIcons[entry.key]}
                             {entry.label}
@@ -129,7 +140,8 @@ export function MobileMenu({
                         {...menuButtonProps}
                         aria-expanded={expanded}
                         bg={expanded ? 'bg.muted' : undefined}
-                        onClick={() => setPanel(expanded ? null : entry.key)}
+                        onPointerEnter={(e) => hoverOpens(e) && setPanel(entry.key)}
+                        onClick={() => setPanel(expanded && !hoverMenu() ? null : entry.key)}
                       >
                         {entryIcons[entry.key]}
                         {entry.label}
@@ -140,29 +152,28 @@ export function MobileMenu({
                     );
                   })}
                 </Stack>
-                {panel && (
-                  <Separator
-                    orientation="vertical"
-                    display={{ base: 'none', sm: 'block' }}
-                    h="auto"
-                    alignSelf="stretch"
-                  />
-                )}
+                <Separator
+                  orientation="vertical"
+                  display={{ base: 'none', md: 'block' }}
+                  h="auto"
+                  alignSelf="stretch"
+                  visibility={panel ? 'visible' : 'hidden'}
+                />
                 <Stack
                   aria-label={active?.label}
                   gap={1}
                   px={5}
-                  w={{ base: '50%', sm: 'auto' }}
-                  flex={{ sm: '1' }}
-                  display={{ base: 'flex', sm: panel ? 'flex' : 'none' }}
+                  w={{ base: '50%', md: 'min(20rem, 50%)' }}
+                  flexShrink={0}
+                  display="flex"
                   visibility={panel ? 'visible' : 'hidden'}
                   transition={panel ? 'none' : `visibility 0s ${SLIDE}`}
                 >
-                  <Button {...menuButtonProps} display={{ sm: 'none' }} onClick={() => setPanel(null)}>
+                  <Button {...menuButtonProps} display={{ md: 'none' }} onClick={() => setPanel(null)}>
                     <LuArrowLeft />
                     {active?.label}
                   </Button>
-                  <Separator my={2} display={{ sm: 'none' }} />
+                  <Separator my={2} display={{ md: 'none' }} />
                   {active?.items?.map((item) => (
                     <SubLink key={item.key} item={item} onClick={close} />
                   ))}
