@@ -22,7 +22,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
       <StatsSection lang={lang} />
       <Locations lang={lang} />
       <ProjectsSection lang={lang} />
-      <MobiliseSection lang={lang} />
+      {/* <MobiliseSection lang={lang} /> */}
       <NewsSection lang={lang} />
       <CareersSection lang={lang} />
       <ContactUsSection lang={lang} />
