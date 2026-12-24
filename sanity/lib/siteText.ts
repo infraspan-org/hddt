@@ -71,7 +71,7 @@ export type SiteTextKey =
   | 'projects_heading'
   | 'projects_featured_heading'
   | 'projects_all_heading'
-  | `projects_label_${'year' | 'country' | 'project' | 'crossing_id' | 'pipe' | 'duct' | 'length' | 'ground_conditions'}`
+  | `projects_label_${'crossing_id' | 'year' | 'country' | 'project' | 'pipe_duct' | 'length' | 'ground_conditions'}`
   | 'projects_empty'
   | 'fleet_heading'
   | `fleet_${'our_fleet' | 'equipment_sales'}_${'heading' | 'description'}`

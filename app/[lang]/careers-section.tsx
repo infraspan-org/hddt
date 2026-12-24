@@ -18,7 +18,7 @@ function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: Si
         rounded="2xl"
         bg="gray.800"
         color="white"
-        minH={{ base: '80dvh', md: '80' }}
+        minH={{ base: '80vh', md: '80' }}
       >
         {image && <Image src={image} alt="" fill sizes="100vw" style={{ objectFit: 'cover' }} />}
         <Box

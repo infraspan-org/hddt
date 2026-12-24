@@ -52,6 +52,12 @@ export const project = defineType({
   title: 'Project',
   type: 'document',
   fields: [
+    defineField({
+      name: 'crossing_id',
+      title: 'Crossing / reference ID',
+      description: 'e.g. FTP2 KP 280.365',
+      type: 'string',
+    }),
     defineField({ name: 'title', title: 'Project title', type: 'localized_string', validation: (r) => r.required() }),
     defineField({
       name: 'slug',
@@ -79,14 +85,7 @@ export const project = defineType({
       to: [{ type: 'country' }],
       options: { filter: 'has_page != false' },
     }),
-    defineField({
-      name: 'crossing_id',
-      title: 'Crossing / reference ID',
-      description: 'e.g. FTP2 KP 280.365',
-      type: 'string',
-    }),
-    defineField({ name: 'pipe', description: 'e.g. 42"', type: 'string' }),
-    defineField({ name: 'duct', description: 'e.g. 6"', type: 'string' }),
+    defineField({ name: 'pipe_duct', description: 'e.g. 42"', type: 'string' }),
     defineField({
       name: 'length',
       title: 'Length (metres)',

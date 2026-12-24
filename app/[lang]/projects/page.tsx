@@ -22,12 +22,11 @@ async function ProjectLists({ params }: Pick<PageProps<'/[lang]/projects'>, 'par
   const { lang } = await params;
   const [siteText, featured, projects] = await Promise.all([getSiteText(), getProjectsPageFeatured(), getProjects()]);
   const columns = [
+    'projects_label_crossing_id',
     'projects_label_year',
     'projects_label_country',
     'projects_label_project',
-    'projects_label_crossing_id',
-    'projects_label_pipe',
-    'projects_label_duct',
+    'projects_label_pipe_duct',
     'projects_label_length',
     'projects_label_ground_conditions',
   ] as const;
@@ -65,6 +64,7 @@ async function ProjectLists({ params }: Pick<PageProps<'/[lang]/projects'>, 'par
               <Table.Body>
                 {projects.map((project) => (
                   <Table.Row key={project._id}>
+                    <Table.Cell whiteSpace="nowrap">{project.crossing_id}</Table.Cell>
                     <Table.Cell>{project.year}</Table.Cell>
                     <Table.Cell>{project.country && countryName(project.country, lang)}</Table.Cell>
                     <Table.Cell fontWeight="bold">
@@ -72,9 +72,7 @@ async function ProjectLists({ params }: Pick<PageProps<'/[lang]/projects'>, 'par
                         <Link href={`/${lang}/projects/${project.slug}`}>{localize(project.title, lang)}</Link>
                       </ChakraLink>
                     </Table.Cell>
-                    <Table.Cell whiteSpace="nowrap">{project.crossing_id}</Table.Cell>
-                    <Table.Cell>{project.pipe}</Table.Cell>
-                    <Table.Cell>{project.duct}</Table.Cell>
+                    <Table.Cell>{project.pipe_duct}</Table.Cell>
                     <Table.Cell whiteSpace="nowrap">
                       {project.length != null && `${project.length.toLocaleString(lang)} m`}
                     </Table.Cell>

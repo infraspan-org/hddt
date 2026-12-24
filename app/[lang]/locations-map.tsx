@@ -197,7 +197,9 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                       {selected.page && (
                         <Flex direction="column" gap="3">
                           {selected.page.summary && <Text color="fg.muted">{selected.page.summary}</Text>}
-                          <DialogLink href={selected.page.href}>{withCountry(labels.visit)}</DialogLink>
+                          <Box mt="5">
+                            <DialogLink href={selected.page.href}>{withCountry(labels.visit)}</DialogLink>
+                          </Box>
                         </Flex>
                       )}
                       {selected.project && (
@@ -213,7 +215,9 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                               {selected.project.summary}
                             </Text>
                           )}
-                          <DialogLink href={selected.project.href}>{withCountry(labels.projectLink)}</DialogLink>
+                          <Box mt="5">
+                            <DialogLink href={selected.project.href}>{withCountry(labels.projectLink)}</DialogLink>
+                          </Box>
                           <DialogLink href={selected.project.allHref}>{withCountry(labels.allProjects)}</DialogLink>
                         </Flex>
                       )}

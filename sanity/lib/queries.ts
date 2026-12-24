@@ -30,6 +30,7 @@ export type NewsArticle = NewsSummary & {
 export type Project = {
   _id: string;
   slug: string;
+  crossing_id: string | null;
   title: Localized;
   summary: Localized;
   year: number | null;
@@ -37,9 +38,7 @@ export type Project = {
   country: string | null;
   // The local operation (country document) that worked on it
   operationId: string | null;
-  crossing_id: string | null;
-  pipe: string | null;
-  duct: string | null;
+  pipe_duct: string | null;
   // Metres
   length: number | null;
   ground_conditions: string[] | null;
@@ -274,7 +273,7 @@ export const getNewsForSitemap = () =>
       {"slug": slug.current, "updatedAt": _updatedAt}`
   );
 
-const projectFields = `_id, "slug": slug.current, title, summary, year, country, "operationId": operation._ref, crossing_id, pipe, duct, length,
+const projectFields = `_id, "slug": slug.current, crossing_id, title, summary, year, country, "operationId": operation._ref, pipe_duct, length,
   "ground_conditions": coalesce(ground_conditions, []) + coalesce(ground_conditions_other, [])`;
 
 // Every project, newest first, or only the ones in this country (an ISO code such as "AU")
@@ -345,14 +344,13 @@ const devSampleProjects = (): Project[] =>
   ].map((title, i) => ({
     _id: `dev-sample-${i + 1}`,
     slug: `sample-project-${i + 1}`,
+    crossing_id: `FTP${i + 1} KP ${280 + i}.365`,
     title: { en: title },
     summary: { en: 'Sample summary of a crossing completed by HDDT, used only while developing offline.' },
     year: 2026 - i,
     country: ['AU', 'TH', 'GY', 'US', 'NZ', 'MY'][i],
     operationId: ['default-australia', 'default-thailand', 'default-guyana', null, null, null][i],
-    crossing_id: `FTP${i + 1} KP ${280 + i}.365`,
-    pipe: '42"',
-    duct: '6"',
+    pipe_duct: '42"',
     length: 400 + i * 120,
     ground_conditions: i % 2 ? ['Rock', 'Clay'] : ['Sand'],
   }));

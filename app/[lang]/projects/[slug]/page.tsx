@@ -30,11 +30,10 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
   if (!project) notFound();
 
   const details = [
+    { key: 'projects_label_crossing_id', value: project.crossing_id },
     { key: 'projects_label_year', value: project.year },
     { key: 'projects_label_country', value: project.country && countryName(project.country, lang) },
-    { key: 'projects_label_crossing_id', value: project.crossing_id },
-    { key: 'projects_label_pipe', value: project.pipe },
-    { key: 'projects_label_duct', value: project.duct },
+    { key: 'projects_label_pipe_duct', value: project.pipe_duct },
     { key: 'projects_label_length', value: project.length != null && `${project.length.toLocaleString(lang)} m` },
     { key: 'projects_label_ground_conditions', value: project.ground_conditions?.join(', ') },
   ] as const;

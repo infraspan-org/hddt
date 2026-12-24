@@ -16,7 +16,7 @@ function StatsContent({ lang, siteText, stats }: { lang: string; siteText?: Site
   return (
     <Section id="stats" contentProps={{ direction: 'column', py: { base: 10, sm: 16 } }}>
       <Grid
-        templateColumns={{ base: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }}
+        templateColumns={{ base: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)', xl: 'repeat(4, 1fr)' }}
         gap={{ base: 4, md: 6 }}
       >
         {cards.map((card) => (
@@ -37,7 +37,13 @@ function StatsContent({ lang, siteText, stats }: { lang: string; siteText?: Site
                   </Text>
                 )}
               </Text>
-              <Text mt="auto" pt="3" color="fg.muted" fontWeight="semibold" fontSize={{ base: 'sm', md: 'md' }}>
+              <Text
+                mt="auto"
+                pt="3"
+                color="fg.muted"
+                fontWeight="semibold"
+                fontSize={{ base: 'xl', sm: 'sm', md: 'lg' }}
+              >
                 {t(siteText, card.key, lang)}
               </Text>
             </Card.Body>

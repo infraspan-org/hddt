@@ -18,7 +18,7 @@ export function ProjectCard({
   siteText?: SiteText;
   large?: boolean;
 }) {
-  const summary = large ? localize(project.summary, lang) : '';
+  const summary = localize(project.summary, lang);
   return (
     <Card.Root className="group" position="relative" overflow="hidden" h="100%" bg="bg">
       <Card.Body gap="3">
