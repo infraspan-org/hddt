@@ -22,7 +22,7 @@ export async function siteDefaults(lang: string) {
     siteText,
     siteName: t(siteText, 'meta_site_name', lang, DEFAULT_SITE_NAME),
     description: t(siteText, 'meta_default_description', lang, '') || undefined,
-    image: siteText?.share_image?.url ?? siteText?.hero_image?.url ?? null,
+    image: siteText?.share_image?.url ?? null,
   };
 }
 

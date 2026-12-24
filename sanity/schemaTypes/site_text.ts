@@ -92,27 +92,22 @@ export const site_text = defineType({
     ),
     text(
       'hero_primary_button',
-      'Hero: Mobilisation button',
+      'Hero: Capabilities button',
       'home',
-      'Ghost hero button that scrolls down to the Mobilise section, e.g. "How we mobilise".'
-    ),
-    defineField({
-      name: 'hero_image',
-      title: 'Hero: Image',
-      description: 'Image beside the hero heading. It is cropped to fill its space, so keep the subject centred.',
-      group: 'home',
-      type: 'image',
-      options: { hotspot: true },
-    }),
-    text(
-      'hero_image_alt',
-      'Hero: Image description',
-      'home',
-      'Describes the hero image for screen readers. Not visible on screen.'
+      'Ghost hero button that scrolls down to the Capabilities section.'
     ),
     text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.'),
     text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.'),
     text('about_button', 'About us: Button', 'home', 'Button in the About Us section that goes to the About Us page.'),
+    defineField({
+      name: 'about_image',
+      title: 'About us: Image',
+      description:
+        'Image at the top of the About Us card. It is cropped to fill its space, so keep the subject centred.',
+      group: 'home',
+      type: 'image',
+      options: { hotspot: true },
+    }),
     text('capabilities_heading', 'Capabilities: Heading', 'capabilities', 'Large title of the Capabilities page.'),
     text('home_capabilities_heading', 'Capabilities: Home heading', 'home', 'Heading of the Capabilities section.'),
     text(
@@ -186,16 +181,6 @@ export const site_text = defineType({
       ],
       validation: (r) => r.max(3),
     }),
-    text('specialties_heading', 'Specialties: Heading', 'home', 'Heading of the Specialties section.'),
-    defineField({
-      name: 'specialties_image',
-      title: 'Specialties: Image',
-      description: 'Large image beside the specialties. It is cropped to fill its space, so keep the subject centred.',
-      group: 'home',
-      type: 'image',
-      options: { hotspot: true },
-    }),
-    ...[1, 2, 3].map((n) => text(`specialty_${n}_title`, `Specialty ${n}: Title`, 'home', 'Title on the card.')),
     text('home_projects_heading', 'Projects: Heading', 'home', 'Heading of the Projects section.'),
     text('home_projects_button', 'Projects: Button', 'home', 'Button in the Projects section.'),
     text(
@@ -205,12 +190,6 @@ export const site_text = defineType({
       'Link at the bottom of each featured project. It goes to that project’s page.'
     ),
     text('home_locations_heading', 'Locations: Heading', 'home', 'Heading of the Locations section.'),
-    text('home_mobilise_heading', 'Mobilise: Heading', 'home', 'Heading of the “How we mobilise” section.'),
-    text('home_mobilise_text', 'Mobilise: Text', 'home', 'Paragraph under the Mobilise heading.'),
-    ...[1, 2, 3].flatMap((n) => [
-      text(`mobilise_step_${n}_title`, `Mobilise step ${n}: Title`, 'home', 'Title on the card.'),
-      text(`mobilise_step_${n}_description`, `Mobilise step ${n}: Description`, 'home', 'Text on the card.'),
-    ]),
     text(
       'home_locations_map_label',
       'Locations: Map description',

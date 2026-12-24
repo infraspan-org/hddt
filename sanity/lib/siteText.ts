@@ -36,7 +36,6 @@ export type SiteTextKey =
   | 'hero_subheading'
   | 'hero_primary_button'
   | 'hero_projects_button'
-  | 'hero_image_alt'
   | 'about_heading'
   | 'about_description'
   | 'about_button'
@@ -51,14 +50,9 @@ export type SiteTextKey =
   | 'fleet_select_all'
   | 'fleet_select_row'
   | 'fleet_selected'
-  | 'specialties_heading'
-  | `specialty_${1 | 2 | 3}_title`
   | 'home_projects_heading'
   | 'home_projects_button'
   | 'home_projects_card_link'
-  | 'home_mobilise_heading'
-  | 'home_mobilise_text'
-  | `mobilise_step_${1 | 2 | 3}_${'title' | 'description'}`
   | 'home_locations_heading'
   | 'home_locations_map_label'
   | 'home_locations_visit'
@@ -116,9 +110,8 @@ type LocalizedValue = Partial<Record<string, string | null>>;
 
 export type SiteText =
   | (Partial<Record<SiteTextKey, LocalizedValue | null>> & {
-      hero_image?: { url: string } | null;
+      about_image?: { url: string } | null;
       home_careers_image?: { url: string } | null;
-      specialties_image?: { url: string } | null;
       share_image?: { url: string } | null;
     })
   | null;
@@ -134,9 +127,8 @@ async function fetchSiteText() {
     ...,
     "about_story": null,
     "about_capabilities": null,
-    "hero_image": hero_image{ "url": asset->url },
+    "about_image": about_image{ "url": asset->url },
     "home_careers_image": home_careers_image{ "url": asset->url },
-    "specialties_image": specialties_image{ "url": asset->url },
     "share_image": share_image{ "url": asset->url }
   }`);
 }

@@ -6,19 +6,27 @@ import { LuUser } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
-import { getAboutPage } from '@/sanity/lib/queries';
+import { sampleImage } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 
-function AboutUsContent({ lang, siteText, image }: { lang: string; siteText?: SiteText; image?: string | null }) {
+function AboutUsContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
+  const image =
+    siteText?.about_image?.url ?? (process.env.NODE_ENV === 'development' ? sampleImage('#0f766e', '#134e4a') : null);
   return (
     <Section id="about-us" contentProps={{ direction: 'column', align: 'center', py: { base: 4, sm: 20 } }}>
       <Card.Root w="full" overflow="hidden" variant="subtle" minH={{ base: 'calc(100dvh - 7rem)', sm: 'auto' }}>
         {image && (
-          <Box position="relative" aspectRatio="2/1" bg="bg.emphasized" flexShrink={0}>
+          <Box
+            position="relative"
+            flex={{ base: '1', sm: 'none' }}
+            minH="0"
+            aspectRatio={{ sm: '2/1' }}
+            bg="bg.emphasized"
+          >
             <Image src={image} alt="" fill sizes="(min-width: 48em) 768px, 100vw" style={{ objectFit: 'cover' }} />
           </Box>
         )}
-        <Card.Body gap="5" justifyContent={{ base: 'center', sm: 'flex-start' }} p={{ base: 6, md: 10 }}>
+        <Card.Body gap="5" flex="1" justifyContent={{ base: 'center', sm: 'flex-start' }} p={{ base: 6, md: 10 }}>
           <SectionHeading href="#about-us" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
             {t(siteText, 'about_heading', lang)}
           </SectionHeading>
@@ -40,9 +48,7 @@ function AboutUsContent({ lang, siteText, image }: { lang: string; siteText?: Si
 }
 
 async function CmsAboutUs({ lang }: { lang: string }) {
-  const [siteText, about] = await Promise.all([getSiteText(), getAboutPage()]);
-  const image = about?.tabs?.find((tab) => tab.image)?.image;
-  return <AboutUsContent lang={lang} siteText={siteText} image={image} />;
+  return <AboutUsContent lang={lang} siteText={await getSiteText()} />;
 }
 
 export function AboutUs({ lang }: { lang: string }) {
