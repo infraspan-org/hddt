@@ -58,7 +58,6 @@ export function ProjectCard({
             asChild
             color="fg"
             fontSize={large ? { base: '2xl', '2xl': '3xl' } : { base: 'xl', '2xl': '2xl' }}
-            fontWeight="light"
           >
             <h3>{localize(project.title, lang)}</h3>
           </Card.Description>
@@ -71,17 +70,13 @@ export function ProjectCard({
                 </Text>
               )}
               {project.length != null && project.pipe_duct && ', '}
-              {project.pipe_duct && (
-                <Text as="span" fontWeight="light">
-                  {project.pipe_duct}
-                </Text>
-              )}
+              {project.pipe_duct && <Text as="span">{project.pipe_duct}</Text>}
             </Text>
           )}
           {!!project.ground_conditions?.length && (
             <Flex wrap="wrap" gap="2">
               {project.ground_conditions.map((condition) => (
-                <Badge key={condition} colorPalette="gray" variant="subtle">
+                <Badge key={condition} colorPalette="gray" variant="solid">
                   {condition}
                 </Badge>
               ))}

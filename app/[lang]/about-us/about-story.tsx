@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
 export type AboutStoryItem = { key: string; title: string; image?: string | null; content: React.ReactNode };
 
 // Scroll distance, after the image has pinned, during which only the image is visible
-const TRACK_HEIGHT = '260dvh';
+const TRACK_HEIGHT = '260lvh';
 // Part of that pinned distance (0 to 1) over which the title fades out
 const FADE_START = 0.15;
 const FADE_END = 0.4;
@@ -18,7 +18,7 @@ export function AboutStorySkeleton() {
     <Flex direction="column" gap={{ base: 10, md: 16 }}>
       {[0, 1].map((i) => (
         <Flex key={i} direction="column" gap="8">
-          <Skeleton h={{ base: '80dvh', md: '70dvh' }} borderRadius={{ base: '0', md: 'l3' }} />
+          <Skeleton h={{ base: '80lvh', md: '70lvh' }} borderRadius={{ base: '0', md: 'l3' }} />
           <SkeletonText noOfLines={4} maxW="3xl" mx="auto" w="full" />
         </Flex>
       ))}
@@ -85,12 +85,12 @@ function StoryItem({ item, index }: { item: AboutStoryItem; index: number }) {
   return (
     <Box as="article">
       <Box ref={track} h={TRACK_HEIGHT} position="relative">
-        <Flex position="sticky" top="0" h="100dvh" align="center" justify="center">
+        <Flex position="sticky" top="0" h="100lvh" align="center" justify="center">
           {/* Edge to edge on phones; inside the page margins from tablets up */}
           <Box
             position="relative"
             overflow="hidden"
-            h={{ base: '100dvh', md: '80dvh' }}
+            h={{ base: '100lvh', md: '80lvh' }}
             w={{ base: '100vw', md: 'full' }}
             borderRadius={{ base: '0', md: 'l3' }}
             bgGradient="to-br"

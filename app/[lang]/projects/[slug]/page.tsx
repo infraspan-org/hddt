@@ -1,4 +1,4 @@
-import { Badge, Box, DataList, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
+import { Box, DataList, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { CmsImage as Image } from '@/components/cms-image';
 import { notFound } from 'next/navigation';
@@ -58,13 +58,16 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_projects', href: '/projects' }, { text: title }]}
         heading={{ text: title }}
       >
-        <Flex justify="flex-start" align="center" gap="4" mt="6">
-          {project.year && (
-            <Text fontSize="sm" fontWeight="bold" textTransform="uppercase">
-              {project.year}
-            </Text>
-          )}
-          {country && <Badge colorPalette="gray">{country}</Badge>}
+        <Flex
+          justify="flex-start"
+          align="center"
+          gap="4"
+          mt="6"
+          fontWeight="bold"
+          textTransform="uppercase"
+          color="fg.muted"
+        >
+          {[project.country && countryName(project.country, lang), project.year].filter(Boolean).join(' · ')}
         </Flex>
         <Box mt="4">
           <CopyLinkButton
@@ -103,7 +106,7 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
             ))}
         </DataList.Root>
         {summary && (
-          <Text maxW="4xl" fontSize={{ base: 'lg', md: 'xl' }} fontWeight="medium">
+          <Text maxW="4xl" fontSize={{ base: 'lg', md: 'xl' }}>
             {summary}
           </Text>
         )}

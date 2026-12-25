@@ -215,7 +215,7 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                           >
                             {withCountry(labels.project)}
                           </Text>
-                          <ChakraLink asChild fontSize="xl" fontWeight="medium" color="fg">
+                          <ChakraLink asChild fontSize="xl" color="fg">
                             <Link href={selected.project.href}>{selected.project.title}</Link>
                           </ChakraLink>
                           {selected.project.summary && (

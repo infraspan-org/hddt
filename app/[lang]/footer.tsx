@@ -32,7 +32,7 @@ function FooterContent({
             <Box>
               <ChakraLink
                 asChild
-                fontWeight="light"
+                fontWeight="bold"
                 color="inherit"
                 textTransform="uppercase"
                 fontSize="2xl"

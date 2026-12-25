@@ -92,7 +92,7 @@ async function Heading({
   const { lang } = await params;
   const siteText = await getSiteText();
   return (
-    <SectionHeading href={`#${id}`} fontSize={{ base: '2xl', lg: '3xl' }} mb="6" fontWeight="medium">
+    <SectionHeading href={`#${id}`} fontSize={{ base: '2xl', lg: '3xl' }} mb="6">
       {t(siteText, textKey, lang)}
     </SectionHeading>
   );

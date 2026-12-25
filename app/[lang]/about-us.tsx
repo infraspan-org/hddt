@@ -23,7 +23,7 @@ function AboutUsContent({ lang, siteText }: { lang: string; siteText?: SiteText 
             aspectRatio={{ sm: '2/1' }}
             bg="bg.emphasized"
           >
-            <Image src={image} alt="" fill sizes="(min-width: 48em) 768px, 100vw" style={{ objectFit: 'contain' }} />
+            <Image src={image} alt="" fill sizes="(min-width: 48em) 768px, 100vw" style={{ objectFit: 'cover' }} />
           </Box>
         )}
         <Card.Body

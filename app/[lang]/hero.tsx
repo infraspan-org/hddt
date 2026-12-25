@@ -12,7 +12,7 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
     <Section
       id="home"
       position="relative"
-      minH="calc(100svh - 5rem)"
+      minH="calc(100lvh - 5rem)"
       contentProps={{
         direction: 'column',
         flex: '1',

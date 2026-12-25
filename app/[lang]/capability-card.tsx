@@ -9,7 +9,7 @@ export function CapabilityCard({
   ...props
 }: { capability: CapabilityCardData } & ComponentProps<typeof Card.Root>) {
   return (
-    <Card.Root h="100%" bg="bg" overflow="hidden" {...props}>
+    <Card.Root h="100%" variant="subtle" overflow="hidden" {...props}>
       <Box position="relative" aspectRatio="4/3" bg="bg.emphasized">
         {capability.image && (
           <Image
@@ -22,7 +22,7 @@ export function CapabilityCard({
         )}
       </Box>
       <Card.Body gap="3">
-        <Card.Title asChild fontSize={{ base: 'xl', '2xl': '2xl' }} fontWeight="medium">
+        <Card.Title asChild fontSize={{ base: 'xl', '2xl': '2xl' }}>
           <h3>{capability.title}</h3>
         </Card.Title>
         <Box color="fg.muted">{capability.content}</Box>

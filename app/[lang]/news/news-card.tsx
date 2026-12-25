@@ -38,9 +38,13 @@ export function NewsCard({
           <Text fontSize="xs" fontWeight="bold" textTransform="uppercase" color="fg.muted">
             {item.date}
           </Text>
-          {item.categoryLabel && <Badge colorPalette={item.categoryColor}>{item.categoryLabel}</Badge>}
+          {item.categoryLabel && (
+            <Badge colorPalette={item.categoryColor} variant="solid">
+              {item.categoryLabel}
+            </Badge>
+          )}
         </Flex>
-        <Card.Title asChild fontSize="2xl" fontWeight="medium" mb="4" color="fg">
+        <Card.Title asChild fontSize="2xl" mb="4" color="fg">
           <h3>{item.title}</h3>
         </Card.Title>
         {/* Auto margin pushes the link to the card's bottom, so links line up across a row */}
