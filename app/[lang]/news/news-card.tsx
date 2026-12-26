@@ -39,7 +39,7 @@ export function NewsCard({
             {item.date}
           </Text>
           {item.categoryLabel && (
-            <Badge colorPalette={item.categoryColor} variant="solid">
+            <Badge colorPalette={item.categoryColor} variant="solid" fontWeight="bold">
               {item.categoryLabel}
             </Badge>
           )}

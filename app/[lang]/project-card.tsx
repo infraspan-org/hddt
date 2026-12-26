@@ -76,7 +76,7 @@ export function ProjectCard({
           {!!project.ground_conditions?.length && (
             <Flex wrap="wrap" gap="2">
               {project.ground_conditions.map((condition) => (
-                <Badge key={condition} colorPalette="gray" variant="solid">
+                <Badge key={condition} colorPalette="gray" variant="solid" fontWeight="bold">
                   {condition}
                 </Badge>
               ))}

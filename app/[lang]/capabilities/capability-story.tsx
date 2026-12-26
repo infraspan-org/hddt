@@ -4,21 +4,21 @@ import { Box, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import { CmsImage as Image } from '@/components/cms-image';
 import { useEffect, useRef } from 'react';
 
-export type AboutStoryItem = { key: string; title: string; image?: string | null; content: React.ReactNode };
+export type CapabilityStoryItem = { key: string; title: string; image?: string | null; content: React.ReactNode };
 
 // Scroll distance, after the image has pinned, during which only the image is visible
-const TRACK_HEIGHT = '260lvh';
+const TRACK_HEIGHT = '260svh';
 // Part of that pinned distance (0 to 1) over which the title fades out
 const FADE_START = 0.15;
 const FADE_END = 0.4;
 
 // Shown while the story loads: two items, each an image with its title and a few lines of text
-export function AboutStorySkeleton() {
+export function CapabilityStorySkeleton() {
   return (
     <Flex direction="column" gap={{ base: 10, md: 16 }}>
       {[0, 1].map((i) => (
         <Flex key={i} direction="column" gap="8">
-          <Skeleton h={{ base: '80lvh', md: '70lvh' }} borderRadius={{ base: '0', md: 'l3' }} />
+          <Skeleton h={{ base: '80svh', md: '70svh' }} borderRadius={{ base: '0', md: 'l3' }} />
           <SkeletonText noOfLines={4} maxW="3xl" mx="auto" w="full" />
         </Flex>
       ))}
@@ -28,7 +28,7 @@ export function AboutStorySkeleton() {
 
 // The image pins to the screen while its title sits in the middle, the title fades away as you scroll on,
 // and finally the image scrolls off together with the text that follows it.
-function StoryItem({ item, index }: { item: AboutStoryItem; index: number }) {
+function StoryItem({ item, index }: { item: CapabilityStoryItem; index: number }) {
   const track = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
@@ -85,12 +85,12 @@ function StoryItem({ item, index }: { item: AboutStoryItem; index: number }) {
   return (
     <Box as="article">
       <Box ref={track} h={TRACK_HEIGHT} position="relative">
-        <Flex position="sticky" top="0" h="100lvh" align="center" justify="center">
+        <Flex position="sticky" top="0" h="100svh" align="center" justify="center">
           {/* Edge to edge on phones; inside the page margins from tablets up */}
           <Box
             position="relative"
             overflow="hidden"
-            h={{ base: '100lvh', md: '80lvh' }}
+            h={{ base: '100svh', md: '80svh' }}
             w={{ base: '100vw', md: 'full' }}
             borderRadius={{ base: '0', md: 'l3' }}
             bgGradient="to-br"
@@ -112,7 +112,7 @@ function StoryItem({ item, index }: { item: AboutStoryItem; index: number }) {
   );
 }
 
-export function AboutStory({ items }: { items: AboutStoryItem[] }) {
+export function CapabilityStory({ items }: { items: CapabilityStoryItem[] }) {
   if (items.length === 0) return null;
   return (
     <Box>

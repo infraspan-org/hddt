@@ -8,8 +8,8 @@ import { pageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getAboutPage } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
-import { AboutStory } from '../about-us/about-story';
 import { PageHeader } from '../page-header';
+import { CapabilityStory, CapabilityStorySkeleton } from './capability-story';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/capabilities'>): Promise<Metadata> {
   const { lang } = await params;
@@ -21,7 +21,7 @@ async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/capabilit
   const { lang } = await params;
   const about = await getAboutPage();
   return (
-    <AboutStory
+    <CapabilityStory
       items={(about?.capabilities ?? []).map((capability) => ({
         key: capability._key,
         title: localize(capability.title, lang),
@@ -41,14 +41,7 @@ export default function CapabilitiesPage({ params }: PageProps<'/[lang]/capabili
         heading={{ textKey: 'capabilities_heading' }}
       />
       <Section reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
-        <Suspense
-          fallback={
-            <Box>
-              <Skeleton h="10" w="full" mb="6" />
-              <Skeleton h="64" w="full" />
-            </Box>
-          }
-        >
+        <Suspense fallback={<CapabilityStorySkeleton />}>
           <CapabilitiesContent params={params} />
         </Suspense>
       </Section>

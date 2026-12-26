@@ -55,7 +55,7 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
             <time dateTime={post.published_at}>{formatNewsDate(lang, post.published_at)}</time>
           </Text>
           {post.category && (
-            <Badge colorPalette={newsBadge(post.category, lang).categoryColor} variant="solid">
+            <Badge colorPalette={newsBadge(post.category, lang).categoryColor} variant="solid" fontWeight="bold">
               {newsBadge(post.category, lang).categoryLabel}
             </Badge>
           )}
