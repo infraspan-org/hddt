@@ -51,7 +51,7 @@ function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: Si
           <Text fontSize={{ base: 'md', md: 'lg' }}>{t(siteText, 'home_careers_card_subtext', lang)}</Text>
           <Box>
             <Button asChild colorPalette="accent" size="lg" mt="4" rounded="full">
-              <Link href={`/${lang}/careers`}>
+              <Link href={`/${lang}/contact-us`}>
                 <LuBriefcase />
                 {t(siteText, 'home_careers_button', lang)}
               </Link>

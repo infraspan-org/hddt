@@ -16,7 +16,7 @@ export const schemaTypes = [
   site_text,
   country,
   project,
-  career,
+  // career,
   key_personnel,
   corporate_download,
   equipment,

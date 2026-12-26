@@ -342,7 +342,7 @@ export const site_text = defineType({
       'Text under the Equipment sales heading.'
     ),
     text('careers_heading', 'Heading', 'careers', 'Large title at the top of the Careers page.'),
-    text('careers_empty', 'No openings text', 'careers', 'Shown when there are no career postings.'),
+    // text('careers_empty', 'No openings text', 'careers', 'Shown when there are no career postings.'),
     text('about_key_personnel_heading', 'Key personnel: Heading', 'about_us', 'Heading of the Key personnel section.'),
     text('about_key_personnel_description', 'Key personnel: Text', 'about_us', 'Text under the Key personnel heading.'),
     text(

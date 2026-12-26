@@ -28,7 +28,7 @@ export const navEntries: readonly NavEntry[] = [
       { key: 'nav_fleet_equipment_sales', href: '/fleet-and-equipment#equipment-sales' },
     ],
   },
-  { key: 'nav_careers', href: '/careers' },
+  { key: 'nav_careers', href: '/contact-us' },
   {
     key: 'nav_about_us',
     children: [
@@ -46,7 +46,7 @@ export const navItems: readonly NavChild[] = [
   { key: 'nav_capabilities', href: '/capabilities' },
   { key: 'nav_projects', href: '/projects' },
   { key: 'nav_fleet', href: '/fleet-and-equipment' },
-  { key: 'nav_careers', href: '/careers' },
+  { key: 'nav_careers', href: '/contact-us' },
   { key: 'nav_about_us', href: '/about-us' },
   { key: 'nav_news', href: '/news' },
   { key: 'nav_contact_us', href: '/contact-us' },
