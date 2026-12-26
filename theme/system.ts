@@ -40,6 +40,10 @@ const config = defineConfig({
       fontFamily: 'heading',
       fontWeight: 'bold',
       letterSpacing: '-.045em',
+      lineHeight: '1.04',
+    },
+    p: {
+      lineHeight: '1.19',
     },
   },
   theme: {
