@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Flex } from '@chakra-ui/react';
+import { Flex } from '@chakra-ui/react';
 import { useEffect, useRef } from 'react';
 
 const GAP = '4';
@@ -91,10 +91,10 @@ export function AutoMarquee({
       <Flex gap={GAP} flexShrink={0}>
         {children}
       </Flex>
-      {/* Repeat of the cards so the loop has no gap. Hidden from assistive tech and the tab order. */}
-      <Box ref={copy} as="div" display="flex" gap={GAP} flexShrink={0} aria-hidden inert>
+      {/* Repeat of the cards so the loop has no gap. Hidden from assistive tech. */}
+      <Flex ref={copy} gap={GAP} flexShrink={0} aria-hidden>
         {children}
-      </Box>
+      </Flex>
     </Flex>
   );
 }
