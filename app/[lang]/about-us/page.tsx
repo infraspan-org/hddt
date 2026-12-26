@@ -23,7 +23,7 @@ async function AboutIntro({ params }: Pick<PageProps<'/[lang]/about-us'>, 'param
   const { lang } = await params;
   const siteText = await getSiteText();
   return (
-    <Text fontSize="2xl" mt={{ base: '6', md: '8' }}>
+    <Text fontSize="xl" mt={{ base: '6', md: '8' }}>
       {t(siteText, 'about_description', lang)}
     </Text>
   );
