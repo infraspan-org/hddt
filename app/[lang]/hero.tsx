@@ -1,6 +1,6 @@
 import { Box, Button, Flex, Text } from '@chakra-ui/react';
 import { Suspense } from 'react';
-import { LuTruck } from 'react-icons/lu';
+import { LuMessagesSquare } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -39,9 +39,9 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
         </Text>
         <Flex mt="8" gap="3" direction={{ base: 'column', sm: 'row' }} w={{ base: 'full', sm: 'auto' }}>
           <HeroProjectsButton label={t(siteText, 'hero_projects_button', lang)} />
-          <Button asChild variant="ghost" colorPalette="secondary" size="xl" order={{ base: '1', sm: '2' }}>
+          <Button asChild variant="ghost" colorPalette="secondary" size="2xl" order={{ base: '1', sm: '2' }}>
             <a href={`/${lang}/contact-us`}>
-              <LuTruck />
+              <LuMessagesSquare />
               {t(siteText, 'hero_primary_button', lang)}
             </a>
           </Button>
