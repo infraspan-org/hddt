@@ -73,7 +73,12 @@ async function AboutTabsContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 
 
 function AboutTabsSkeleton() {
   return (
-    <Section id="about-tabs" reveal={false} contentProps={{ direction: 'column', pt: { base: 8, sm: 12 } }}>
+    <Section
+      id="about-tabs"
+      reveal={false}
+      contentProps={{ direction: 'column', pt: { base: 8, sm: 12 } }}
+      overflowX="hidden"
+    >
       <Stack mt="8" gap="6" maxW="4xl">
         <Flex gap="4">
           {[0, 1, 2].map((i) => (

@@ -11,7 +11,7 @@ export function AboutTabs({ items }: { items: AboutTabItem[] }) {
       <Tabs.List overflowX="auto" overflowY="hidden">
         {items.map((item, index) => (
           <Tabs.Trigger key={item.key} value={item.key} gap="3" flexShrink={0} fontSize={{ base: 'md', md: 'lg' }}>
-            <Center boxSize="7" rounded="full" bg="bg.muted" fontSize="sm" fontWeight="bold">
+            <Center boxSize="6" rounded="full" bg="gray.muted" fontSize="sm" fontWeight="bold">
               {index + 1}
             </Center>
             {item.title}
