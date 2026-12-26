@@ -23,7 +23,7 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
     >
       <Flex flex="1" minH="48" />
       <HeroLogo navHeight={5} />
-      <Flex direction="column" alignItems="center" textAlign="center" minW="0">
+      <Flex direction="column" minW="0">
         <Box
           as="h1"
           mt="4"
@@ -39,8 +39,8 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
         </Text>
         <Flex mt="8" gap="3" direction={{ base: 'column', sm: 'row' }} w={{ base: 'full', sm: 'auto' }}>
           <HeroProjectsButton label={t(siteText, 'hero_projects_button', lang)} />
-          <Button asChild variant="ghost" colorPalette="secondary" size="xl">
-            <a href="#capabilities">
+          <Button asChild variant="ghost" colorPalette="secondary" size="xl" order={{ base: '1', sm: '2' }}>
+            <a href={`/${lang}/contact-us`}>
               <LuTruck />
               {t(siteText, 'hero_primary_button', lang)}
             </a>

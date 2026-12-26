@@ -16,7 +16,7 @@ export function HeroProjectsButton({ label }: { label: string }) {
   }, []);
 
   return (
-    <Button asChild colorPalette="secondary" size="xl">
+    <Button asChild colorPalette="secondary" size="xl" order={{ base: '2', sm: '1' }}>
       <a href="#projects" onClick={() => setBouncing(false)}>
         <Box
           as="span"

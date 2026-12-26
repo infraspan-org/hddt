@@ -92,9 +92,9 @@ export const site_text = defineType({
     ),
     text(
       'hero_primary_button',
-      'Hero: Capabilities button',
+      'Hero: Secondary button',
       'home',
-      'Ghost hero button that scrolls down to the Capabilities section.'
+      'Ghost hero button that navigates to the contact us page.'
     ),
     text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.'),
     text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.'),
