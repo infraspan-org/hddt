@@ -15,7 +15,7 @@ import {
 import { CmsImage as Image } from '@/components/cms-image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuArrowRight } from 'react-icons/lu';
+import { LuLink } from 'react-icons/lu';
 import { AutoMarquee } from '@/components/auto-marquee';
 import { fill } from '@/lib/template';
 
@@ -71,8 +71,8 @@ function DialogLink({ href, children }: { href: string; children: React.ReactNod
   return (
     <ChakraLink asChild fontWeight="bold" color="secondary.fg" alignSelf="flex-start">
       <Link href={href}>
+        <LuLink />
         {children}
-        <LuArrowRight />
       </Link>
     </ChakraLink>
   );
@@ -215,9 +215,9 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                           >
                             {withCountry(labels.project)}
                           </Text>
-                          <ChakraLink asChild fontSize="xl" color="fg">
-                            <Link href={selected.project.href}>{selected.project.title}</Link>
-                          </ChakraLink>
+                          <Text fontSize="xl" color="fg" fontWeight="bold">
+                            {selected.project.title}
+                          </Text>
                           {selected.project.summary && (
                             <Text color="fg.muted" lineClamp="3">
                               {selected.project.summary}

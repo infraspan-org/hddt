@@ -21,9 +21,9 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
   return (
     <main>
       <Hero lang={lang} />
-      <AboutUs lang={lang} />
       <StatsSection lang={lang} />
       <Locations lang={lang} />
+      <AboutUs lang={lang} />
       <CapabilitiesSection lang={lang} />
       <ProjectsSection lang={lang} />
       <NewsSection lang={lang} />

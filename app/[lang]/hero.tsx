@@ -30,7 +30,6 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
           fontWeight="bold"
           fontSize={{ base: '4xl', sm: '5xl', xl: '6xl', '2xl': '7xl' }}
           maxW="20ch"
-          lineHeight="none"
           overflowWrap="normal"
         >
           {t(siteText, 'hero_heading', lang)}
