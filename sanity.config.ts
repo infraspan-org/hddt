@@ -18,7 +18,7 @@ export default defineConfig({
           .title('Content')
           .items([
             S.listItem()
-              .title('Site text')
+              .title('Site Texts')
               .id('site_text')
               .child(S.document().schemaType('site_text').documentId('site_text')),
             S.divider(),

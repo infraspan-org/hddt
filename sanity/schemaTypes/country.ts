@@ -5,7 +5,7 @@ import { countryOptions } from '../lib/countryCodes';
 // and gives it a /locations/<slug> page. Projects pick one country.
 export const country = defineType({
   name: 'country',
-  title: 'Country',
+  title: 'Countries',
   type: 'document',
   fields: [
     defineField({ name: 'name', type: 'localized_string', validation: (r) => r.required() }),

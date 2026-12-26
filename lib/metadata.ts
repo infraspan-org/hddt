@@ -85,7 +85,7 @@ export async function pageMetadata({
 
 type FixedPage = 'home' | 'about_us' | 'projects' | 'news' | 'contact_us';
 
-// Pages whose title and description are edited in Sanity under Site text > Search & sharing.
+// Pages whose title and description are edited in Sanity under Site Texts > Search & sharing.
 // The title falls back to the page heading, then to `fallbackTitle`, so a key is never shown.
 export async function fixedPageMetadata(
   lang: string,

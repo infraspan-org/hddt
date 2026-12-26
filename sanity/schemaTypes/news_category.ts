@@ -5,7 +5,7 @@ export const badgeColors = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 
 
 export const news_category = defineType({
   name: 'news_category',
-  title: 'News category',
+  title: 'News Categories',
   type: 'document',
   fields: [
     defineField({

@@ -43,7 +43,7 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 - Editors work in Sanity Studio at `/studio`. Sanity provides the login, so there's no auth code to write.
 - Schemas are in `sanity/schemaTypes/`. Type and field names (the keys) are snake_case. Page text is per language (`en`, `th`). Use `localize(field, lang)` from `sanity/lib/localize.ts` for news and project content, which falls back to English.
 - News is global. Each project picks exactly one **country**, and the featured ranks (#1 to #3) are unique across all projects. Query through `sanity/lib/queries.ts`.
-- Menu labels and page headings come from the "Site text" document, which has one tab per page. Read them with `getSiteText()` and `t(siteText, key, lang)` from `sanity/lib/siteText.ts`. There's no fallback text: an empty value, or a failed Sanity request, shows the key (e.g. `nav_home`). To add a key, add the field with a `description` (where it appears on the page) and its tab in `site_text.ts`, and add the key to `SiteTextKey`.
+- Menu labels and page headings come from the "Site Texts" document, which has one tab per page. Read them with `getSiteText()` and `t(siteText, key, lang)` from `sanity/lib/siteText.ts`. There's no fallback text: an empty value, or a failed Sanity request, shows the key (e.g. `nav_home`). To add a key, add the field with a `description` (where it appears on the page) and its tab in `site_text.ts`, and add the key to `SiteTextKey`.
 - Fetches use the `sanity` cache tag. A Sanity webhook calls `/api/revalidate` (header `x-revalidate-secret`) on publish.
 - If you add a page, also add it to the sitemap (`app/sitemap.ts`) and use `pageMetadata` so `hreflang` alternates stay in sync.
 

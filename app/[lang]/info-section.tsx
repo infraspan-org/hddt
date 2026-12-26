@@ -4,7 +4,7 @@ import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
 import { getSiteText, t, type SiteTextKey } from '@/sanity/lib/siteText';
 
-// An anchored page section whose heading and text come from Site text
+// An anchored page section whose heading and text come from Site Texts
 export async function InfoSection({
   id,
   params,

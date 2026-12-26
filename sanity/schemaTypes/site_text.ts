@@ -4,17 +4,17 @@ import { defineField, defineType } from 'sanity';
 const groups = [
   // Overrides Sanity's built-in "All fields" tab (the name is reserved by Sanity) to hide it
   { name: 'all-fields', title: 'All fields', hidden: true },
-  { name: 'menu', title: 'Menu (all pages)', default: true },
-  { name: 'footer', title: 'Footer (all pages)' },
-  { name: 'home', title: 'Home page' },
-  { name: 'about_us', title: 'About Us page' },
-  { name: 'capabilities', title: 'Capabilities page' },
-  { name: 'projects', title: 'Projects page' },
-  { name: 'fleet', title: 'Fleet and Equipment page' },
-  { name: 'careers', title: 'Careers page' },
-  { name: 'contact_us', title: 'Contact Us page' },
-  { name: 'news', title: 'News page' },
-  { name: 'seo', title: 'Search & sharing (SEO)' },
+  { name: 'menu', title: 'Menu', default: true },
+  { name: 'footer', title: 'Footer' },
+  { name: 'home', title: 'Home Page' },
+  { name: 'about_us', title: 'About Us Page' },
+  { name: 'capabilities', title: 'Capabilities Page' },
+  { name: 'projects', title: 'Projects Page' },
+  { name: 'fleet', title: 'Fleet & Equipment Page' },
+  // { name: 'careers', title: 'Careers page' },
+  { name: 'contact_us', title: 'Contact Us Page' },
+  { name: 'news', title: 'News Page' },
+  { name: 'seo', title: 'Search & Sharing (SEO)' },
 ];
 
 const text = (name: string, title: string, group: string, description: string) =>
@@ -23,7 +23,7 @@ const text = (name: string, title: string, group: string, description: string) =
 // Singleton: fixed site text the client can edit. Field names are the keys used in code.
 export const site_text = defineType({
   name: 'site_text',
-  title: 'Site text',
+  title: 'Site Texts',
   type: 'document',
   groups,
   fields: [
@@ -341,7 +341,7 @@ export const site_text = defineType({
       'fleet',
       'Text under the Equipment sales heading.'
     ),
-    text('careers_heading', 'Heading', 'careers', 'Large title at the top of the Careers page.'),
+    // text('careers_heading', 'Heading', 'careers', 'Large title at the top of the Careers page.'),
     // text('careers_empty', 'No openings text', 'careers', 'Shown when there are no career postings.'),
     text('about_key_personnel_heading', 'Key personnel: Heading', 'about_us', 'Heading of the Key personnel section.'),
     text('about_key_personnel_description', 'Key personnel: Text', 'about_us', 'Text under the Key personnel heading.'),
@@ -460,5 +460,5 @@ export const site_text = defineType({
       ),
     ]),
   ],
-  preview: { prepare: () => ({ title: 'Site text' }) },
+  preview: { prepare: () => ({ title: 'Site Texts' }) },
 });

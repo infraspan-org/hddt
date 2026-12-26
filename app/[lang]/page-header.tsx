@@ -18,14 +18,14 @@ import { fill } from '@/lib/template';
 import { getSiteText, t, type SiteText, type SiteTextKey } from '@/sanity/lib/siteText';
 
 // Hrefs are paths without the locale, e.g. '/projects'.
-// A breadcrumb is either a Site text key or literal text (e.g. an article title). The last one is the current page.
+// A breadcrumb is either a Site Texts key or literal text (e.g. an article title). The last one is the current page.
 export type Crumb = { textKey: SiteTextKey; href?: string } | { text: string; href?: string };
 
 type Props = {
   params: Promise<{ lang: string }>;
   crumbs: Crumb[];
-  // Literal heading text, or a Site text key
-  // `fill` replaces {placeholders} in the text with other Site text values
+  // Literal heading text, or a Site Texts key
+  // `fill` replaces {placeholders} in the text with other Site Texts values
   heading: { textKey: SiteTextKey; fill?: Record<string, SiteTextKey> } | { text: string };
   // Extra content shown under the heading, in the same section
   children?: React.ReactNode;
@@ -114,7 +114,7 @@ function PageHeaderContent({
   );
 }
 
-// Same layout as PageHeaderContent, shown while the Site text loads
+// Same layout as PageHeaderContent, shown while the Site Texts loads
 export function PageHeaderSkeleton({ crumbs, children }: Pick<Props, 'crumbs' | 'children'>) {
   return (
     <Section id="page-header" reveal={false} contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>

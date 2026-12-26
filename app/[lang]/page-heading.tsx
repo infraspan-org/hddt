@@ -8,7 +8,7 @@ async function CmsHeading({ params, textKey }: Props) {
   return <h1>{t(await getSiteText(), textKey, lang)}</h1>;
 }
 
-// Page title from Site text in Sanity
+// Page title from Site Texts in Sanity
 export function PageHeading(props: Props) {
   return (
     <Suspense fallback={<h1>{props.textKey}</h1>}>
