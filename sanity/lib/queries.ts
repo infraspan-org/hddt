@@ -48,8 +48,6 @@ export type Project = {
   image: string | null;
 };
 
-export type Career = { _id: string; title: Localized; country: string | null; description: Localized };
-
 export type Stats = { crossings: number; length: number; countries: number; locations: number };
 
 // Lists never throw: if Sanity is down the page just shows no items instead of an error page
@@ -343,11 +341,6 @@ export const getEquipment = () =>
     sanityFetch<Equipment[]>(
       `*[_type == "equipment"] | order(order asc, _createdAt asc){_id, name, description, model, year, price, for_sale, featured, "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, ""), specs[]{_key, label, value}}`
     )
-  );
-
-export const getCareers = () =>
-  listOrEmpty('careers', () =>
-    sanityFetch<Career[]>(`*[_type == "career"] | order(_createdAt desc){_id, title, country, description}`)
   );
 
 // Totals for the home page numbers. Never throws: if Sanity is down they show as zero.
