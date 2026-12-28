@@ -1,4 +1,5 @@
 import { visionTool } from '@sanity/vision';
+import { muxInput } from 'sanity-plugin-mux-input';
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { apiVersion, dataset, projectId } from './sanity/env';
@@ -25,6 +26,7 @@ export default defineConfig({
             ...S.documentTypeListItems().filter((i) => i.getId() !== 'site_text'),
           ]),
     }),
+    muxInput(),
     visionTool({ defaultApiVersion: apiVersion }),
   ],
 });

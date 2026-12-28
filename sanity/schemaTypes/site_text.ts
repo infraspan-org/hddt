@@ -132,6 +132,14 @@ export const site_text = defineType({
       'Ghost hero button that navigates to the contact us page.'
     ),
     defineField({
+      name: 'hero_video',
+      title: 'Hero: Video',
+      description:
+        'Optional. When set, this muted looping video replaces the hero image. Upload it here and it is stored and streamed by Mux. Keep it calm and free of text, since the heading sits over it on mobile.',
+      group: 'home',
+      type: 'mux.video',
+    }),
+    defineField({
       name: 'hero_image',
       title: 'Hero: Image',
       description:

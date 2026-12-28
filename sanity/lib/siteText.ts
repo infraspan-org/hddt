@@ -120,6 +120,7 @@ type LocalizedValue = Partial<Record<string, string | null>>;
 
 export type SiteText = Partial<Record<SiteTextKey, LocalizedValue | null>> & {
   hero_image?: { url: string } | null;
+  hero_video_playback_id?: string | null;
   about_image?: { url: string } | null;
   home_careers_image?: { url: string } | null;
   share_image?: { url: string } | null;
@@ -140,6 +141,7 @@ async function fetchSiteText() {
     ...,
     "about_story": null,
     "about_capabilities": null,
+    "hero_video_playback_id": hero_video.asset->playbackId,
     "hero_image": hero_image{ "url": asset->url + coalesce("#" + asset->metadata.lqip, "") },
     "about_image": about_image{ "url": asset->url + coalesce("#" + asset->metadata.lqip, "") },
     "home_careers_image": home_careers_image{ "url": asset->url + coalesce("#" + asset->metadata.lqip, "") },

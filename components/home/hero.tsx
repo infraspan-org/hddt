@@ -3,12 +3,23 @@ import { Suspense } from 'react';
 import { LuMessagesSquare } from 'react-icons/lu';
 
 import { CmsImage } from '@/components/ui/cms-image';
+import { splitImageUrl } from '@/lib/image';
 import { Section, pageBackground } from '@/components/ui/section';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
+import { HeroVideo } from './hero-video';
 import { HeroProjectsButton } from './hero-projects-button';
 
-// Desktop: a wide, cinematic banner with the text below it. Mobile: the same image fills the hero behind a dark mask.
-function HeroFrame({ image, children }: { image?: string | null; children: React.ReactNode }) {
+// Desktop: a wide, cinematic banner with the text below it. Mobile: the same media fills the hero behind a dark mask.
+// A Mux video, when set, replaces the image (which then serves as its poster).
+function HeroFrame({
+  image,
+  videoId,
+  children,
+}: {
+  image?: string | null;
+  videoId?: string | null;
+  children: React.ReactNode;
+}) {
   return (
     <Flex
       id="home"
@@ -23,10 +34,14 @@ function HeroFrame({ image, children }: { image?: string | null; children: React
         inset={{ base: '0', md: 'auto' }}
         w="full"
         aspectRatio={{ md: '21 / 9' }}
-        maxH={{ md: '60svh' }}
+        maxH={{ md: 'max(20rem, calc(100svh - 27rem))' }}
         overflow="hidden"
       >
-        {image && <CmsImage src={image} alt="" fill priority sizes="100vw" style={{ objectFit: 'cover' }} />}
+        {videoId ? (
+          <HeroVideo playbackId={videoId} poster={image ? splitImageUrl(image).url : undefined} />
+        ) : (
+          image && <CmsImage src={image} alt="" fill priority sizes="100vw" style={{ objectFit: 'cover' }} />
+        )}
         <Box position="absolute" inset="0" bg="blackAlpha.700" display={{ md: 'none' }} />
       </Box>
       <Section
@@ -39,7 +54,7 @@ function HeroFrame({ image, children }: { image?: string | null; children: React
           flex: '1',
           justify: { base: 'flex-end', md: 'flex-start' },
           pt: { base: 6, sm: 8 },
-          pb: { base: 10, sm: 14 },
+          pb: { base: 10, sm: 14, md: 16 },
         }}
       >
         {children}
@@ -47,9 +62,10 @@ function HeroFrame({ image, children }: { image?: string | null; children: React
     </Flex>
   );
 }
+
 function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
   return (
-    <HeroFrame image={siteText?.hero_image?.url}>
+    <HeroFrame image={siteText?.hero_image?.url} videoId={siteText?.hero_video_playback_id}>
       <Flex direction="column" minW="0">
         <Box
           as="h1"
