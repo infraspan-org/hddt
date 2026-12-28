@@ -131,6 +131,15 @@ export const site_text = defineType({
       'home',
       'Ghost hero button that navigates to the contact us page.'
     ),
+    defineField({
+      name: 'hero_image',
+      title: 'Hero: Image',
+      description:
+        'Wide banner (about 21:9) above the heading on desktop, and a full-screen background with a dark mask on mobile. It is cropped to fill, so keep the subject centred.',
+      group: 'home',
+      type: 'image',
+      options: { hotspot: true },
+    }),
     text('about_heading', 'About us: Heading', 'home', 'Heading of the About Us section.'),
     text('about_description', 'About us: Description', 'home', 'Short text under the About Us heading.'),
     text('about_button', 'About us: Button', 'home', 'Button in the About Us section that goes to the About Us page.'),

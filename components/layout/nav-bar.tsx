@@ -17,7 +17,7 @@ import {
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { LuGlobe, LuMoon, LuPhone, LuSun } from 'react-icons/lu';
 import { LogoLink } from './logo-link';
 import { MobileMenu } from './mobile-menu';
@@ -64,6 +64,15 @@ function NavBarWithPathname(props: NavBarProps) {
 
 function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarProps & { pathname: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
   const contact = entries.find((entry) => entry.key === CONTACT_KEY);
   const menuEntries = entries.filter((entry) => entry.key !== CONTACT_KEY);
 
@@ -80,12 +89,13 @@ function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarPro
         bg={{ base: 'white', _dark: 'gray.900' }}
         borderBottomWidth="1px"
         borderColor="border"
-        boxShadow="sm"
+        boxShadow={scrolled ? 'sm' : 'none'}
+        transition="box-shadow 0.3s ease"
         color="fg"
       >
         <Container maxW="none" h="full" px="0">
           <Flex flex="1" h="full" align="center" justify="space-between" gap={4} mx="6">
-            <LogoLink id="nav-logo" href={home.href} label={home.label} alignSelf="center" maxW="50%" />
+            <LogoLink href={home.href} label={home.label} alignSelf="center" maxW="50%" />
             <HStack gap={2}>
               {contact && (
                 <Button

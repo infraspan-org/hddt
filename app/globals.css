@@ -38,32 +38,3 @@ body {
     animation: none;
   }
 }
-
-/* On the home page the navbar logo fades in once the hero logo has scrolled out of view (components/home/hero-logo.tsx) */
-#nav-logo {
-  display: inline-block;
-  transition:
-    transform 0.4s ease,
-    opacity 0.4s ease;
-}
-body:has(#hero-logo:not([data-away])) #nav-logo {
-  transform: translateY(-100%);
-  opacity: 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  #nav-logo {
-    transition: opacity 0.3s ease;
-  }
-}
-
-/* Border and shadow appear once the navbar logo has slid in */
-#site-header {
-  transition:
-    border-color 0.4s ease,
-    box-shadow 0.4s ease;
-}
-body:has(#hero-logo:not([data-away])) #site-header {
-  border-color: transparent;
-  box-shadow: none;
-}

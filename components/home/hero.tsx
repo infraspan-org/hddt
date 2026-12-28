@@ -2,27 +2,54 @@ import { Box, Button, Flex, Skeleton, SkeletonText, Stack, Text } from '@chakra-
 import { Suspense } from 'react';
 import { LuMessagesSquare } from 'react-icons/lu';
 
-import { Section } from '@/components/ui/section';
+import { CmsImage } from '@/components/ui/cms-image';
+import { Section, pageBackground } from '@/components/ui/section';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
-import { HeroLogo } from './hero-logo';
 import { HeroProjectsButton } from './hero-projects-button';
 
-function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
+// Desktop: a wide, cinematic banner with the text below it. Mobile: the same image fills the hero behind a dark mask.
+function HeroFrame({ image, children }: { image?: string | null; children: React.ReactNode }) {
   return (
-    <Section
+    <Flex
       id="home"
       position="relative"
-      minH="calc(100lvh - 5rem)"
-      contentProps={{
-        direction: 'column',
-        flex: '1',
-        gap: { base: 6, sm: 8 },
-        pt: { base: 6, sm: 8 },
-        pb: { base: 10, sm: 14 },
-      }}
+      direction="column"
+      minH={{ base: 'calc(100lvh - 5rem)', md: 'auto' }}
+      bg={{ base: 'gray.900', md: pageBackground }}
+      color={{ base: 'white', md: 'fg' }}
     >
-      <Flex flex="1" minH="48" />
-      <HeroLogo navHeight={5} />
+      <Box
+        position={{ base: 'absolute', md: 'relative' }}
+        inset={{ base: '0', md: 'auto' }}
+        w="full"
+        aspectRatio={{ md: '21 / 9' }}
+        maxH={{ md: '60svh' }}
+        overflow="hidden"
+      >
+        {image && <CmsImage src={image} alt="" fill priority sizes="100vw" style={{ objectFit: 'cover' }} />}
+        <Box position="absolute" inset="0" bg="blackAlpha.700" display={{ md: 'none' }} />
+      </Box>
+      <Section
+        position="relative"
+        flex="1"
+        bg={{ base: 'transparent', md: pageBackground }}
+        color="inherit"
+        contentProps={{
+          direction: 'column',
+          flex: '1',
+          justify: { base: 'flex-end', md: 'flex-start' },
+          pt: { base: 6, sm: 8 },
+          pb: { base: 10, sm: 14 },
+        }}
+      >
+        {children}
+      </Section>
+    </Flex>
+  );
+}
+function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
+  return (
+    <HeroFrame image={siteText?.hero_image?.url}>
       <Flex direction="column" minW="0">
         <Box
           as="h1"
@@ -34,12 +61,20 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
         >
           {t(siteText, 'hero_heading', lang)}
         </Box>
-        <Text mt="5" fontSize={{ base: 'lg', xl: 'xl' }} color="fg.muted" maxW="48ch">
+        <Text mt="5" fontSize={{ base: 'lg', xl: 'xl' }} color={{ base: 'whiteAlpha.800', md: 'fg.muted' }} maxW="48ch">
           {t(siteText, 'hero_subheading', lang)}
         </Text>
         <Flex mt="8" gap="3" direction={{ base: 'column', sm: 'row' }} w={{ base: 'full', sm: 'auto' }}>
           <HeroProjectsButton label={t(siteText, 'hero_projects_button', lang)} />
-          <Button asChild variant="ghost" colorPalette="secondary" size="2xl" order={{ base: '1', sm: '2' }}>
+          <Button
+            asChild
+            variant="ghost"
+            colorPalette="secondary"
+            color={{ base: 'white', md: 'colorPalette.fg' }}
+            _hover={{ color: 'colorPalette.fg' }}
+            size="2xl"
+            order={{ base: '1', sm: '2' }}
+          >
             <a href={`/${lang}/contact-us`}>
               <LuMessagesSquare />
               {t(siteText, 'hero_primary_button', lang)}
@@ -47,26 +82,13 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
           </Button>
         </Flex>
       </Flex>
-    </Section>
+    </HeroFrame>
   );
 }
 
 export function HeroSkeleton() {
   return (
-    <Section
-      id="home"
-      position="relative"
-      minH="calc(100lvh - 5rem)"
-      contentProps={{
-        direction: 'column',
-        flex: '1',
-        gap: { base: 6, sm: 8 },
-        pt: { base: 6, sm: 8 },
-        pb: { base: 10, sm: 14 },
-      }}
-    >
-      <Flex flex="1" minH="48" />
-      <HeroLogo navHeight={5} />
+    <HeroFrame>
       <Flex direction="column" minW="0">
         <Stack mt="4" gap="3" maxW="20ch" w="full">
           <Skeleton h={{ base: '10', sm: '12', xl: '14', '2xl': '16' }} />
@@ -78,7 +100,7 @@ export function HeroSkeleton() {
           <Skeleton h="14" w={{ base: 'full', sm: '52' }} rounded="full" />
         </Flex>
       </Flex>
-    </Section>
+    </HeroFrame>
   );
 }
 
