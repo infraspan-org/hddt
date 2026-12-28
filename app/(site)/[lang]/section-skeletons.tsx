@@ -75,8 +75,11 @@ export function ProjectsSkeleton() {
   return (
     <Section id="projects" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <HeadingRow />
-      <Grid mt="8" gap="6" templateColumns={{ base: '1fr', md: '3fr 2fr' }}>
-        <Skeleton gridRow={{ md: 'span 2' }} h={{ base: '72', md: '96' }} rounded="md" />
+      <Box mt="8" display={{ md: 'none' }}>
+        <CardCarouselSkeleton />
+      </Box>
+      <Grid mt="8" gap="6" templateColumns="3fr 2fr" display={{ base: 'none', md: 'grid' }}>
+        <Skeleton gridRow="span 2" h="96" rounded="md" />
         <Skeleton h="72" rounded="md" />
         <Skeleton h="72" rounded="md" />
       </Grid>

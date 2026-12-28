@@ -4,6 +4,8 @@ import { Suspense } from 'react';
 import { LuArrowRight } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
+import { CardCarousel } from '@/components/card-carousel';
+import { carouselItemProps } from '@/components/card-carousel-item';
 import { SectionHeading } from '@/components/section-heading';
 import { getFeaturedProjects, type Project } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -41,14 +43,30 @@ function ProjectsSectionContent({
         </ChakraLink>
       </Flex>
       {projects.length > 0 && (
-        <Grid mt="8" gap="6" templateColumns={{ base: '1fr', md: '3fr 2fr' }}>
-          <Box gridRow={{ md: 'span 2' }}>
-            <ProjectCard project={projects[0]} lang={lang} siteText={siteText} large />
+        <>
+          <Box mt="8" display={{ md: 'none' }}>
+            <CardCarousel
+              labels={{
+                previous: t(siteText, 'news_gallery_previous', lang),
+                next: t(siteText, 'news_gallery_next', lang),
+              }}
+            >
+              {projects.slice(0, 3).map((project) => (
+                <Box key={project._id} {...carouselItemProps}>
+                  <ProjectCard project={project} lang={lang} siteText={siteText} large />
+                </Box>
+              ))}
+            </CardCarousel>
           </Box>
-          {projects.slice(1, 3).map((project) => (
-            <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
-          ))}
-        </Grid>
+          <Grid mt="8" gap="6" templateColumns="3fr 2fr" display={{ base: 'none', md: 'grid' }}>
+            <Box gridRow="span 2">
+              <ProjectCard project={projects[0]} lang={lang} siteText={siteText} large />
+            </Box>
+            {projects.slice(1, 3).map((project) => (
+              <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
+            ))}
+          </Grid>
+        </>
       )}
     </Section>
   );
