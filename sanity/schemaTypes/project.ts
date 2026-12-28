@@ -8,6 +8,10 @@ const MAX_HOME = 3;
 const MAX_PROJECTS_PAGE = 6;
 const MAX_PER_OPERATION = 6;
 
+// Counts each project once, using its draft if it has one (otherwise the published version)
+const LATEST = `(_id in path("drafts.**") || !("drafts." + _id in *[_type == "project" && _id in path("drafts.**")]._id))`;
+const OTHER_PROJECTS = `_type == "project" && ${LATEST} && !(_id in [$id, "drafts." + $id])`;
+
 // A checkbox that only a limited number of projects can have on, either overall or per local operation
 const limitedFlag = ({
   name,
@@ -37,7 +41,7 @@ const limitedFlag = ({
         const others = await context
           .getClient({ apiVersion })
           .fetch<number>(
-            `count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && ${name} == true${perOperation ? ' && operation._ref == $operation' : ''}])`,
+            `count(*[${OTHER_PROJECTS} && ${name} == true${perOperation ? ' && operation._ref == $operation' : ''}])`,
             { id, operation: operation ?? null }
           );
         if (others < max) return true;
@@ -146,7 +150,7 @@ export const project = defineType({
           const id = context.document!._id.replace(/^drafts\./, '');
           const others = await context
             .getClient({ apiVersion })
-            .fetch<number>(`count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured == true])`, {
+            .fetch<number>(`count(*[${OTHER_PROJECTS} && featured == true])`, {
               id,
             });
           return others >= MAX_HOME
@@ -185,10 +189,10 @@ export const project = defineType({
             `count(*[_type == "country" && has_page == false && code == $country]) > 0`,
             { country }
           );
-          const notThis = `!(_id in [$id, "drafts." + $id]) && featured_for_country == true`;
+          const notThis = `featured_for_country == true`;
           if (markerOnly) {
             const taken = await client.fetch<number>(
-              `count(*[_type == "project" && ${notThis} && country == $country])`,
+              `count(*[${OTHER_PROJECTS} && ${notThis} && country == $country])`,
               {
                 id,
                 country,
@@ -200,7 +204,7 @@ export const project = defineType({
           }
           if (!operation) return 'Choose a local operation first, or pick a marker-only country.';
           const taken = await client.fetch<number>(
-            `count(*[_type == "project" && ${notThis} && operation._ref == $operation
+            `count(*[${OTHER_PROJECTS} && ${notThis} && operation._ref == $operation
               && !(country in *[_type == "country" && has_page == false].code)])`,
             { id, operation }
           );
