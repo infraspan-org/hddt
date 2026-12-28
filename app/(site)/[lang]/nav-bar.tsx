@@ -29,8 +29,11 @@ export type NavEntryData = { key: string; label: string; href?: string; items?: 
 type NavBarProps = {
   home: NavLinkData;
   entries: NavEntryData[];
+  menuLabels: MenuLabels;
   settings: SettingsData;
 };
+
+export type MenuLabels = { open: string; close: string; main: string };
 
 export type SettingsData = {
   label: string;
@@ -59,7 +62,7 @@ function NavBarWithPathname(props: NavBarProps) {
   return <NavBarView {...props} pathname={usePathname()} />;
 }
 
-function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathname: string }) {
+function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarProps & { pathname: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const contact = entries.find((entry) => entry.key === CONTACT_KEY);
   const menuEntries = entries.filter((entry) => entry.key !== CONTACT_KEY);
@@ -104,6 +107,7 @@ function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathn
                 home={home}
                 entries={menuEntries}
                 contact={contact}
+                labels={menuLabels}
               />
               <SettingsMenu settings={settings} pathname={pathname} />
             </HStack>

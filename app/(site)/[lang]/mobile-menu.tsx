@@ -18,7 +18,7 @@ import {
   LuWrench,
   LuX,
 } from 'react-icons/lu';
-import type { NavEntryData, NavLinkData } from './nav-bar';
+import type { MenuLabels, NavEntryData, NavLinkData } from './nav-bar';
 
 const NAV_HEIGHT = '20';
 const SLIDE = '0.3s ease';
@@ -53,12 +53,14 @@ export function MobileMenu({
   home,
   entries,
   contact,
+  labels,
   open,
   setOpen,
 }: {
   home: NavLinkData;
   entries: NavEntryData[];
   contact?: NavEntryData;
+  labels: MenuLabels;
   open: boolean;
   setOpen: (open: boolean) => void;
 }) {
@@ -74,10 +76,16 @@ export function MobileMenu({
   return (
     <Drawer.Root open={open} onOpenChange={(e) => changeOpen(e.open)} size="full" placement="bottom">
       <Drawer.Trigger asChild>
-        <Button variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Menu" px={{ base: 0, md: 3 }}>
+        <Button
+          variant="ghost"
+          colorPalette="secondary"
+          borderRadius="full"
+          aria-label={labels.open}
+          px={{ base: 0, md: 3 }}
+        >
           <LuMenu />
           <Box as="span" display={{ base: 'none', md: 'inline' }}>
-            Menu
+            {labels.open}
           </Box>
         </Button>
       </Drawer.Trigger>
@@ -87,7 +95,7 @@ export function MobileMenu({
           <Drawer.Content>
             <Drawer.Header justifyContent="flex-end" px={5} h={NAV_HEIGHT} flexShrink={0}>
               <Drawer.CloseTrigger asChild position="static">
-                <IconButton variant="ghost" colorPalette="secondary" borderRadius="full" aria-label="Close">
+                <IconButton variant="ghost" colorPalette="secondary" borderRadius="full" aria-label={labels.close}>
                   <LuX />
                 </IconButton>
               </Drawer.CloseTrigger>
@@ -103,7 +111,7 @@ export function MobileMenu({
               >
                 <Stack
                   as="nav"
-                  aria-label="Main"
+                  aria-label={labels.main}
                   gap={3}
                   px={5}
                   w={{ base: '50%', md: 'min(20rem, 50%)' }}

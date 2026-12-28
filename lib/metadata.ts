@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
-import { getSiteText, t, type SiteTextKey } from '@/sanity/lib/siteText';
+import { getSiteText, optionalText, t, type SiteTextKey } from '@/sanity/lib/siteText';
 import { locales, type Locale } from './i18n';
 import { splitImageUrl } from './image';
 import { localeAlternates } from './routes';
-
-export const DEFAULT_SITE_NAME = 'HDDT International';
 
 // The format Open Graph expects
 const ogLocales: Record<string, string> = { en: 'en_US', th: 'th_TH' };
@@ -21,9 +19,9 @@ export async function siteDefaults(lang: string) {
   const siteText = await getSiteText();
   return {
     siteText,
-    siteName: t(siteText, 'meta_site_name', lang, DEFAULT_SITE_NAME),
-    description: t(siteText, 'meta_default_description', lang, '') || undefined,
-    image: siteText?.share_image?.url ?? null,
+    siteName: t(siteText, 'meta_site_name', lang),
+    description: optionalText(siteText, 'meta_default_description', lang) || undefined,
+    image: siteText.share_image?.url ?? null,
   };
 }
 
@@ -86,19 +84,18 @@ export async function pageMetadata({
 type FixedPage = 'home' | 'about_us' | 'projects' | 'news' | 'contact_us';
 
 // Pages whose title and description are edited in Sanity under Site Texts > Search & sharing.
-// The title falls back to the page heading, then to `fallbackTitle`, so a key is never shown.
+// An empty title falls back to the page heading (`headingKey`), or just the site name without one.
 export async function fixedPageMetadata(
   lang: string,
   page: FixedPage,
   path: string,
-  fallback?: { headingKey: SiteTextKey; title: string }
+  headingKey?: SiteTextKey
 ): Promise<Metadata> {
   const { siteText } = await siteDefaults(lang);
-  const heading = fallback ? t(siteText, fallback.headingKey, lang, fallback.title) : undefined;
   return pageMetadata({
     lang,
     path,
-    title: t(siteText, `meta_${page}_title`, lang, '') || heading,
-    description: t(siteText, `meta_${page}_description`, lang, '') || undefined,
+    title: optionalText(siteText, `meta_${page}_title`, lang) || (headingKey && t(siteText, headingKey, lang)),
+    description: optionalText(siteText, `meta_${page}_description`, lang) || undefined,
   });
 }

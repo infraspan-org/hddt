@@ -19,7 +19,7 @@ import { ProjectsGrid, ProjectsGridSkeleton } from './projects-grid';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>): Promise<Metadata> {
   const { lang } = await params;
-  return fixedPageMetadata(lang, 'projects', '/projects', { headingKey: 'projects_heading', title: 'Projects' });
+  return fixedPageMetadata(lang, 'projects', '/projects', 'projects_heading');
 }
 
 type Params = Pick<PageProps<'/[lang]/projects'>, 'params'>;
@@ -27,8 +27,7 @@ type Params = Pick<PageProps<'/[lang]/projects'>, 'params'>;
 async function FeaturedProjects({ params }: Params) {
   const { lang } = await params;
   const [siteText, featured] = await Promise.all([getSiteText(), getProjectsPageFeatured()]);
-  if (featured.length === 0)
-    return <ListEmptyState title={t(siteText, 'projects_featured_empty', lang, 'No featured projects yet.')} />;
+  if (featured.length === 0) return <ListEmptyState title={t(siteText, 'projects_featured_empty', lang)} />;
   return (
     <CardCarousel
       labels={{
@@ -62,7 +61,7 @@ async function AllProjects({ params }: Params) {
         <Button asChild colorPalette="secondary" variant="outline" alignSelf="flex-start" mb="6">
           <a href={register.url} download>
             <LuDownload />
-            {t(siteText, 'projects_experience_register_download', lang, 'Download experience register')}
+            {t(siteText, 'projects_experience_register_download', lang)}
           </a>
         </Button>
       )}
@@ -81,31 +80,26 @@ async function AllProjects({ params }: Params) {
         countries={countries}
         grounds={grounds}
         labels={{
-          search: t(siteText, 'projects_filter_search', lang, 'Search'),
-          searchPlaceholder: t(
-            siteText,
-            'projects_filter_search_placeholder',
-            lang,
-            'Title, description or reference ID'
-          ),
+          search: t(siteText, 'projects_filter_search', lang),
+          searchPlaceholder: t(siteText, 'projects_filter_search_placeholder', lang),
           country: t(siteText, 'projects_label_country', lang),
-          allCountries: t(siteText, 'projects_filter_all', lang, 'All countries'),
-          minLength: t(siteText, 'projects_filter_min_length', lang, 'Minimum length (m)'),
-          minLengthPlaceholder: t(siteText, 'projects_filter_min_length_placeholder', lang, '0'),
+          allCountries: t(siteText, 'projects_filter_all', lang),
+          minLength: t(siteText, 'projects_filter_min_length', lang),
+          minLengthPlaceholder: t(siteText, 'projects_filter_min_length_placeholder', lang),
           ground: t(siteText, 'projects_label_ground_conditions', lang),
-          groundPlaceholder: t(siteText, 'projects_filter_ground_placeholder', lang, 'Any ground'),
-          groundSelected: t(siteText, 'projects_filter_ground_selected', lang, '{count} selected'),
-          groundOpen: t(siteText, 'projects_filter_ground_open', lang, 'Show options'),
-          groundClear: t(siteText, 'projects_filter_ground_clear', lang, 'Clear ground conditions'),
-          groundRemove: t(siteText, 'projects_filter_ground_remove', lang, 'Remove {item}'),
-          groundNoResults: t(siteText, 'projects_filter_ground_no_results', lang, 'No matches'),
-          groundResults: t(siteText, 'projects_filter_ground_results', lang, '{count} options'),
-          reset: t(siteText, 'projects_filter_reset', lang, 'Reset filters'),
-          loading: t(siteText, 'common_loading', lang, 'Loading'),
+          groundPlaceholder: t(siteText, 'projects_filter_ground_placeholder', lang),
+          groundSelected: t(siteText, 'projects_filter_ground_selected', lang),
+          groundOpen: t(siteText, 'projects_filter_ground_open', lang),
+          groundClear: t(siteText, 'projects_filter_ground_clear', lang),
+          groundRemove: t(siteText, 'projects_filter_ground_remove', lang),
+          groundNoResults: t(siteText, 'projects_filter_ground_no_results', lang),
+          groundResults: t(siteText, 'projects_filter_ground_results', lang),
+          reset: t(siteText, 'projects_filter_reset', lang),
+          loading: t(siteText, 'common_loading', lang),
           end: t(siteText, 'common_list_end', lang),
           backToTop: t(siteText, 'common_back_to_top', lang),
           empty: t(siteText, 'projects_empty', lang),
-          noMatch: t(siteText, 'projects_no_match', lang, 'No projects match your filters.'),
+          noMatch: t(siteText, 'projects_no_match', lang),
         }}
       />
     </>

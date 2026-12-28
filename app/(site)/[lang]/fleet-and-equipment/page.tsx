@@ -51,18 +51,7 @@ async function FleetGallery({ params }: { params: Promise<{ lang: string }> }) {
     .filter((item) => !item.for_sale && item.image)
     .map((item) => ({ key: item._id, url: item.image!, caption: localize(item.name, lang) }));
   if (images.length === 0)
-    return (
-      <ListEmptyState
-        mt="8"
-        icon={<LuTruck />}
-        title={t(
-          siteText,
-          'fleet_our_fleet_empty',
-          lang,
-          t(siteText, 'fleet_empty', lang, 'Our fleet is coming soon.')
-        )}
-      />
-    );
+    return <ListEmptyState mt="8" icon={<LuTruck />} title={t(siteText, 'fleet_our_fleet_empty', lang)} />;
   return (
     <Flex mt="8" justify="center">
       <ImageGallery
@@ -94,20 +83,15 @@ async function SalesTable({ params }: { params: Promise<{ lang: string }> }) {
         price: item.price || '–',
       }))}
       labels={{
-        name: t(siteText, 'fleet_label_name', lang, 'Name'),
-        model: t(siteText, 'fleet_label_model', lang, 'Model'),
-        year: t(siteText, 'fleet_label_year', lang, 'Year'),
-        price: t(siteText, 'fleet_label_price', lang, 'Price'),
-        selectAll: t(siteText, 'fleet_select_all', lang, 'Select all'),
-        selectRow: t(siteText, 'fleet_select_row', lang, 'Select'),
-        selected: t(siteText, 'fleet_selected', lang, '{count} selected'),
-        inquire: t(siteText, 'fleet_enquire_button', lang, 'Inquire now'),
-        empty: t(
-          siteText,
-          'fleet_sales_empty',
-          lang,
-          t(siteText, 'fleet_empty', lang, 'No equipment for sale right now.')
-        ),
+        name: t(siteText, 'fleet_label_name', lang),
+        model: t(siteText, 'fleet_label_model', lang),
+        year: t(siteText, 'fleet_label_year', lang),
+        price: t(siteText, 'fleet_label_price', lang),
+        selectAll: t(siteText, 'fleet_select_all', lang),
+        selectRow: t(siteText, 'fleet_select_row', lang),
+        selected: t(siteText, 'fleet_selected', lang),
+        inquire: t(siteText, 'fleet_enquire_button', lang),
+        empty: t(siteText, 'fleet_sales_empty', lang),
       }}
     />
   );

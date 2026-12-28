@@ -45,7 +45,7 @@ function FooterContent({
             </Box>
             <Stack
               as="nav"
-              aria-label="Footer"
+              aria-label={t(siteText, 'footer_nav_label', lang)}
               direction={{ base: 'column', sm: 'row' }}
               gap={{ base: 6, md: 10 }}
               w={{ base: 'full', md: 'auto' }}

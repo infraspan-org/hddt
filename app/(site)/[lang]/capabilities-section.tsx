@@ -36,7 +36,7 @@ function CapabilitiesSectionContent({
     <Section id="capabilities" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }}>
         <SectionHeading href="#capabilities" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
-          {t(siteText, 'home_capabilities_heading', lang, 'Capabilities')}
+          {t(siteText, 'home_capabilities_heading', lang)}
         </SectionHeading>
         <ChakraLink
           asChild
@@ -46,23 +46,20 @@ function CapabilitiesSectionContent({
           _hover={{ textDecoration: 'underline' }}
         >
           <Link href={`/${lang}/capabilities`}>
-            {t(siteText, 'home_capabilities_button', lang, 'View all capabilities')}
+            {t(siteText, 'home_capabilities_button', lang)}
             <LuArrowRight />
           </Link>
         </ChakraLink>
       </Flex>
       <Box mt="8">
         {capabilities.length === 0 ? (
-          <ListEmptyState
-            icon={<LuLayers />}
-            title={t(siteText, 'capabilities_empty', lang, 'Capabilities coming soon.')}
-          />
+          <ListEmptyState icon={<LuLayers />} title={t(siteText, 'capabilities_empty', lang)} />
         ) : (
           <CardCarousel
             hideArrowsFrom={capabilities.length <= 3 ? 'lg' : undefined}
             labels={{
-              previous: t(siteText, 'common_previous', lang, 'Previous'),
-              next: t(siteText, 'common_next', lang, 'Next'),
+              previous: t(siteText, 'common_previous', lang),
+              next: t(siteText, 'common_next', lang),
             }}
           >
             {capabilities.map((capability) => (

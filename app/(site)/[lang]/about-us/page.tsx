@@ -17,7 +17,7 @@ import { KeyPersonnelCarousel } from './key-personnel';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/about-us'>): Promise<Metadata> {
   const { lang } = await params;
-  return fixedPageMetadata(lang, 'about_us', '/about-us', { headingKey: 'about_heading', title: 'About Us' });
+  return fixedPageMetadata(lang, 'about_us', '/about-us', 'about_heading');
 }
 
 async function AboutIntro({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
@@ -36,13 +36,7 @@ async function KeyPersonnelContent({ params }: Pick<PageProps<'/[lang]/about-us'
   const { lang } = await params;
   const [siteText, people] = await Promise.all([getSiteText(), getKeyPersonnel()]);
   if (people.length === 0)
-    return (
-      <ListEmptyState
-        mt="8"
-        icon={<LuUsers />}
-        title={t(siteText, 'about_key_personnel_empty', lang, 'Our team will be introduced soon.')}
-      />
-    );
+    return <ListEmptyState mt="8" icon={<LuUsers />} title={t(siteText, 'about_key_personnel_empty', lang)} />;
   return (
     <Box mt="8">
       <KeyPersonnelCarousel
@@ -109,13 +103,7 @@ async function DownloadsContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 
   const { lang } = await params;
   const [siteText, downloads] = await Promise.all([getSiteText(), getCorporateDownloads()]);
   if (downloads.length === 0)
-    return (
-      <ListEmptyState
-        mt="8"
-        icon={<LuFolderOpen />}
-        title={t(siteText, 'about_downloads_empty', lang, 'No documents available yet.')}
-      />
-    );
+    return <ListEmptyState mt="8" icon={<LuFolderOpen />} title={t(siteText, 'about_downloads_empty', lang)} />;
   return (
     <Stack as="ul" mt="8" gap="3" maxW="3xl" listStyleType="none" p="0">
       {downloads.map((file) => (

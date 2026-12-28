@@ -9,7 +9,7 @@ export const client = createClient({
   useCdn: false,
 });
 
-// `next dev` doesn't call Sanity (the queries use sample data instead). Set SANITY_IN_DEV=true to call it anyway.
+// `next dev` doesn't call Sanity (the pages show the site text keys and empty lists). Set SANITY_IN_DEV=true to call it anyway.
 export const skipSanity = process.env.NODE_ENV === 'development' && process.env.SANITY_IN_DEV !== 'true';
 
 // Fetch with cache tags so the revalidate webhook can refresh affected pages

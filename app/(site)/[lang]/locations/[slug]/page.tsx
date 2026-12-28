@@ -39,9 +39,7 @@ async function CountryProjects({ lang, countryId }: { lang: string; countryId: s
         {t(siteText, 'nav_projects', lang)}
       </Heading>
       {projects.length === 0 ? (
-        <ListEmptyState
-          title={t(siteText, 'projects_country_empty', lang, t(siteText, 'projects_empty', lang, 'No projects yet.'))}
-        />
+        <ListEmptyState title={t(siteText, 'projects_country_empty', lang)} />
       ) : featured.length > 0 ? (
         <Grid mt="3" gap="6" templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}>
           {featured.map((project) => (

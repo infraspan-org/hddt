@@ -38,6 +38,11 @@ function NavContent({ lang, siteText, countries = [] }: { lang: string; siteText
     <NavBar
       home={{ key: 'nav_home', href: `/${lang}`, label: t(siteText, 'nav_home', lang) }}
       entries={entries}
+      menuLabels={{
+        open: t(siteText, 'nav_menu', lang),
+        close: t(siteText, 'common_close', lang),
+        main: t(siteText, 'nav_main_label', lang),
+      }}
       settings={{
         label: t(siteText, 'nav_settings', lang),
         themeLabel: t(siteText, 'nav_settings_theme', lang),

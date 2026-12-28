@@ -24,12 +24,7 @@ async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/capabilit
   const [siteText, about] = await Promise.all([getSiteText(), getAboutPage()]);
   const capabilities = about?.capabilities ?? [];
   if (capabilities.length === 0)
-    return (
-      <ListEmptyState
-        icon={<LuLayers />}
-        title={t(siteText, 'capabilities_empty', lang, 'Capabilities coming soon.')}
-      />
-    );
+    return <ListEmptyState icon={<LuLayers />} title={t(siteText, 'capabilities_empty', lang)} />;
   return (
     <CapabilityStory
       items={capabilities.map((capability) => ({

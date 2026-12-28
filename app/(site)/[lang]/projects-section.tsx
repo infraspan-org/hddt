@@ -43,9 +43,7 @@ function ProjectsSectionContent({
           </Link>
         </ChakraLink>
       </Flex>
-      {projects.length === 0 && (
-        <ListEmptyState mt="8" title={t(siteText, 'projects_empty', lang, 'No projects yet.')} />
-      )}
+      {projects.length === 0 && <ListEmptyState mt="8" title={t(siteText, 'projects_empty', lang)} />}
       {projects.length > 0 && (
         <>
           <Box mt="8" display={{ md: 'none' }}>

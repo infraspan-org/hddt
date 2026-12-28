@@ -4,10 +4,7 @@ import { PageHeader } from '../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/contact-us'>): Promise<Metadata> {
   const { lang } = await params;
-  return fixedPageMetadata(lang, 'contact_us', '/contact-us', {
-    headingKey: 'contact_us_heading',
-    title: 'Contact Us',
-  });
+  return fixedPageMetadata(lang, 'contact_us', '/contact-us', 'contact_us_heading');
 }
 
 export default function ContactUsPage({ params }: PageProps<'/[lang]/contact-us'>) {

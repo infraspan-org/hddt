@@ -33,7 +33,7 @@ function FleetSectionContent({
       >
         <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }}>
           <SectionHeading href="#fleet" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
-            {t(siteText, 'home_fleet_heading', lang, 'Fleet & Equipment')}
+            {t(siteText, 'home_fleet_heading', lang)}
           </SectionHeading>
           <ChakraLink
             asChild
@@ -43,23 +43,12 @@ function FleetSectionContent({
             _hover={{ textDecoration: 'underline' }}
           >
             <Link href={`/${lang}/fleet-and-equipment`}>
-              {t(siteText, 'home_fleet_button', lang, 'View our fleet')}
+              {t(siteText, 'home_fleet_button', lang)}
               <LuArrowRight />
             </Link>
           </ChakraLink>
         </Flex>
-        {!hasImages && (
-          <ListEmptyState
-            mt="8"
-            icon={<LuTruck />}
-            title={t(
-              siteText,
-              'fleet_our_fleet_empty',
-              lang,
-              t(siteText, 'fleet_empty', lang, 'Our fleet is coming soon.')
-            )}
-          />
-        )}
+        {!hasImages && <ListEmptyState mt="8" icon={<LuTruck />} title={t(siteText, 'fleet_our_fleet_empty', lang)} />}
       </Section>
       {/* Edge to edge, outside the page margins */}
       {hasImages && (

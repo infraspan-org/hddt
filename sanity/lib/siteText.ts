@@ -23,6 +23,8 @@ export type SiteTextKey =
   | 'nav_contact_us'
   | 'nav_news'
   | 'nav_locations'
+  | 'nav_menu'
+  | 'nav_main_label'
   | 'nav_settings'
   | 'nav_settings_theme'
   | 'nav_settings_light'
@@ -31,6 +33,7 @@ export type SiteTextKey =
   | 'footer_brand_text'
   | 'footer_company_name'
   | 'footer_explore_heading'
+  | 'footer_nav_label'
   | 'footer_operations_heading'
   | `common_${'previous' | 'next' | 'close' | 'gallery_label' | 'loading' | 'list_end' | 'back_to_top'}`
   | `common_copy_link${'' | '_success' | '_error'}`
@@ -47,7 +50,6 @@ export type SiteTextKey =
   | 'home_fleet_heading'
   | 'home_fleet_button'
   | 'fleet_enquire_button'
-  | 'fleet_empty'
   | `fleet_label_${'name' | 'model' | 'year' | 'price'}`
   | 'fleet_select_all'
   | 'fleet_select_row'
@@ -116,17 +118,15 @@ export type SiteTextKey =
 
 type LocalizedValue = Partial<Record<string, string | null>>;
 
-export type SiteText =
-  | (Partial<Record<SiteTextKey, LocalizedValue | null>> & {
-      about_image?: { url: string } | null;
-      home_careers_image?: { url: string } | null;
-      share_image?: { url: string } | null;
-      // Same in every language, so plain strings rather than localized values
-      footer_facebook_url?: string | null;
-      footer_linkedin_url?: string | null;
-      footer_x_url?: string | null;
-    })
-  | null;
+export type SiteText = Partial<Record<SiteTextKey, LocalizedValue | null>> & {
+  about_image?: { url: string } | null;
+  home_careers_image?: { url: string } | null;
+  share_image?: { url: string } | null;
+  // Same in every language, so plain strings rather than localized values
+  footer_facebook_url?: string | null;
+  footer_linkedin_url?: string | null;
+  footer_x_url?: string | null;
+};
 
 // Cached across requests and built into the prerendered pages, so visitors never wait for it.
 // The Sanity webhook (app/api/revalidate) refreshes it through the 'sanity' tag.
@@ -135,7 +135,7 @@ async function fetchSiteText() {
   'use cache';
   cacheLife('max');
   cacheTag('sanity');
-  return sanityFetch<SiteText>(`*[_id == "site_text"][0]{
+  const siteText = await sanityFetch<SiteText | null>(`*[_id == "site_text"][0]{
     ...,
     "about_story": null,
     "about_capabilities": null,
@@ -143,23 +143,34 @@ async function fetchSiteText() {
     "home_careers_image": home_careers_image{ "url": asset->url + coalesce("#" + asset->metadata.lqip, "") },
     "share_image": share_image{ "url": asset->url }
   }`);
+  if (siteText) return siteText;
+  // In `next dev` the page renders with the keys, to check the layout without Sanity
+  if (process.env.NODE_ENV === 'development') return {};
+  throw new Error('The Site Texts document is missing in Sanity');
 }
 
 // Deduped per request, so the nav and the page share one fetch.
-// On failure the page still renders, showing the keys instead of text.
+// The site can't render without its texts, so a failure shows Next.js's 500 page (the keys in `next dev`).
 export const getSiteText = cache(() =>
-  fetchSiteText().catch(async (error) => {
+  fetchSiteText().catch(async (error): Promise<SiteText> => {
     // Let Next.js handle its own errors, e.g. requests cancelled at the end of a prerender
     unstable_rethrow(error);
     console.error('Failed to load site text from Sanity', error);
-    // During a prerender this never resolves, so the failure isn't built into the page and the
-    // text is fetched again on each request instead (behind the skeleton loaders)
+    if (process.env.NODE_ENV === 'development') return {};
+    // During a prerender this never resolves, so the failure isn't built into the page (or fails the
+    // build) and the text is fetched again on each request instead
     await connection();
-    return null;
+    throw error;
   })
 );
 
-// The text for the route locale, or `fallback` (the key itself by default) when it hasn't been filled in
-export function t(siteText: SiteText | undefined, key: SiteTextKey, locale: string, fallback: string = key): string {
-  return (siteText?.[key]?.[toLanguageId(locale)] as string | null | undefined) || fallback;
+// The text for the route locale, or the key itself when it hasn't been filled in
+// `siteText` is undefined while a skeleton renders the same component.
+export function t(siteText: SiteText | undefined, key: SiteTextKey, locale: string): string {
+  return siteText?.[key]?.[toLanguageId(locale)] || key;
+}
+
+// For optional texts that the page leaves out (or replaces with its own default) when they're empty
+export function optionalText(siteText: SiteText | undefined, key: SiteTextKey, locale: string): string {
+  return siteText?.[key]?.[toLanguageId(locale)] || '';
 }

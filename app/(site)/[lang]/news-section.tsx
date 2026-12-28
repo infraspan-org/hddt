@@ -42,9 +42,7 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText:
         </Flex>
         {allNewsButton}
       </Flex>
-      {items.length === 0 && (
-        <ListEmptyState icon={<LuNewspaper />} title={t(siteText, 'news_empty', lang, 'No news yet.')} />
-      )}
+      {items.length === 0 && <ListEmptyState icon={<LuNewspaper />} title={t(siteText, 'news_empty', lang)} />}
       {items.length > 0 && (
         <CardCarousel
           labels={{

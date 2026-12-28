@@ -61,6 +61,18 @@ export const site_text = defineType({
     text('nav_locations', 'Menu: Locations', 'menu', 'Menu dropdown that lists the countries.'),
     text('nav_contact_us', 'Menu: Contact Us', 'menu', 'Menu link that goes to the Contact Us page.'),
     text(
+      'nav_menu',
+      'Menu button',
+      'menu',
+      'Button that opens the full-screen menu. Shown next to its icon from tablet size up, and read by screen readers.'
+    ),
+    text(
+      'nav_main_label',
+      'Main menu label',
+      'menu',
+      'Screen reader name of the list of page links in the open menu, e.g. "Main". Not visible on screen.'
+    ),
+    text(
       'nav_settings',
       'Settings button',
       'menu',
@@ -78,6 +90,12 @@ export const site_text = defineType({
     text('footer_brand_text', 'Brand text', 'footer', 'Large text at the top left of the footer. Shown in uppercase.'),
     text('footer_company_name', 'Company name', 'footer', 'Name shown after the © year at the bottom of the footer.'),
     text('footer_explore_heading', 'Explore heading', 'footer', 'Heading above the page links in the footer.'),
+    text(
+      'footer_nav_label',
+      'Footer links label',
+      'footer',
+      'Screen reader name of the link columns in the footer, e.g. "Footer". Not visible on screen.'
+    ),
     text(
       'footer_operations_heading',
       'International operations heading',
@@ -427,12 +445,6 @@ export const site_text = defineType({
       'Table: Selected count',
       'fleet',
       'Shown in the bar when rows are ticked. {count} is replaced with the number, e.g. "{count} selected".'
-    ),
-    text(
-      'fleet_empty',
-      'No equipment text',
-      'fleet',
-      'Shown in a fleet section that has no machines yet and no empty text of its own below.'
     ),
     text('fleet_our_fleet_heading', 'Our fleet: Heading', 'fleet', 'Heading of the Our fleet section.'),
     text('fleet_our_fleet_description', 'Our fleet: Text', 'fleet', 'Text under the Our fleet heading.'),
