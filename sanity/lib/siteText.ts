@@ -107,6 +107,18 @@ export type SiteTextKey =
   | 'about_downloads_heading'
   | 'about_downloads_description'
   | 'contact_us_heading'
+  | `contact_${'form' | 'regions'}_${'heading' | 'description'}`
+  | `contact_category_${'project' | 'tender' | 'careers' | 'equipment_sales' | 'general'}`
+  | `contact_label_${'category' | 'name' | 'email' | 'phone' | 'country' | 'equipment' | 'message'}`
+  | `contact_placeholder_${'category' | 'country'}`
+  | 'contact_submit'
+  | `contact_error_${'required' | 'email' | 'captcha' | 'equipment'}`
+  | `contact_toast_${'success' | 'error'}_${'title' | 'description'}`
+  | 'contact_toast_captcha_error'
+  | 'contact_regions_empty'
+  | 'contact_hours_heading'
+  | 'contact_hours_closed'
+  | `contact_email_${'subject' | 'heading' | 'body' | 'summary_heading' | 'footer'}`
   | 'news_heading'
   | 'news_filter_label'
   | 'news_filter_all'

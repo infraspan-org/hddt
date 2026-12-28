@@ -5,6 +5,7 @@ import { LuTruck } from 'react-icons/lu';
 
 import { ImageGallery } from '@/components/ui/image-gallery';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
+import { contactPath } from '@/lib/contact/categories';
 import { pageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
 import { getEquipment } from '@/sanity/lib/queries';
@@ -74,7 +75,7 @@ async function SalesTable({ params }: { params: Promise<{ lang: string }> }) {
   const items = equipment.filter((item) => item.for_sale);
   return (
     <EquipmentTable
-      contactHref={`/${lang}/contact-us`}
+      contactHref={`/${lang}${contactPath('equipment_sales')}`}
       rows={items.map((item) => ({
         id: item._id,
         name: localize(item.name, lang),

@@ -1,6 +1,8 @@
 import { defineField, defineType } from 'sanity';
 import { countryOptions } from '../lib/countryCodes';
 
+const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+
 // Every country we operate in. Adding one here adds it to the Locations menu, the footer, the home page map
 // and gives it a /locations/<slug> page. Projects pick one country.
 export const country = defineType({
@@ -62,6 +64,54 @@ export const country = defineType({
     defineField({ name: 'image', type: 'image', options: { hotspot: true } }),
     defineField({ name: 'summary', type: 'localized_text' }),
     defineField({ name: 'content', title: 'Details', type: 'localized_blocks' }),
+    defineField({
+      name: 'contact_address',
+      title: 'Contact: Address',
+      description:
+        'Office address shown in the Regional contacts on the Contact Us page. Visitors open it in Google Maps.',
+      type: 'text',
+      rows: 3,
+    }),
+    defineField({
+      name: 'contact_email',
+      title: 'Contact: Email address',
+      type: 'string',
+      validation: (r) => r.regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { name: 'email' }).error('Enter a valid email address'),
+    }),
+    defineField({
+      name: 'contact_people',
+      title: 'Contact: Notable people',
+      description: 'People visitors can call in this country. Shown in this order.',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'contact_person',
+          fields: [
+            defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'photo', type: 'image', options: { hotspot: true } }),
+            defineField({ name: 'position', type: 'localized_string' }),
+            defineField({ name: 'nationality', type: 'localized_string', description: 'Use the flag emoji.' }),
+            defineField({
+              name: 'phone',
+              description: 'With the country code, e.g. +61 400 000 000. Visitors tap it to call.',
+              type: 'string',
+            }),
+          ],
+          preview: { select: { title: 'name', subtitle: 'position.en' } },
+        },
+      ],
+    }),
+    defineField({
+      name: 'contact_hours',
+      title: 'Contact: Operating hours',
+      description: 'Type anything for each day, e.g. "8:00 am – 5:00 pm" or "Closed". Days left empty show as closed.',
+      type: 'object',
+      options: { collapsible: true, collapsed: true },
+      fields: weekdays.map((day) =>
+        defineField({ name: day, title: day[0].toUpperCase() + day.slice(1), type: 'string' })
+      ),
+    }),
   ],
   orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
   preview: { select: { title: 'name.en', media: 'image' } },

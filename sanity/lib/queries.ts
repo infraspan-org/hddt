@@ -251,6 +251,36 @@ export async function getCountry(slug: string): Promise<Country | null> {
   return country;
 }
 
+export const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+
+export type RegionalContact = {
+  _id: string;
+  name: Localized;
+  address: string | null;
+  email: string | null;
+  people:
+    | {
+        _key: string;
+        name: string;
+        photo: string | null;
+        position: Localized;
+        nationality: Localized;
+        phone: string | null;
+      }[]
+    | null;
+  hours: Partial<Record<(typeof weekdays)[number], string | null>> | null;
+};
+
+// Countries with any contact details filled in, for the Contact Us page
+export const getRegionalContacts = () =>
+  listOrEmpty('regional contacts', () =>
+    sanityFetch<RegionalContact[]>(
+      `*[_type == "country" && (defined(contact_address) || defined(contact_email) || count(contact_people) > 0 || defined(contact_hours))]
+        | order(order asc, name.en asc)
+        {_id, name, "address": contact_address, "email": contact_email,
+         "people": contact_people[]{_key, name, "photo": photo.asset->url, position, nationality, phone}, "hours": contact_hours}`
+    )
+  );
 // The project each country shows in its map dialog
 export const getCountryProjects = () =>
   listOrEmpty('country projects', () =>

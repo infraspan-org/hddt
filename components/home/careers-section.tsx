@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuBriefcase } from 'react-icons/lu';
 
+import { contactPath } from '@/lib/contact/categories';
 import { Section } from '@/components/ui/section';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -52,7 +53,7 @@ function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: Si
           <Text fontSize={{ base: 'md', md: 'lg' }}>{t(siteText, 'home_careers_card_subtext', lang)}</Text>
           <Box>
             <Button asChild colorPalette="accent" size="lg" mt="4" rounded="full">
-              <Link href={`/${lang}/contact-us`}>
+              <Link href={`/${lang}${contactPath('careers')}`}>
                 <LuBriefcase />
                 {t(siteText, 'home_careers_button', lang)}
               </Link>

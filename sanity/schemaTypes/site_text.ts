@@ -518,6 +518,150 @@ export const site_text = defineType({
       'Shown when there are no files to download yet, e.g. "No documents available yet."'
     ),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
+    ...(
+      [
+        ['contact_form_heading', 'Form: Heading', 'Heading above the enquiry form, e.g. "Send us an enquiry".'],
+        [
+          'contact_form_description',
+          'Form: Text',
+          'Text under the form heading, e.g. "Tell us about your project or tender and where it is. We reply as soon as we can."',
+        ],
+        ['contact_category_project', 'Category: Project enquiry', 'Option in the form’s category dropdown.'],
+        ['contact_category_tender', 'Category: Tender enquiry', 'Option in the form’s category dropdown.'],
+        [
+          'contact_category_careers',
+          'Category: Careers',
+          'Option in the form’s category dropdown. Selected automatically when a visitor comes from a Careers link.',
+        ],
+        [
+          'contact_category_equipment_sales',
+          'Category: Equipment sales',
+          'Option in the form’s category dropdown. Selected automatically when a visitor comes from the Equipment sales table.',
+        ],
+        ['contact_category_general', 'Category: General enquiry', 'Option in the form’s category dropdown.'],
+        ['contact_label_category', 'Label: Category', 'Label of the category dropdown. Also used in the emails.'],
+        ['contact_label_name', 'Label: Name', 'Label of the name field. Also used in the emails.'],
+        ['contact_label_email', 'Label: Email', 'Label of the email field. Also used in the emails.'],
+        ['contact_label_phone', 'Label: Phone', 'Label of the phone field. Also used in the emails.'],
+        [
+          'contact_label_country',
+          'Label: Country',
+          'Label of the country dropdown: the country the project is in. Also used in the emails.',
+        ],
+        [
+          'contact_label_equipment',
+          'Label: Equipment',
+          'Label of the equipment tick list, shown when the category is Equipment sales. Also used in the emails.',
+        ],
+        ['contact_label_message', 'Label: Message', 'Label of the message box. Also used in the emails.'],
+        [
+          'contact_placeholder_category',
+          'Placeholder: Category',
+          'Shown in the category dropdown before a choice, e.g. "Select a category".',
+        ],
+        [
+          'contact_placeholder_country',
+          'Placeholder: Country',
+          'Shown in the country dropdown before a choice, e.g. "Select a country".',
+        ],
+        ['contact_submit', 'Send button', 'Button that submits the form, e.g. "Send enquiry".'],
+        [
+          'contact_error_required',
+          'Error: Required field',
+          'Shown under an empty required field, e.g. "This field is required".',
+        ],
+        [
+          'contact_error_email',
+          'Error: Invalid email',
+          'Shown under an email address that isn’t valid, e.g. "Enter a valid email address".',
+        ],
+        [
+          'contact_error_equipment',
+          'Error: No equipment chosen',
+          'Shown under the equipment list when Equipment sales is selected and nothing is ticked, e.g. "Select at least one item".',
+        ],
+        [
+          'contact_error_captcha',
+          'Error: Captcha',
+          'Shown when the form is sent without ticking the captcha, e.g. "Please confirm you are human".',
+        ],
+        [
+          'contact_toast_success_title',
+          'Message sent: Title',
+          'Title of the green message after the form is sent, e.g. "Enquiry sent".',
+        ],
+        [
+          'contact_toast_success_description',
+          'Message sent: Text',
+          'Text of the green message, e.g. "Thank you. We’ve emailed you a copy and will reply soon."',
+        ],
+        [
+          'contact_toast_error_title',
+          'Send failed: Title',
+          'Title of the red message if sending fails, e.g. "Couldn’t send your enquiry".',
+        ],
+        [
+          'contact_toast_error_description',
+          'Send failed: Text',
+          'Text of the red message, e.g. "Something went wrong. Please try again in a moment."',
+        ],
+        [
+          'contact_toast_captcha_error',
+          'Captcha failed: Text',
+          'Text of the red message when the captcha check fails, e.g. "The captcha check failed. Please try again."',
+        ],
+        ['contact_regions_heading', 'Regional contacts: Heading', 'Heading of the Regional contacts section.'],
+        [
+          'contact_regions_description',
+          'Regional contacts: Text',
+          'Text under the Regional contacts heading. Contact details are added on each Country in the Studio.',
+        ],
+        [
+          'contact_regions_empty',
+          'Regional contacts: Empty text',
+          'Shown when no country has contact details yet, e.g. "Regional contacts will be listed soon."',
+        ],
+        [
+          'contact_hours_heading',
+          'Operating hours heading',
+          'Title of the collapsible operating hours on each regional contact card, e.g. "Operating hours".',
+        ],
+        ['contact_hours_closed', 'Operating hours: Closed', 'Shown for a day with no hours entered, e.g. "Closed".'],
+        [
+          'contact_email_subject',
+          'Receipt email: Subject',
+          'Subject of the copy emailed to the visitor. {company} is replaced by the company name, e.g. "We received your enquiry – {company}".',
+        ],
+        [
+          'contact_email_heading',
+          'Receipt email: Heading',
+          'Heading of the copy emailed to the visitor, e.g. "Thank you for contacting us".',
+        ],
+        [
+          'contact_email_body',
+          'Receipt email: Text',
+          'Paragraph of the copy emailed to the visitor. {name} is replaced by their name, {company} by the company name.',
+        ],
+        [
+          'contact_email_summary_heading',
+          'Receipt email: Summary heading',
+          'Heading above what the visitor sent, e.g. "Your enquiry".',
+        ],
+        [
+          'contact_email_footer',
+          'Receipt email: Footer',
+          'Small print at the bottom of the copy emailed to the visitor. {company} is replaced by the company name.',
+        ],
+      ] as const
+    ).map(([name, title, description]) =>
+      defineField({
+        name,
+        title,
+        description,
+        group: 'contact_us',
+        type: 'localized_string',
+      })
+    ),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),
     text('news_filter_label', 'Category filter label', 'news', 'Label shown above the category dropdown.'),
     text('news_filter_all', 'Category filter: All', 'news', 'Dropdown option that shows every category.'),

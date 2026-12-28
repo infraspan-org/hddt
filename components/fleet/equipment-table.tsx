@@ -103,7 +103,9 @@ export function EquipmentTable({
               </ActionBar.SelectionTrigger>
               <ActionBar.Separator />
               <Button asChild colorPalette="secondary" size="sm">
-                <Link href={contactHref}>
+                <Link
+                  href={`${contactHref}${selected.length ? `&equipment=${encodeURIComponent(selected.join(','))}` : ''}`}
+                >
                   <LuMail />
                   {labels.inquire}
                 </Link>
