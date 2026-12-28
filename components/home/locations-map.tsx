@@ -130,18 +130,22 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
               boxSize="0"
               cursor="pointer"
               _focusVisible={{ outline: 'none' }}
+              _hover={{ zIndex: 1 }}
+              _focusWithin={{ zIndex: 1 }}
             >
               <button type="button" aria-haspopup="dialog" aria-label={name}>
-                <Layer size={{ base: 7, md: 11 }} bg={operating ? 'brand.fg/15' : 'gray.500/20'} grow />
-                {operating && <Layer size={{ base: 5, md: 7 }} bg="brand.fg/25" grow />}
-                <Layer size={{ base: 2, md: 2.5 }} bg={operating ? 'brand.fg' : 'gray.500'} />
+                <Layer size={{ base: 5, md: 11 }} bg={operating ? 'brand.fg/15' : 'gray.500/20'} grow />
+                {operating && <Layer size={{ base: 3.5, md: 7 }} bg="brand.fg/25" grow />}
+                <Layer size={{ base: 1.5, md: 2.5 }} bg={operating ? 'brand.fg' : 'gray.500'} />
+                {/* On small screens the names would collide, so they only show from md up. The list below the map has them */}
                 <Box
                   as="span"
+                  display={{ base: 'none', md: 'block' }}
                   position="absolute"
                   left="50%"
                   transform="translateX(-50%)"
-                  {...(labelAbove ? { bottom: { base: 4, md: 7 } } : { top: { base: 4, md: 7 } })}
-                  fontSize={{ base: '2xs', md: 'sm' }}
+                  {...(labelAbove ? { bottom: 7 } : { top: 7 })}
+                  fontSize="sm"
                   fontWeight="bold"
                   whiteSpace="nowrap"
                 >
