@@ -57,14 +57,16 @@ export const project = defineType({
       title: 'Crossing / reference ID',
       description: 'e.g. FTP2 KP 280.365',
       type: 'string',
+      validation: (r) => r.required(),
     }),
-    defineField({ name: 'title', title: 'Project title', type: 'localized_string', validation: (r) => r.required() }),
     defineField({
       name: 'slug',
       type: 'slug',
-      options: { source: 'title.en' },
+      description: 'Generated from the crossing / reference ID.',
+      options: { source: 'crossing_id' },
       validation: (r) => r.required(),
     }),
+    defineField({ name: 'title', title: 'Project title', type: 'localized_string', validation: (r) => r.required() }),
     defineField({
       name: 'year',
       type: 'number',
@@ -186,12 +188,17 @@ export const project = defineType({
         }),
     }),
   ],
-  orderings: [{ title: 'Year, newest first', name: 'year', by: [{ field: 'year', direction: 'desc' }] }],
+  orderings: [
+    { title: 'Crossing / reference ID', name: 'crossing_id', by: [{ field: 'crossing_id', direction: 'asc' }] },
+    { title: 'Year, newest first', name: 'year', by: [{ field: 'year', direction: 'desc' }] },
+  ],
   preview: {
-    select: { title: 'title.en', year: 'year', country: 'country', featured: 'featured' },
-    prepare: ({ title, year, country, featured }) => ({
-      title,
-      subtitle: [country, year, featured ? 'Featured' : undefined].filter(Boolean).join(' · ') || undefined,
+    select: { crossing: 'crossing_id', title: 'title.en', year: 'year', country: 'country', featured: 'featured' },
+    prepare: ({ crossing, title, year, country, featured }) => ({
+      title: crossing || title,
+      subtitle:
+        [crossing ? title : undefined, country, year, featured ? 'Featured' : undefined].filter(Boolean).join(' · ') ||
+        undefined,
     }),
   },
 });
