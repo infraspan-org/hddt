@@ -82,6 +82,21 @@ export const site_text = defineType({
       'footer',
       'Heading above the country links in the footer.'
     ),
+    ...(
+      [
+        ['footer_facebook_url', 'Facebook link'],
+        ['footer_linkedin_url', 'LinkedIn link'],
+        ['footer_x_url', 'X (Twitter) link'],
+      ] as const
+    ).map(([name, title]) =>
+      defineField({
+        name,
+        title,
+        description: `Full page address, e.g. https://… Shown as an icon under the brand text in the footer. Same for every language. Leave empty to hide the icon.`,
+        group: 'footer',
+        type: 'url',
+      })
+    ),
     text('hero_heading', 'Hero: Heading', 'home', 'Large heading of the hero section.'),
     text('hero_subheading', 'Hero: Subheading', 'home', 'Short line below the heading.'),
     text(

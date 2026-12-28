@@ -1,7 +1,8 @@
-import { Box, Container, Link as ChakraLink, Skeleton, Stack, Text } from '@chakra-ui/react';
+import { Box, Container, HStack, IconButton, Link as ChakraLink, Skeleton, Stack, Text } from '@chakra-ui/react';
 import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { FaFacebook, FaLinkedin, FaXTwitter } from 'react-icons/fa6';
 import { pageBackground } from '@/components/section';
 import { navItems } from '@/lib/routes';
 import { toLanguageId } from '@/sanity/env';
@@ -40,6 +41,7 @@ function FooterContent({
               >
                 <Link href={`/${lang}`}>{t(siteText, 'footer_brand_text', lang)}</Link>
               </ChakraLink>
+              <SocialLinks siteText={siteText} />
             </Box>
             <Stack
               as="nav"
@@ -76,6 +78,29 @@ function FooterContent({
   );
 }
 
+// Shown in development when the CMS has no link (e.g. Sanity can't be reached), so the icons can be checked locally
+const sampleSocial = process.env.NODE_ENV === 'development' ? 'https://example.com' : null;
+
+function SocialLinks({ siteText }: { siteText?: SiteText }) {
+  const links = [
+    { label: 'Facebook', href: siteText?.footer_facebook_url ?? sampleSocial, icon: <FaFacebook /> },
+    { label: 'LinkedIn', href: siteText?.footer_linkedin_url ?? sampleSocial, icon: <FaLinkedin /> },
+    { label: 'X', href: siteText?.footer_x_url ?? sampleSocial, icon: <FaXTwitter /> },
+  ].filter((link) => link.href);
+  if (links.length === 0) return null;
+  return (
+    <HStack mt="4" gap="1" ml="-2">
+      {links.map(({ label, href, icon }) => (
+        <IconButton key={label} asChild variant="ghost" color="inherit" rounded="full" aria-label={label}>
+          <a href={href!} target="_blank" rel="noopener noreferrer">
+            {icon}
+          </a>
+        </IconButton>
+      ))}
+    </HStack>
+  );
+}
+
 function LinkColumn({ heading, links }: { heading: string; links: { key: string; href: string; label: string }[] }) {
   return (
     <Stack gap={3} flex={{ sm: 1, md: 'none' }} minW={{ md: '40' }}>
@@ -104,7 +129,14 @@ export function FooterSkeleton() {
           borderTopColor={{ base: 'gray.300', _dark: 'gray.600' }}
         >
           <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" gap={{ base: 6, md: 10 }}>
-            <Skeleton h="8" w="48" />
+            <Stack gap="4">
+              <Skeleton h="8" w="48" />
+              <HStack gap="2">
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} boxSize="10" rounded="full" />
+                ))}
+              </HStack>
+            </Stack>
             <Stack direction={{ base: 'column', sm: 'row' }} gap={{ base: 6, md: 10 }} w={{ base: 'full', md: 'auto' }}>
               {[0, 1].map((i) => (
                 <Stack key={i} gap={3} flex={{ sm: 1, md: 'none' }} minW={{ md: '40' }}>

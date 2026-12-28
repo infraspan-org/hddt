@@ -113,6 +113,10 @@ export type SiteText =
       about_image?: { url: string } | null;
       home_careers_image?: { url: string } | null;
       share_image?: { url: string } | null;
+      // Same in every language, so plain strings rather than localized values
+      footer_facebook_url?: string | null;
+      footer_linkedin_url?: string | null;
+      footer_x_url?: string | null;
     })
   | null;
 
