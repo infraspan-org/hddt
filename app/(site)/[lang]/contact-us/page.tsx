@@ -14,6 +14,7 @@ import { Section } from '@/components/ui/section';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { contactCategories } from '@/lib/contact/categories';
 import { fixedPageMetadata } from '@/lib/metadata';
+import { countryCodes, countryName } from '@/sanity/lib/countryCodes';
 import { localize } from '@/sanity/lib/localize';
 import { getEquipment, getRegionalContacts, weekdays, type RegionalContact } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -74,6 +75,9 @@ async function EnquiryForm({ params }: Params) {
           .filter((item) => item.for_sale)
           .map((item) => ({ id: item._id, label: localize(item.name, lang) }))}
         categories={contactCategories.map(({ id, textKey }) => ({ id, label: t(siteText, textKey, lang) }))}
+        countryOptions={countryCodes
+          .map((code) => ({ code, name: countryName(code, lang) }))
+          .sort((a, b) => a.name.localeCompare(b.name, lang))}
         labels={formLabels(siteText, lang)}
       />
     </>
@@ -108,7 +112,8 @@ function toCard(contact: RegionalContact, lang: string, closed: string): Regiona
       name: person.name,
       photo: person.photo,
       position: localize(person.position, lang),
-      nationality: person.nationality?.trim() ?? '',
+      // Older entries stored a localized object here, so only plain strings are used
+      nationality: typeof person.nationality === 'string' ? person.nationality.trim() : '',
       phone: person.phone?.trim() ?? '',
       telUrl: `tel:${(person.phone ?? '').replace(/[^\d+]/g, '')}`,
     })),

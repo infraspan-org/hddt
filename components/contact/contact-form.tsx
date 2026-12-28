@@ -18,13 +18,12 @@ import {
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { useMemo, useRef, useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { LuSend } from 'react-icons/lu';
 import { toaster } from '@/components/ui/toaster';
 import { contactLimits, isContactCategory } from '@/lib/contact/categories';
 import { hcaptchaSiteKey } from '@/lib/contact/config';
 import { submitContact } from '@/lib/contact/actions';
-import { countryCodes, countryName } from '@/sanity/lib/countryCodes';
 
 export type ContactFormLabels = {
   category: string;
@@ -86,12 +85,15 @@ export function ContactForm({
   lang,
   categories,
   equipment,
+  countryOptions,
   labels,
 }: {
   lang: string;
   categories: { id: string; label: string }[];
   // Equipment for sale, offered when the category is Equipment sales
   equipment: { id: string; label: string }[];
+  // Named on the server: browser and Node ICU data differ, which would break hydration
+  countryOptions: { code: string; name: string }[];
   labels: ContactFormLabels;
 }) {
   const searchParams = useSearchParams();
@@ -122,13 +124,7 @@ export function ContactForm({
     }
   }
 
-  const countries = useMemo(
-    () =>
-      countryCodes
-        .map((code) => ({ code, name: countryName(code, lang) }))
-        .sort((a, b) => a.name.localeCompare(b.name, lang)),
-    [lang]
-  );
+  const countries = countryOptions;
 
   const set = (field: Exclude<keyof Values, 'equipment'>) => (event: { target: { value: string } }) => {
     setValues((current) => ({ ...current, [field]: event.target.value }));
