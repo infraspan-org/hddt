@@ -124,6 +124,12 @@ export const site_text = defineType({
       options: { hotspot: true },
     }),
     text('capabilities_heading', 'Capabilities: Heading', 'capabilities', 'Large title of the Capabilities page.'),
+    text(
+      'capabilities_empty',
+      'Capabilities: Empty text',
+      'capabilities',
+      'Shown on the Capabilities page and home section when no capabilities have been added, e.g. "Capabilities coming soon."'
+    ),
     text('home_capabilities_heading', 'Capabilities: Home heading', 'home', 'Heading of the Capabilities section.'),
     text(
       'home_capabilities_button',
@@ -276,6 +282,18 @@ export const site_text = defineType({
     ),
     text('projects_heading', 'Heading', 'projects', 'Large title at the top of the Projects page.'),
     text('projects_featured_heading', 'Featured projects heading', 'projects', 'Heading above the featured projects.'),
+    text(
+      'projects_featured_empty',
+      'Featured projects: Empty text',
+      'projects',
+      'Shown when no project is featured on the Projects page, e.g. "No featured projects yet."'
+    ),
+    text(
+      'projects_country_empty',
+      'Country page: No projects text',
+      'projects',
+      'Shown in the Projects part of a country page when that country has no projects yet.'
+    ),
     text('projects_all_heading', 'All projects heading', 'projects', 'Heading above the table of every project.'),
     text('projects_label_crossing_id', 'Label: Crossing / reference ID', 'projects', 'Table column and detail label.'),
     text('projects_label_year', 'Label: Year', 'projects', 'Table column and detail label.'),
@@ -413,9 +431,26 @@ export const site_text = defineType({
       'fleet',
       'Shown in the bar when rows are ticked. {count} is replaced with the number, e.g. "{count} selected".'
     ),
-    text('fleet_empty', 'No equipment text', 'fleet', 'Shown in a section that has no machines yet.'),
+    text(
+      'fleet_empty',
+      'No equipment text',
+      'fleet',
+      'Shown in a fleet section that has no machines yet and no empty text of its own below.'
+    ),
     text('fleet_our_fleet_heading', 'Our fleet: Heading', 'fleet', 'Heading of the Our fleet section.'),
     text('fleet_our_fleet_description', 'Our fleet: Text', 'fleet', 'Text under the Our fleet heading.'),
+    text(
+      'fleet_our_fleet_empty',
+      'Our fleet: Empty text',
+      'fleet',
+      'Shown in Our fleet (and the home Fleet section) when no machines have a photo yet, e.g. "Our fleet is coming soon."'
+    ),
+    text(
+      'fleet_sales_empty',
+      'Equipment sales: Empty text',
+      'fleet',
+      'Shown in the sales table when nothing is for sale, e.g. "No equipment for sale right now."'
+    ),
     text(
       'fleet_equipment_sales_heading',
       'Equipment sales: Heading',
@@ -433,6 +468,12 @@ export const site_text = defineType({
     text('about_key_personnel_heading', 'Key personnel: Heading', 'about_us', 'Heading of the Key personnel section.'),
     text('about_key_personnel_description', 'Key personnel: Text', 'about_us', 'Text under the Key personnel heading.'),
     text(
+      'about_key_personnel_empty',
+      'Key personnel: Empty text',
+      'about_us',
+      'Shown when no people have been added yet, e.g. "Our team will be introduced soon."'
+    ),
+    text(
       'about_downloads_heading',
       'Corporate downloads: Heading',
       'about_us',
@@ -443,6 +484,12 @@ export const site_text = defineType({
       'Corporate downloads: Text',
       'about_us',
       'Text under the Corporate downloads heading.'
+    ),
+    text(
+      'about_downloads_empty',
+      'Corporate downloads: Empty text',
+      'about_us',
+      'Shown when there are no files to download yet, e.g. "No documents available yet."'
     ),
     text('contact_us_heading', 'Heading', 'contact_us', 'Large title at the top of the Contact Us page.'),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),

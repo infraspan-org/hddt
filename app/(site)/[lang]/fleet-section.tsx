@@ -1,8 +1,9 @@
 import { Box, Flex, Link as ChakraLink } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LuArrowRight } from 'react-icons/lu';
+import { LuArrowRight, LuTruck } from 'react-icons/lu';
 
+import { ListEmptyState } from '@/components/list-empty-state';
 import { Section, pageBackground } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
 import { getEquipment, type Equipment } from '@/sanity/lib/queries';
@@ -19,9 +20,17 @@ function FleetSectionContent({
   siteText?: SiteText;
   equipment?: Equipment[];
 }) {
+  const hasImages = equipment.some((item) => item.image);
   return (
     <>
-      <Section id="fleet" contentProps={{ direction: 'column', pt: { base: 14, sm: 20 } }}>
+      <Section
+        id="fleet"
+        contentProps={{
+          direction: 'column',
+          pt: { base: 14, sm: 20 },
+          pb: hasImages ? undefined : { base: 14, sm: 20 },
+        }}
+      >
         <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'flex-end' }} gap={{ base: 6, md: 12 }}>
           <SectionHeading href="#fleet" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
             {t(siteText, 'home_fleet_heading', lang, 'Fleet & Equipment')}
@@ -39,11 +48,25 @@ function FleetSectionContent({
             </Link>
           </ChakraLink>
         </Flex>
+        {!hasImages && (
+          <ListEmptyState
+            mt="8"
+            icon={<LuTruck />}
+            title={t(
+              siteText,
+              'fleet_our_fleet_empty',
+              lang,
+              t(siteText, 'fleet_empty', lang, 'Our fleet is coming soon.')
+            )}
+          />
+        )}
       </Section>
       {/* Edge to edge, outside the page margins */}
-      <Box bg={pageBackground} pb={{ base: 14, sm: 20 }}>
-        <EquipmentMarquee equipment={equipment} />
-      </Box>
+      {hasImages && (
+        <Box bg={pageBackground} pb={{ base: 14, sm: 20 }}>
+          <EquipmentMarquee equipment={equipment} />
+        </Box>
+      )}
     </>
   );
 }

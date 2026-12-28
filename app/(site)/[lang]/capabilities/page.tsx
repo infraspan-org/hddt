@@ -1,7 +1,9 @@
 import { Box, Skeleton } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { LuLayers } from 'react-icons/lu';
 
+import { ListEmptyState } from '@/components/list-empty-state';
 import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
 import { pageMetadata } from '@/lib/metadata';
@@ -19,10 +21,18 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/capabiliti
 
 async function CapabilitiesContent({ params }: Pick<PageProps<'/[lang]/capabilities'>, 'params'>) {
   const { lang } = await params;
-  const about = await getAboutPage();
+  const [siteText, about] = await Promise.all([getSiteText(), getAboutPage()]);
+  const capabilities = about?.capabilities ?? [];
+  if (capabilities.length === 0)
+    return (
+      <ListEmptyState
+        icon={<LuLayers />}
+        title={t(siteText, 'capabilities_empty', lang, 'Capabilities coming soon.')}
+      />
+    );
   return (
     <CapabilityStory
-      items={(about?.capabilities ?? []).map((capability) => ({
+      items={capabilities.map((capability) => ({
         key: capability._key,
         title: localize(capability.title, lang),
         image: capability.image,

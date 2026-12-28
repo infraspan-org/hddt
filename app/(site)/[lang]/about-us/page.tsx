@@ -1,8 +1,9 @@
 import { Box, Flex, Link as ChakraLink, Skeleton, SkeletonText, Stack, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { LuDownload } from 'react-icons/lu';
+import { LuDownload, LuFolderOpen, LuUsers } from 'react-icons/lu';
 
+import { ListEmptyState } from '@/components/list-empty-state';
 import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
 import { fixedPageMetadata } from '@/lib/metadata';
@@ -34,7 +35,14 @@ async function AboutIntro({ params }: Pick<PageProps<'/[lang]/about-us'>, 'param
 async function KeyPersonnelContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
   const { lang } = await params;
   const [siteText, people] = await Promise.all([getSiteText(), getKeyPersonnel()]);
-  if (people.length === 0) return null;
+  if (people.length === 0)
+    return (
+      <ListEmptyState
+        mt="8"
+        icon={<LuUsers />}
+        title={t(siteText, 'about_key_personnel_empty', lang, 'Our team will be introduced soon.')}
+      />
+    );
   return (
     <Box mt="8">
       <KeyPersonnelCarousel
@@ -99,8 +107,15 @@ function KeyPersonnelSkeleton() {
 
 async function DownloadsContent({ params }: Pick<PageProps<'/[lang]/about-us'>, 'params'>) {
   const { lang } = await params;
-  const downloads = await getCorporateDownloads();
-  if (downloads.length === 0) return null;
+  const [siteText, downloads] = await Promise.all([getSiteText(), getCorporateDownloads()]);
+  if (downloads.length === 0)
+    return (
+      <ListEmptyState
+        mt="8"
+        icon={<LuFolderOpen />}
+        title={t(siteText, 'about_downloads_empty', lang, 'No documents available yet.')}
+      />
+    );
   return (
     <Stack as="ul" mt="8" gap="3" maxW="3xl" listStyleType="none" p="0">
       {downloads.map((file) => (

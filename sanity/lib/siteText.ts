@@ -79,6 +79,13 @@ export type SiteTextKey =
   | 'projects_empty'
   | `projects_filter_${'search' | 'search_placeholder' | 'min_length' | 'all' | 'ground_placeholder' | 'reset'}`
   | 'projects_no_match'
+  | 'projects_featured_empty'
+  | 'projects_country_empty'
+  | 'about_key_personnel_empty'
+  | 'about_downloads_empty'
+  | 'capabilities_empty'
+  | 'fleet_our_fleet_empty'
+  | 'fleet_sales_empty'
   | 'projects_filter_min_length_placeholder'
   | 'projects_filter_ground_selected'
   | 'projects_filter_ground_open'

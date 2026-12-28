@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
+import { ListEmptyState } from '@/components/list-empty-state';
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
 import { fixedPageMetadata } from '@/lib/metadata';
@@ -25,7 +26,8 @@ type Params = Pick<PageProps<'/[lang]/projects'>, 'params'>;
 async function FeaturedProjects({ params }: Params) {
   const { lang } = await params;
   const [siteText, featured] = await Promise.all([getSiteText(), getProjectsPageFeatured()]);
-  if (featured.length === 0) return null;
+  if (featured.length === 0)
+    return <ListEmptyState title={t(siteText, 'projects_featured_empty', lang, 'No featured projects yet.')} />;
   return (
     <CardCarousel
       labels={{

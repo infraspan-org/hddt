@@ -3,7 +3,8 @@
 import { ActionBar, Button, Checkbox, Portal, Table } from '@chakra-ui/react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuMail } from 'react-icons/lu';
+import { LuMail, LuTag } from 'react-icons/lu';
+import { ListEmptyState } from '@/components/list-empty-state';
 
 export type EquipmentRow = { id: string; name: string; model: string; year: string; price: string };
 
@@ -17,6 +18,7 @@ export type EquipmentTableLabels = {
   // Contains {count}
   selected: string;
   inquire: string;
+  empty: string;
 };
 
 export function EquipmentTable({
@@ -29,14 +31,15 @@ export function EquipmentTable({
   contactHref: string;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
-  const all = selected.length === rows.length;
+  const empty = rows.length === 0;
+  const all = !empty && selected.length === rows.length;
   const toggle = (id: string, checked: boolean) =>
     setSelected((current) => (checked ? [...current, id] : current.filter((value) => value !== id)));
 
   return (
     <>
       <Table.ScrollArea mt="8" borderWidth="1px" rounded="lg">
-        <Table.Root variant="line" interactive>
+        <Table.Root variant="line" interactive={!empty}>
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeader w="6">
@@ -44,6 +47,7 @@ export function EquipmentTable({
                   size="sm"
                   colorPalette="secondary"
                   aria-label={labels.selectAll}
+                  disabled={empty}
                   checked={all ? true : selected.length > 0 ? 'indeterminate' : false}
                   onCheckedChange={(e) => setSelected(e.checked ? rows.map((row) => row.id) : [])}
                 >
@@ -58,6 +62,13 @@ export function EquipmentTable({
             </Table.Row>
           </Table.Header>
           <Table.Body>
+            {empty && (
+              <Table.Row>
+                <Table.Cell colSpan={5}>
+                  <ListEmptyState icon={<LuTag />} title={labels.empty} />
+                </Table.Cell>
+              </Table.Row>
+            )}
             {rows.map((row) => (
               <Table.Row key={row.id} data-selected={selected.includes(row.id) ? '' : undefined}>
                 <Table.Cell>

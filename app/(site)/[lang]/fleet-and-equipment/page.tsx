@@ -1,12 +1,14 @@
-import { Flex, Skeleton, Stack, Text } from '@chakra-ui/react';
+import { Flex, Skeleton, Stack } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { LuTruck } from 'react-icons/lu';
 
 import { ImageGallery } from '@/components/image-gallery';
+import { ListEmptyState } from '@/components/list-empty-state';
 import { pageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
 import { getEquipment } from '@/sanity/lib/queries';
-import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
+import { getSiteText, t } from '@/sanity/lib/siteText';
 import { InfoSection, InfoSectionSkeleton } from '../info-section';
 import { PageHeader } from '../page-header';
 import { EquipmentTable } from './equipment-table';
@@ -48,7 +50,19 @@ async function FleetGallery({ params }: { params: Promise<{ lang: string }> }) {
   const images = equipment
     .filter((item) => !item.for_sale && item.image)
     .map((item) => ({ key: item._id, url: item.image!, caption: localize(item.name, lang) }));
-  if (images.length === 0) return <EmptyText lang={lang} siteText={siteText} />;
+  if (images.length === 0)
+    return (
+      <ListEmptyState
+        mt="8"
+        icon={<LuTruck />}
+        title={t(
+          siteText,
+          'fleet_our_fleet_empty',
+          lang,
+          t(siteText, 'fleet_empty', lang, 'Our fleet is coming soon.')
+        )}
+      />
+    );
   return (
     <Flex mt="8" justify="center">
       <ImageGallery
@@ -69,7 +83,6 @@ async function SalesTable({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   const [siteText, equipment] = await Promise.all([getSiteText(), getEquipment()]);
   const items = equipment.filter((item) => item.for_sale);
-  if (items.length === 0) return <EmptyText lang={lang} siteText={siteText} />;
   return (
     <EquipmentTable
       contactHref={`/${lang}/contact-us`}
@@ -89,18 +102,17 @@ async function SalesTable({ params }: { params: Promise<{ lang: string }> }) {
         selectRow: t(siteText, 'fleet_select_row', lang, 'Select'),
         selected: t(siteText, 'fleet_selected', lang, '{count} selected'),
         inquire: t(siteText, 'fleet_enquire_button', lang, 'Inquire now'),
+        empty: t(
+          siteText,
+          'fleet_sales_empty',
+          lang,
+          t(siteText, 'fleet_empty', lang, 'No equipment for sale right now.')
+        ),
       }}
     />
   );
 }
 
-function EmptyText({ lang, siteText }: { lang: string; siteText: SiteText }) {
-  return (
-    <Text mt="6" color="fg.muted">
-      {t(siteText, 'fleet_empty', lang, '')}
-    </Text>
-  );
-}
 export default function FleetPage({ params }: PageProps<'/[lang]/fleet-and-equipment'>) {
   return (
     <main>

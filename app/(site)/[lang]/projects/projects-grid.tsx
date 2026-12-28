@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Combobox,
-  EmptyState,
   Field,
   Flex,
   Grid,
@@ -20,7 +19,8 @@ import {
   VisuallyHidden,
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
-import { LuArrowUp, LuBinoculars, LuRotateCcw } from 'react-icons/lu';
+import { LuArrowUp, LuRotateCcw } from 'react-icons/lu';
+import { ListEmptyState } from '@/components/list-empty-state';
 import { fill } from '@/lib/template';
 import { useBatchSize } from '../news/news-grid';
 
@@ -91,16 +91,7 @@ export function ProjectsGridSkeleton() {
 }
 
 function NoProjects({ text }: { text: string }) {
-  return (
-    <EmptyState.Root size="lg">
-      <EmptyState.Content>
-        <EmptyState.Indicator>
-          <LuBinoculars />
-        </EmptyState.Indicator>
-        <EmptyState.Title textAlign="center">{text}</EmptyState.Title>
-      </EmptyState.Content>
-    </EmptyState.Root>
-  );
+  return <ListEmptyState title={text} />;
 }
 
 function GroundCombobox({

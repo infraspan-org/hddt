@@ -1,10 +1,11 @@
 import { Box, Flex, Link as ChakraLink } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LuArrowRight } from 'react-icons/lu';
+import { LuArrowRight, LuLayers } from 'react-icons/lu';
 
 import { CardCarousel } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
+import { ListEmptyState } from '@/components/list-empty-state';
 import { RichText, type RichTextValue } from '@/components/rich-text';
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
@@ -51,39 +52,46 @@ function CapabilitiesSectionContent({
         </ChakraLink>
       </Flex>
       <Box mt="8">
-        <CardCarousel
-          hideArrowsFrom={capabilities.length <= 3 ? 'lg' : undefined}
-          labels={{
-            previous: t(siteText, 'news_gallery_previous', lang, 'Previous'),
-            next: t(siteText, 'news_gallery_next', lang, 'Next'),
-          }}
-        >
-          {capabilities.map((capability) => (
-            <CapabilityCard
-              key={capability._key}
-              {...carouselItemProps}
-              capability={{
-                key: capability._key,
-                title: localize(capability.title, lang),
-                image: capability.image,
-                content: (
-                  <Box
-                    css={{
-                      '& p': {
-                        display: '-webkit-box',
-                        WebkitBoxOrient: 'vertical',
-                        WebkitLineClamp: 3,
-                        overflow: 'hidden',
-                      },
-                    }}
-                  >
-                    <RichText value={firstParagraph(localizeBlocks(capability.content, lang))} />
-                  </Box>
-                ),
-              }}
-            />
-          ))}
-        </CardCarousel>
+        {capabilities.length === 0 ? (
+          <ListEmptyState
+            icon={<LuLayers />}
+            title={t(siteText, 'capabilities_empty', lang, 'Capabilities coming soon.')}
+          />
+        ) : (
+          <CardCarousel
+            hideArrowsFrom={capabilities.length <= 3 ? 'lg' : undefined}
+            labels={{
+              previous: t(siteText, 'news_gallery_previous', lang, 'Previous'),
+              next: t(siteText, 'news_gallery_next', lang, 'Next'),
+            }}
+          >
+            {capabilities.map((capability) => (
+              <CapabilityCard
+                key={capability._key}
+                {...carouselItemProps}
+                capability={{
+                  key: capability._key,
+                  title: localize(capability.title, lang),
+                  image: capability.image,
+                  content: (
+                    <Box
+                      css={{
+                        '& p': {
+                          display: '-webkit-box',
+                          WebkitBoxOrient: 'vertical',
+                          WebkitLineClamp: 3,
+                          overflow: 'hidden',
+                        },
+                      }}
+                    >
+                      <RichText value={firstParagraph(localizeBlocks(capability.content, lang))} />
+                    </Box>
+                  ),
+                }}
+              />
+            ))}
+          </CardCarousel>
+        )}
       </Box>
     </Section>
   );

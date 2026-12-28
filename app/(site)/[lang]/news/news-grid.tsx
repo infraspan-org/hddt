@@ -3,7 +3,6 @@
 import {
   Box,
   Button,
-  EmptyState,
   Field,
   Flex,
   Grid,
@@ -15,7 +14,8 @@ import {
   VisuallyHidden,
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
-import { LuArrowUp, LuBinoculars } from 'react-icons/lu';
+import { LuArrowUp, LuNewspaper } from 'react-icons/lu';
+import { ListEmptyState } from '@/components/list-empty-state';
 import { NewsCard, type NewsGridItem } from './news-card';
 
 export type { NewsGridItem };
@@ -86,16 +86,7 @@ export function NewsGridSkeleton() {
 }
 
 function NoNews({ text }: { text: string }) {
-  return (
-    <EmptyState.Root size="lg">
-      <EmptyState.Content>
-        <EmptyState.Indicator>
-          <LuBinoculars />
-        </EmptyState.Indicator>
-        <EmptyState.Title textAlign="center">{text}</EmptyState.Title>
-      </EmptyState.Content>
-    </EmptyState.Root>
-  );
+  return <ListEmptyState title={text} icon={<LuNewspaper />} />;
 }
 
 export function NewsGrid({ items, categories, labels }: Props) {

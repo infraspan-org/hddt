@@ -4,6 +4,7 @@ import { CmsImage as Image } from '@/components/cms-image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { ListEmptyState } from '@/components/list-empty-state';
 import { RichText } from '@/components/rich-text';
 import { Section } from '@/components/section';
 import { pageMetadata } from '@/lib/metadata';
@@ -32,13 +33,16 @@ async function CountryProjects({ lang, countryId }: { lang: string; countryId: s
     getOperationProjects(countryId),
     getSiteText(),
   ]);
-  if (projects.length === 0) return null;
   return (
     <Flex direction="column" gap="3" mt="10">
       <Heading as="h2" size="xl">
         {t(siteText, 'nav_projects', lang)}
       </Heading>
-      {featured.length > 0 ? (
+      {projects.length === 0 ? (
+        <ListEmptyState
+          title={t(siteText, 'projects_country_empty', lang, t(siteText, 'projects_empty', lang, 'No projects yet.'))}
+        />
+      ) : featured.length > 0 ? (
         <Grid mt="3" gap="6" templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}>
           {featured.map((project) => (
             <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />

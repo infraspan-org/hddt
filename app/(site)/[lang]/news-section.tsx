@@ -1,10 +1,11 @@
 import { Link as ChakraLink, Flex } from '@chakra-ui/react';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LuArrowRight } from 'react-icons/lu';
+import { LuArrowRight, LuNewspaper } from 'react-icons/lu';
 
 import { CardCarousel } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
+import { ListEmptyState } from '@/components/list-empty-state';
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
 import { localize } from '@/sanity/lib/localize';
@@ -41,6 +42,9 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText:
         </Flex>
         {allNewsButton}
       </Flex>
+      {items.length === 0 && (
+        <ListEmptyState icon={<LuNewspaper />} title={t(siteText, 'news_empty', lang, 'No news yet.')} />
+      )}
       {items.length > 0 && (
         <CardCarousel
           labels={{

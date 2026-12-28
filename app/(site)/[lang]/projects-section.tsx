@@ -6,6 +6,7 @@ import { LuArrowRight } from 'react-icons/lu';
 import { Section } from '@/components/section';
 import { CardCarousel } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
+import { ListEmptyState } from '@/components/list-empty-state';
 import { SectionHeading } from '@/components/section-heading';
 import { getFeaturedProjects, type Project } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -42,6 +43,9 @@ function ProjectsSectionContent({
           </Link>
         </ChakraLink>
       </Flex>
+      {projects.length === 0 && (
+        <ListEmptyState mt="8" title={t(siteText, 'projects_empty', lang, 'No projects yet.')} />
+      )}
       {projects.length > 0 && (
         <>
           <Box mt="8" display={{ md: 'none' }}>
