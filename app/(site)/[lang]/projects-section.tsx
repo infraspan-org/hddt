@@ -51,8 +51,8 @@ function ProjectsSectionContent({
           <Box mt="8" display={{ md: 'none' }}>
             <CardCarousel
               labels={{
-                previous: t(siteText, 'news_gallery_previous', lang),
-                next: t(siteText, 'news_gallery_next', lang),
+                previous: t(siteText, 'common_previous', lang),
+                next: t(siteText, 'common_next', lang),
               }}
             >
               {projects.slice(0, 3).map((project) => (

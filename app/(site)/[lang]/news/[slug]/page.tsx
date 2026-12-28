@@ -63,9 +63,9 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
         <Box mt="4">
           <CopyLinkButton
             labels={{
-              button: t(siteText, 'news_copy_link', lang),
-              success: t(siteText, 'news_copy_link_success', lang),
-              error: t(siteText, 'news_copy_link_error', lang),
+              button: t(siteText, 'common_copy_link', lang),
+              success: t(siteText, 'common_copy_link_success', lang),
+              error: t(siteText, 'common_copy_link_error', lang),
             }}
           />
         </Box>
@@ -103,10 +103,10 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
           <ImageGallery
             images={gallery}
             labels={{
-              gallery: t(siteText, 'news_gallery_label', lang),
-              previous: t(siteText, 'news_gallery_previous', lang),
-              next: t(siteText, 'news_gallery_next', lang),
-              close: t(siteText, 'news_gallery_close', lang),
+              gallery: t(siteText, 'common_gallery_label', lang),
+              previous: t(siteText, 'common_previous', lang),
+              next: t(siteText, 'common_next', lang),
+              close: t(siteText, 'common_close', lang),
             }}
           />
         )}

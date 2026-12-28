@@ -6,6 +6,8 @@ const groups = [
   { name: 'all-fields', title: 'All fields', hidden: true },
   { name: 'menu', title: 'Menu', default: true },
   { name: 'footer', title: 'Footer' },
+  // Texts shared by several pages, e.g. carousel arrows and the copy link button
+  { name: 'common', title: 'Common' },
   { name: 'home', title: 'Home Page' },
   { name: 'about_us', title: 'About Us Page' },
   { name: 'capabilities', title: 'Capabilities Page' },
@@ -204,12 +206,6 @@ export const site_text = defineType({
     }),
     text('home_projects_heading', 'Projects: Heading', 'home', 'Heading of the Projects section.'),
     text('home_projects_button', 'Projects: Button', 'home', 'Button in the Projects section.'),
-    text(
-      'home_projects_card_link',
-      'Projects: Card link',
-      'home',
-      'Link at the bottom of each featured project. It goes to that project’s page.'
-    ),
     text('home_locations_heading', 'Locations: Heading', 'home', 'Heading of the Locations section.'),
     text(
       'home_locations_map_label',
@@ -294,14 +290,45 @@ export const site_text = defineType({
       'projects',
       'Shown in the Projects part of a country page when that country has no projects yet.'
     ),
-    text('projects_all_heading', 'All projects heading', 'projects', 'Heading above the table of every project.'),
-    text('projects_label_crossing_id', 'Label: Crossing / reference ID', 'projects', 'Table column and detail label.'),
-    text('projects_label_year', 'Label: Year', 'projects', 'Table column and detail label.'),
-    text('projects_label_country', 'Label: Country', 'projects', 'Table column and detail label.'),
-    text('projects_label_project', 'Label: Project', 'projects', 'Table column label.'),
-    text('projects_label_pipe_duct', 'Label: Pipe', 'projects', 'Table column and detail label.'),
-    text('projects_label_length', 'Label: Length', 'projects', 'Table column and detail label. Values are in metres.'),
-    text('projects_label_ground_conditions', 'Label: Ground conditions', 'projects', 'Table column and detail label.'),
+    text('projects_all_heading', 'All projects heading', 'projects', 'Heading above the list of every project.'),
+    text(
+      'projects_experience_register_download',
+      'Experience register: Download button',
+      'projects',
+      'Button above the project filters that downloads the Corporate download marked as the experience register. Hidden when none is marked.'
+    ),
+    text(
+      'projects_card_link',
+      'Card link',
+      'projects',
+      'Link at the bottom of each project card (home page, Projects page and country pages), e.g. "View project".'
+    ),
+    text(
+      'projects_label_crossing_id',
+      'Label: Crossing / reference ID',
+      'projects',
+      'Detail label on each project page.'
+    ),
+    text('projects_label_year', 'Label: Year', 'projects', 'Detail label on each project page.'),
+    text(
+      'projects_label_country',
+      'Label: Country',
+      'projects',
+      'Country filter label and detail label on each project page.'
+    ),
+    text('projects_label_pipe_duct', 'Label: Pipe', 'projects', 'Detail label on each project page.'),
+    text(
+      'projects_label_length',
+      'Label: Length',
+      'projects',
+      'Detail label on each project page. Values are in metres.'
+    ),
+    text(
+      'projects_label_ground_conditions',
+      'Label: Ground conditions',
+      'projects',
+      'Ground conditions filter label and detail label on each project page.'
+    ),
     text('projects_empty', 'No projects text', 'projects', 'Shown when there are no projects yet.'),
     text('projects_filter_search', 'Filter: Search label', 'projects', 'Label of the search box above the list.'),
     text(
@@ -371,36 +398,6 @@ export const site_text = defineType({
       'Filter: Ground conditions results count',
       'projects',
       'Announced to screen readers while typing in the ground conditions box. {count} is replaced by the number of options, e.g. "{count} options".'
-    ),
-    text(
-      'projects_featured_previous',
-      'Featured carousel: Previous button',
-      'projects',
-      'Screen reader label of the left arrow below the featured projects, e.g. "Previous".'
-    ),
-    text(
-      'projects_featured_next',
-      'Featured carousel: Next button',
-      'projects',
-      'Screen reader label of the right arrow below the featured projects, e.g. "Next".'
-    ),
-    text(
-      'projects_loading',
-      'Loading text',
-      'projects',
-      'Screen reader text while more projects load, e.g. "Loading".'
-    ),
-    text(
-      'projects_end',
-      'End of list text',
-      'projects',
-      'Shown after the last project, e.g. "You\'ve reached the end."'
-    ),
-    text(
-      'projects_back_to_top',
-      'Back to top button',
-      'projects',
-      'Button after the end text that scrolls to the top, e.g. "Up".'
     ),
     text('fleet_heading', 'Heading', 'fleet', 'Large title at the top of the Fleet and Equipment page.'),
     text(
@@ -496,61 +493,71 @@ export const site_text = defineType({
     text('news_filter_label', 'Category filter label', 'news', 'Label shown above the category dropdown.'),
     text('news_filter_all', 'Category filter: All', 'news', 'Dropdown option that shows every category.'),
     text('news_card_link', 'Card link', 'news', 'Link at the bottom of each article card, e.g. "Read more".'),
-    text('news_end', 'End of list text', 'news', 'Shown after the last article, e.g. "You\'ve reached the end."'),
-    text(
-      'news_back_to_top',
-      'Back to top button',
-      'news',
-      'Button after the end text that scrolls to the top, e.g. "Up".'
-    ),
     text(
       'news_empty',
       'No news text',
       'news',
       'Shown instead of the articles when the selected category has none, e.g. "No news found."'
     ),
-    text('news_loading', 'Loading text', 'news', 'Screen reader text while more articles load, e.g. "Loading".'),
     text(
-      'news_gallery_label',
-      'Article: Gallery label',
-      'news',
-      'Screen reader name of the image gallery on each article, e.g. "Photo gallery". Not visible on screen.'
+      'common_previous',
+      'Previous button',
+      'common',
+      'Screen reader label of every left arrow: card carousels and image galleries, e.g. "Previous". Not visible on screen.'
     ),
     text(
-      'news_gallery_previous',
-      'Article: Gallery previous button',
-      'news',
-      'Screen reader label for the left arrow of the gallery, e.g. "Previous image". Not visible on screen.'
+      'common_next',
+      'Next button',
+      'common',
+      'Screen reader label of every right arrow: card carousels and image galleries, e.g. "Next". Not visible on screen.'
     ),
     text(
-      'news_gallery_next',
-      'Article: Gallery next button',
-      'news',
-      'Screen reader label for the right arrow of the gallery, e.g. "Next image". Not visible on screen.'
+      'common_close',
+      'Close button',
+      'common',
+      'Screen reader label of the button that closes the full screen image viewer, e.g. "Close".'
     ),
     text(
-      'news_gallery_close',
-      'Article: Gallery close button',
-      'news',
-      'Screen reader label for the button that closes the full screen image viewer, e.g. "Close".'
+      'common_gallery_label',
+      'Gallery label',
+      'common',
+      'Screen reader name of the image gallery on news articles and project pages, e.g. "Photo gallery". Not visible on screen.'
     ),
     text(
-      'news_copy_link',
-      'Article: Copy link button',
-      'news',
-      'Button that copies the article\'s link, e.g. "Copy link".'
+      'common_copy_link',
+      'Copy link button',
+      'common',
+      'Button on news articles and project pages that copies the page link, e.g. "Copy link".'
     ),
     text(
-      'news_copy_link_success',
-      'Article: Link copied message',
-      'news',
+      'common_copy_link_success',
+      'Link copied message',
+      'common',
       'Green message shown after the link is copied, e.g. "Link copied successfully".'
     ),
     text(
-      'news_copy_link_error',
-      'Article: Copy failed message',
-      'news',
+      'common_copy_link_error',
+      'Copy failed message',
+      'common',
       'Message shown if the browser doesn\'t allow copying, e.g. "Couldn\'t copy the link".'
+    ),
+    text(
+      'common_loading',
+      'Loading text',
+      'common',
+      'Screen reader text while more items load at the end of the News and Projects lists, e.g. "Loading".'
+    ),
+    text(
+      'common_list_end',
+      'End of list text',
+      'common',
+      'Shown after the last item of the News and Projects lists, e.g. "You\'ve reached the end."'
+    ),
+    text(
+      'common_back_to_top',
+      'Back to top button',
+      'common',
+      'Button after the end of list text that scrolls to the top, e.g. "Up".'
     ),
     text(
       'meta_site_name',

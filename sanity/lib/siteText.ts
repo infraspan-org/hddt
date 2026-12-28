@@ -32,6 +32,8 @@ export type SiteTextKey =
   | 'footer_company_name'
   | 'footer_explore_heading'
   | 'footer_operations_heading'
+  | `common_${'previous' | 'next' | 'close' | 'gallery_label' | 'loading' | 'list_end' | 'back_to_top'}`
+  | `common_copy_link${'' | '_success' | '_error'}`
   | 'hero_heading'
   | 'hero_subheading'
   | 'hero_primary_button'
@@ -52,7 +54,6 @@ export type SiteTextKey =
   | 'fleet_selected'
   | 'home_projects_heading'
   | 'home_projects_button'
-  | 'home_projects_card_link'
   | 'home_locations_heading'
   | 'home_locations_map_label'
   | 'home_locations_visit'
@@ -75,7 +76,9 @@ export type SiteTextKey =
   | 'projects_heading'
   | 'projects_featured_heading'
   | 'projects_all_heading'
-  | `projects_label_${'crossing_id' | 'year' | 'country' | 'project' | 'pipe_duct' | 'length' | 'ground_conditions'}`
+  | 'projects_card_link'
+  | 'projects_experience_register_download'
+  | `projects_label_${'crossing_id' | 'year' | 'country' | 'pipe_duct' | 'length' | 'ground_conditions'}`
   | 'projects_empty'
   | `projects_filter_${'search' | 'search_placeholder' | 'min_length' | 'all' | 'ground_placeholder' | 'reset'}`
   | 'projects_no_match'
@@ -93,11 +96,6 @@ export type SiteTextKey =
   | 'projects_filter_ground_remove'
   | 'projects_filter_ground_no_results'
   | 'projects_filter_ground_results'
-  | 'projects_featured_previous'
-  | 'projects_featured_next'
-  | 'projects_loading'
-  | 'projects_end'
-  | 'projects_back_to_top'
   | 'fleet_heading'
   | `fleet_${'our_fleet' | 'equipment_sales'}_${'heading' | 'description'}`
   | 'careers_heading'
@@ -111,17 +109,7 @@ export type SiteTextKey =
   | 'news_filter_label'
   | 'news_filter_all'
   | 'news_card_link'
-  | 'news_end'
-  | 'news_back_to_top'
   | 'news_empty'
-  | 'news_loading'
-  | 'news_gallery_label'
-  | 'news_gallery_previous'
-  | 'news_gallery_next'
-  | 'news_gallery_close'
-  | 'news_copy_link'
-  | 'news_copy_link_success'
-  | 'news_copy_link_error'
   | 'meta_site_name'
   | 'meta_default_description'
   | `meta_${'home' | 'about_us' | 'projects' | 'news' | 'contact_us'}_${'title' | 'description'}`;

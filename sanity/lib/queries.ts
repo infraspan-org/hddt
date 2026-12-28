@@ -554,7 +554,13 @@ export const getKeyPersonnel = async () => {
   return people.length === 0 && process.env.NODE_ENV === 'development' ? devSamplePersonnel() : people;
 };
 
-export type CorporateDownload = { _id: string; title: Localized; description: Localized; url: string };
+export type CorporateDownload = {
+  _id: string;
+  title: Localized;
+  description: Localized;
+  url: string;
+  experience_register?: boolean | null;
+};
 
 const devSampleDownloads = (): CorporateDownload[] =>
   [
@@ -565,16 +571,21 @@ const devSampleDownloads = (): CorporateDownload[] =>
     title: { en: title },
     description: { en: description },
     url: `data:text/plain,${encodeURIComponent(`Sample ${title}`)}`,
+    experience_register: i === 1,
   }));
 
 export const getCorporateDownloads = async () => {
   const files = await listOrEmpty('corporate downloads', () =>
     sanityFetch<CorporateDownload[]>(
-      `*[_type == "corporate_download" && defined(file.asset)] | order(order asc, _createdAt asc){_id, title, description, "url": file.asset->url + "?dl="}`
+      `*[_type == "corporate_download" && defined(file.asset)] | order(order asc, _createdAt asc){_id, title, description, experience_register, "url": file.asset->url + "?dl="}`
     )
   );
   return files.length === 0 && process.env.NODE_ENV === 'development' ? devSampleDownloads() : files;
 };
+
+// The download marked as the experience register (shown on the Projects page), if any
+export const getExperienceRegister = async () =>
+  (await getCorporateDownloads()).find((file) => file.experience_register) ?? null;
 
 export type Equipment = {
   _id: string;

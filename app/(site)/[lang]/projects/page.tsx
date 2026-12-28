@@ -1,6 +1,7 @@
-import { Box, Skeleton } from '@chakra-ui/react';
+import { Box, Button, Skeleton } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { LuDownload } from 'react-icons/lu';
 
 import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
@@ -10,7 +11,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { countryName } from '@/sanity/lib/countryCodes';
 import { localize } from '@/sanity/lib/localize';
-import { getProjects, getProjectsPageFeatured } from '@/sanity/lib/queries';
+import { getExperienceRegister, getProjects, getProjectsPageFeatured } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../page-header';
 import { ProjectCard } from '../project-card';
@@ -31,8 +32,8 @@ async function FeaturedProjects({ params }: Params) {
   return (
     <CardCarousel
       labels={{
-        previous: t(siteText, 'projects_featured_previous', lang, t(siteText, 'news_gallery_previous', lang)),
-        next: t(siteText, 'projects_featured_next', lang, t(siteText, 'news_gallery_next', lang)),
+        previous: t(siteText, 'common_previous', lang),
+        next: t(siteText, 'common_next', lang),
       }}
     >
       {featured.slice(0, 6).map((project) => (
@@ -46,7 +47,7 @@ async function FeaturedProjects({ params }: Params) {
 
 async function AllProjects({ params }: Params) {
   const { lang } = await params;
-  const [siteText, projects] = await Promise.all([getSiteText(), getProjects()]);
+  const [siteText, projects, register] = await Promise.all([getSiteText(), getProjects(), getExperienceRegister()]);
 
   const countries = [...new Set(projects.map((project) => project.country).filter((code) => !!code))]
     .map((code) => ({ value: code!, label: countryName(code, lang) }))
@@ -56,48 +57,58 @@ async function AllProjects({ params }: Params) {
   );
 
   return (
-    <ProjectsGrid
-      items={projects.map((project) => ({
-        id: project._id,
-        card: <ProjectCard project={project} lang={lang} siteText={siteText} />,
-        country: project.country,
-        length: project.length,
-        ground: project.ground_conditions ?? [],
-        search: [project.crossing_id, localize(project.title, lang), localize(project.summary, lang)]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase(),
-      }))}
-      countries={countries}
-      grounds={grounds}
-      labels={{
-        search: t(siteText, 'projects_filter_search', lang, 'Search'),
-        searchPlaceholder: t(
-          siteText,
-          'projects_filter_search_placeholder',
-          lang,
-          'Title, description or reference ID'
-        ),
-        country: t(siteText, 'projects_label_country', lang),
-        allCountries: t(siteText, 'projects_filter_all', lang, 'All countries'),
-        minLength: t(siteText, 'projects_filter_min_length', lang, 'Minimum length (m)'),
-        minLengthPlaceholder: t(siteText, 'projects_filter_min_length_placeholder', lang, '0'),
-        ground: t(siteText, 'projects_label_ground_conditions', lang),
-        groundPlaceholder: t(siteText, 'projects_filter_ground_placeholder', lang, 'Any ground'),
-        groundSelected: t(siteText, 'projects_filter_ground_selected', lang, '{count} selected'),
-        groundOpen: t(siteText, 'projects_filter_ground_open', lang, 'Show options'),
-        groundClear: t(siteText, 'projects_filter_ground_clear', lang, 'Clear ground conditions'),
-        groundRemove: t(siteText, 'projects_filter_ground_remove', lang, 'Remove {item}'),
-        groundNoResults: t(siteText, 'projects_filter_ground_no_results', lang, 'No matches'),
-        groundResults: t(siteText, 'projects_filter_ground_results', lang, '{count} options'),
-        reset: t(siteText, 'projects_filter_reset', lang, 'Reset filters'),
-        loading: t(siteText, 'projects_loading', lang, 'Loading'),
-        end: t(siteText, 'projects_end', lang, t(siteText, 'news_end', lang)),
-        backToTop: t(siteText, 'projects_back_to_top', lang, t(siteText, 'news_back_to_top', lang)),
-        empty: t(siteText, 'projects_empty', lang),
-        noMatch: t(siteText, 'projects_no_match', lang, 'No projects match your filters.'),
-      }}
-    />
+    <>
+      {register && (
+        <Button asChild colorPalette="secondary" variant="outline" alignSelf="flex-start" mb="6">
+          <a href={register.url} download>
+            <LuDownload />
+            {t(siteText, 'projects_experience_register_download', lang, 'Download experience register')}
+          </a>
+        </Button>
+      )}
+      <ProjectsGrid
+        items={projects.map((project) => ({
+          id: project._id,
+          card: <ProjectCard project={project} lang={lang} siteText={siteText} />,
+          country: project.country,
+          length: project.length,
+          ground: project.ground_conditions ?? [],
+          search: [project.crossing_id, localize(project.title, lang), localize(project.summary, lang)]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase(),
+        }))}
+        countries={countries}
+        grounds={grounds}
+        labels={{
+          search: t(siteText, 'projects_filter_search', lang, 'Search'),
+          searchPlaceholder: t(
+            siteText,
+            'projects_filter_search_placeholder',
+            lang,
+            'Title, description or reference ID'
+          ),
+          country: t(siteText, 'projects_label_country', lang),
+          allCountries: t(siteText, 'projects_filter_all', lang, 'All countries'),
+          minLength: t(siteText, 'projects_filter_min_length', lang, 'Minimum length (m)'),
+          minLengthPlaceholder: t(siteText, 'projects_filter_min_length_placeholder', lang, '0'),
+          ground: t(siteText, 'projects_label_ground_conditions', lang),
+          groundPlaceholder: t(siteText, 'projects_filter_ground_placeholder', lang, 'Any ground'),
+          groundSelected: t(siteText, 'projects_filter_ground_selected', lang, '{count} selected'),
+          groundOpen: t(siteText, 'projects_filter_ground_open', lang, 'Show options'),
+          groundClear: t(siteText, 'projects_filter_ground_clear', lang, 'Clear ground conditions'),
+          groundRemove: t(siteText, 'projects_filter_ground_remove', lang, 'Remove {item}'),
+          groundNoResults: t(siteText, 'projects_filter_ground_no_results', lang, 'No matches'),
+          groundResults: t(siteText, 'projects_filter_ground_results', lang, '{count} options'),
+          reset: t(siteText, 'projects_filter_reset', lang, 'Reset filters'),
+          loading: t(siteText, 'common_loading', lang, 'Loading'),
+          end: t(siteText, 'common_list_end', lang),
+          backToTop: t(siteText, 'common_back_to_top', lang),
+          empty: t(siteText, 'projects_empty', lang),
+          noMatch: t(siteText, 'projects_no_match', lang, 'No projects match your filters.'),
+        }}
+      />
+    </>
   );
 }
 
@@ -135,7 +146,14 @@ export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
         <Suspense fallback={<Skeleton h="9" w="64" mb="6" />}>
           <Heading params={props.params} textKey="projects_all_heading" id="all-projects" />
         </Suspense>
-        <Suspense fallback={<ProjectsGridSkeleton />}>
+        <Suspense
+          fallback={
+            <>
+              <Skeleton h="10" w="64" mb="6" />
+              <ProjectsGridSkeleton />
+            </>
+          }
+        >
           <AllProjects params={props.params} />
         </Suspense>
       </Section>

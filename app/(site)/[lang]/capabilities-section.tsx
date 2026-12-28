@@ -61,8 +61,8 @@ function CapabilitiesSectionContent({
           <CardCarousel
             hideArrowsFrom={capabilities.length <= 3 ? 'lg' : undefined}
             labels={{
-              previous: t(siteText, 'news_gallery_previous', lang, 'Previous'),
-              next: t(siteText, 'news_gallery_next', lang, 'Next'),
+              previous: t(siteText, 'common_previous', lang, 'Previous'),
+              next: t(siteText, 'common_next', lang, 'Next'),
             }}
           >
             {capabilities.map((capability) => (

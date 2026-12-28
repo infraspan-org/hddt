@@ -78,14 +78,11 @@ function FooterContent({
   );
 }
 
-// Shown in development when the CMS has no link (e.g. Sanity can't be reached), so the icons can be checked locally
-const sampleSocial = process.env.NODE_ENV === 'development' ? 'https://example.com' : null;
-
 function SocialLinks({ siteText }: { siteText?: SiteText }) {
   const links = [
-    { label: 'Facebook', href: siteText?.footer_facebook_url ?? sampleSocial, icon: <FaFacebook /> },
-    { label: 'LinkedIn', href: siteText?.footer_linkedin_url ?? sampleSocial, icon: <FaLinkedin /> },
-    { label: 'X', href: siteText?.footer_x_url ?? sampleSocial, icon: <FaXTwitter /> },
+    { label: 'Facebook', href: siteText?.footer_facebook_url ?? '', icon: <FaFacebook /> },
+    { label: 'LinkedIn', href: siteText?.footer_linkedin_url ?? '', icon: <FaLinkedin /> },
+    { label: 'X', href: siteText?.footer_x_url ?? '', icon: <FaXTwitter /> },
   ].filter((link) => link.href);
   if (links.length === 0) return null;
   return (

@@ -6,13 +6,11 @@ import { LuUser } from 'react-icons/lu';
 
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
-import { sampleImage } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { AboutUsSkeleton } from './section-skeletons';
 
 function AboutUsContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
-  const image =
-    siteText?.about_image?.url ?? (process.env.NODE_ENV === 'development' ? sampleImage('#0f766e', '#134e4a') : null);
+  const image = siteText?.about_image?.url ?? null;
   return (
     <Section id="about-us" contentProps={{ direction: 'column', align: 'center', py: { base: 4, sm: 20 } }}>
       <Card.Root w="full" overflow="hidden" variant="subtle" minH={{ base: 'calc(100vh - 7rem)', sm: 'auto' }}>

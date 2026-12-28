@@ -95,7 +95,7 @@ export function ProjectCard({
           >
             <Link href={`/${lang}/projects/${project.slug}`}>
               <LuLink />
-              {t(siteText, 'home_projects_card_link', lang)}
+              {t(siteText, 'projects_card_link', lang)}
             </Link>
           </ChakraLink>
         </Card.Footer>

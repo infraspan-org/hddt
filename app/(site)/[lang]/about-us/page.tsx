@@ -54,8 +54,8 @@ async function KeyPersonnelContent({ params }: Pick<PageProps<'/[lang]/about-us'
           photo: person.photo,
         }))}
         labels={{
-          previous: t(siteText, 'news_gallery_previous', lang),
-          next: t(siteText, 'news_gallery_next', lang),
+          previous: t(siteText, 'common_previous', lang),
+          next: t(siteText, 'common_next', lang),
         }}
       />
     </Box>

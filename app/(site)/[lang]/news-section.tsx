@@ -48,8 +48,8 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText:
       {items.length > 0 && (
         <CardCarousel
           labels={{
-            previous: t(siteText, 'news_gallery_previous', lang),
-            next: t(siteText, 'news_gallery_next', lang),
+            previous: t(siteText, 'common_previous', lang),
+            next: t(siteText, 'common_next', lang),
           }}
         >
           {items.map((item) => (

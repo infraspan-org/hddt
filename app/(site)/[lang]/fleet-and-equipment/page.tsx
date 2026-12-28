@@ -70,9 +70,9 @@ async function FleetGallery({ params }: { params: Promise<{ lang: string }> }) {
         thumbnails
         labels={{
           gallery: t(siteText, 'nav_fleet_our_fleet', lang),
-          previous: t(siteText, 'news_gallery_previous', lang),
-          next: t(siteText, 'news_gallery_next', lang),
-          close: t(siteText, 'news_gallery_close', lang),
+          previous: t(siteText, 'common_previous', lang),
+          next: t(siteText, 'common_next', lang),
+          close: t(siteText, 'common_close', lang),
         }}
       />
     </Flex>
