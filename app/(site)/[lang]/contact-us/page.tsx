@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { fixedPageMetadata } from '@/lib/metadata';
-import { PageHeader } from '../page-header';
+import { PageHeader } from '@/components/layout/page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/contact-us'>): Promise<Metadata> {
   const { lang } = await params;

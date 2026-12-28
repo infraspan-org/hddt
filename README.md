@@ -28,7 +28,7 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 
 ### Routing and locales
 
-- Every page lives under `app/[lang]/`. Supported locales are languages only: `en` (default) and `th`. The list is in `lib/i18n.ts`.
+- Every page lives under `app/(site)/[lang]/`. Supported locales are languages only: `en` (default) and `th`. The list is in `lib/i18n.ts`.
 - `proxy.ts` redirects paths without a locale (e.g. `/projects`) to the saved `NEXT_LOCALE` cookie, then `Accept-Language`, then `en`. No location detection is used; the browser only remembers the language (cookie) and the theme. Old `/en-au`-style URLs redirect to `/en` or `/th`.
 - Countries are Sanity `country` documents, not routes. Each has a page at `/[lang]/locations/[slug]` and appears in the Locations menu, footer and home map. Editors can add more.
 - `/studio` and `/api` are excluded from the proxy.
@@ -52,7 +52,7 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs and falls back to ha
 - We use **Chakra UI v3**. Docs: <https://chakra-ui.com/docs>. Build UI with its components and style props rather than custom CSS.
 - Colours, fonts and radii are defined in `theme/`: `colors.ts` (brand, secondary, accent and gray scales), `fonts.ts` (`next/font` setup) and `system.ts` (tokens and semantic tokens). Use `colorPalette="brand"` (primary), `"secondary"` or `"accent"` on components instead of hardcoded hex values.
 - The design is boxy: all radii are `0`.
-- Dark mode is supported through `next-themes`. Use semantic tokens (`bg`, `fg`, `brand.solid`, `brand.fg`) so both modes work. The light/dark toggle is in the navbar (`app/[lang]/nav-bar.tsx`). Icons come from `react-icons` (Lucide set, `react-icons/lu`).
+- Dark mode is supported through `next-themes`. Use semantic tokens (`bg`, `fg`, `brand.solid`, `brand.fg`) so both modes work. The light/dark toggle is in the navbar (`components/layout/nav-bar.tsx`). Icons come from `react-icons` (Lucide set, `react-icons/lu`).
 - Chakra components that use hooks or state need `'use client'`.
 
 ### Text that stays in the repo
@@ -61,7 +61,7 @@ Fixed strings (aria-labels, validation messages, error pages) should not be hard
 
 ### Next.js caching
 
-`cacheComponents` is enabled, so anything that fetches data or reads `params` must be inside `<Suspense>`. Follow the pattern in `app/[lang]/news/page.tsx`.
+`cacheComponents` is enabled, so anything that fetches data or reads `params` must be inside `<Suspense>`. Follow the pattern in `app/(site)/[lang]/news/page.tsx`.
 
 ## Environment variables
 
@@ -75,17 +75,21 @@ See `.env.example`. Set these in Vercel for preview and production:
 
 ## Project layout
 
+`app/` only holds routes (`page.tsx`, `layout.tsx`, `route.ts`). Everything else lives in the root folders below.
+
 ```
-app/[lang]/        pages (home, projects, contact-us, news, news/[slug])
-app/studio/        embedded Sanity Studio
-app/api/revalidate Sanity webhook endpoint
-app/sitemap.ts     sitemap with hreflang
-components/ui/     Chakra provider and Emotion SSR registry
-components/        shared components (logo link)
-theme/             Chakra theme: colours, fonts, radii
-lib/i18n.ts        locales and locale detection
-lib/routes.ts      nav items, hreflang helpers, legacy URL map
-proxy.ts           locale redirects and the hddthailand.com redirect
-sanity/            Sanity env, schemas and fetch helpers
-sanity.config.ts   Studio configuration
+app/(site)/[lang]/       pages: one folder per URL (projects, news/[slug], ...)
+app/studio/              embedded Sanity Studio
+app/api/revalidate       Sanity webhook endpoint
+app/sitemap.ts           sitemap with hreflang
+components/ui/           generic building blocks (Section, CardCarousel, CmsImage, ...) and the Chakra provider
+components/layout/       site chrome on every page: nav, footer, page header, scroll helpers
+components/home/         home page sections and their skeletons
+components/<page>/       components used by one page: about, capabilities, fleet, news, projects
+hooks/                   shared React hooks
+theme/                   Chakra theme: colours, fonts, radii
+lib/                     helpers: i18n, routes, metadata, news formatting, images
+proxy.ts                 locale redirects and the hddthailand.com redirect
+sanity/                  Sanity env, schemas and fetch helpers
+sanity.config.ts         Studio configuration
 ```

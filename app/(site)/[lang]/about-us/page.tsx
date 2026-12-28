@@ -3,17 +3,17 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LuDownload, LuFolderOpen, LuUsers } from 'react-icons/lu';
 
-import { ListEmptyState } from '@/components/list-empty-state';
-import { RichText } from '@/components/rich-text';
-import { Section } from '@/components/section';
+import { ListEmptyState } from '@/components/ui/list-empty-state';
+import { RichText } from '@/components/ui/rich-text';
+import { Section } from '@/components/ui/section';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getAboutPage, getCorporateDownloads, getKeyPersonnel } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
-import { PageHeader } from '../page-header';
-import { InfoSection, InfoSectionSkeleton } from '../info-section';
-import { AboutTabs } from './about-tabs';
-import { KeyPersonnelCarousel } from './key-personnel';
+import { PageHeader } from '@/components/layout/page-header';
+import { InfoSection, InfoSectionSkeleton } from '@/components/layout/info-section';
+import { AboutTabs } from '@/components/about/about-tabs';
+import { KeyPersonnelCarousel } from '@/components/about/key-personnel';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/about-us'>): Promise<Metadata> {
   const { lang } = await params;

@@ -9,7 +9,7 @@ body {
   overflow-x: clip;
 }
 
-/* Slow endless row of images (app/[lang]/equipment-marquee.tsx). It holds two identical halves, so -50% loops seamlessly. */
+/* Slow endless row of images (components/home/equipment-marquee.tsx). It holds two identical halves, so -50% loops seamlessly. */
 .marquee-track {
   display: flex;
   width: max-content;
@@ -39,7 +39,7 @@ body {
   }
 }
 
-/* On the home page the navbar logo fades in once the hero logo has scrolled out of view (app/[lang]/hero-logo.tsx) */
+/* On the home page the navbar logo fades in once the hero logo has scrolled out of view (components/home/hero-logo.tsx) */
 #nav-logo {
   display: inline-block;
   transition:

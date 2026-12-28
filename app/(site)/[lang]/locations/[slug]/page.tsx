@@ -1,18 +1,18 @@
 import { Box, Flex, Grid, Heading, Link as ChakraLink, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
-import { CmsImage as Image } from '@/components/cms-image';
+import { CmsImage as Image } from '@/components/ui/cms-image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { ListEmptyState } from '@/components/list-empty-state';
-import { RichText } from '@/components/rich-text';
-import { Section } from '@/components/section';
+import { ListEmptyState } from '@/components/ui/list-empty-state';
+import { RichText } from '@/components/ui/rich-text';
+import { Section } from '@/components/ui/section';
 import { pageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getCountry, getOperationFeaturedProjects, getOperationProjects } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
-import { ProjectCard } from '../../project-card';
-import { PageHeader, PageHeaderSkeleton } from '../../page-header';
+import { ProjectCard } from '@/components/projects/project-card';
+import { PageHeader, PageHeaderSkeleton } from '@/components/layout/page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/locations/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;

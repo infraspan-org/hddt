@@ -3,19 +3,19 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LuDownload } from 'react-icons/lu';
 
-import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
-import { carouselItemProps } from '@/components/card-carousel-item';
-import { ListEmptyState } from '@/components/list-empty-state';
-import { Section } from '@/components/section';
-import { SectionHeading } from '@/components/section-heading';
+import { CardCarousel, CardCarouselSkeleton } from '@/components/ui/card-carousel';
+import { carouselItemProps } from '@/components/ui/card-carousel-item';
+import { ListEmptyState } from '@/components/ui/list-empty-state';
+import { Section } from '@/components/ui/section';
+import { SectionHeading } from '@/components/ui/section-heading';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { countryName } from '@/sanity/lib/countryCodes';
 import { localize } from '@/sanity/lib/localize';
 import { getExperienceRegister, getProjects, getProjectsPageFeatured } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
-import { PageHeader } from '../page-header';
-import { ProjectCard } from '../project-card';
-import { ProjectsGrid, ProjectsGridSkeleton } from './projects-grid';
+import { PageHeader } from '@/components/layout/page-header';
+import { ProjectCard } from '@/components/projects/project-card';
+import { ProjectsGrid, ProjectsGridSkeleton } from '@/components/projects/projects-grid';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>): Promise<Metadata> {
   const { lang } = await params;

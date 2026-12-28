@@ -1,19 +1,19 @@
 import { Badge, Box, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
-import { CmsImage as Image } from '@/components/cms-image';
+import { CmsImage as Image } from '@/components/ui/cms-image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { CopyLinkButton } from '@/components/copy-link-button';
-import { RichText } from '@/components/rich-text';
-import { Section } from '@/components/section';
-import { ImageGallery } from '@/components/image-gallery';
+import { CopyLinkButton } from '@/components/ui/copy-link-button';
+import { RichText } from '@/components/ui/rich-text';
+import { Section } from '@/components/ui/section';
+import { ImageGallery } from '@/components/ui/image-gallery';
 import { pageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getNewsArticle } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
-import { PageHeader, PageHeaderSkeleton } from '../../page-header';
-import { formatNewsDate, newsBadge } from '../news-meta';
+import { PageHeader, PageHeaderSkeleton } from '@/components/layout/page-header';
+import { formatNewsDate, newsBadge } from '@/lib/news';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/news/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;

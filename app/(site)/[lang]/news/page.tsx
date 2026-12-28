@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { Section } from '@/components/section';
+import { Section } from '@/components/ui/section';
 import { fixedPageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
 import { getNewsList } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
-import { type Crumb, PageHeader, PageHeaderSkeleton } from '../page-header';
-import { NewsGrid, NewsGridSkeleton } from './news-grid';
-import { formatNewsDate, newsBadge, newsFilterOptions } from './news-meta';
+import { type Crumb, PageHeader, PageHeaderSkeleton } from '@/components/layout/page-header';
+import { NewsGrid, NewsGridSkeleton } from '@/components/news/news-grid';
+import { formatNewsDate, newsBadge, newsFilterOptions } from '@/lib/news';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/news'>): Promise<Metadata> {
   const { lang } = await params;

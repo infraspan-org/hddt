@@ -3,15 +3,15 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LuTruck } from 'react-icons/lu';
 
-import { ImageGallery } from '@/components/image-gallery';
-import { ListEmptyState } from '@/components/list-empty-state';
+import { ImageGallery } from '@/components/ui/image-gallery';
+import { ListEmptyState } from '@/components/ui/list-empty-state';
 import { pageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
 import { getEquipment } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
-import { InfoSection, InfoSectionSkeleton } from '../info-section';
-import { PageHeader } from '../page-header';
-import { EquipmentTable } from './equipment-table';
+import { InfoSection, InfoSectionSkeleton } from '@/components/layout/info-section';
+import { PageHeader } from '@/components/layout/page-header';
+import { EquipmentTable } from '@/components/fleet/equipment-table';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/fleet-and-equipment'>): Promise<Metadata> {
   const { lang } = await params;

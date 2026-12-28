@@ -3,15 +3,15 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LuLayers } from 'react-icons/lu';
 
-import { ListEmptyState } from '@/components/list-empty-state';
-import { RichText } from '@/components/rich-text';
-import { Section } from '@/components/section';
+import { ListEmptyState } from '@/components/ui/list-empty-state';
+import { RichText } from '@/components/ui/rich-text';
+import { Section } from '@/components/ui/section';
 import { pageMetadata } from '@/lib/metadata';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getAboutPage } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
-import { PageHeader } from '../page-header';
-import { CapabilityStory, CapabilityStorySkeleton } from './capability-story';
+import { PageHeader } from '@/components/layout/page-header';
+import { CapabilityStory, CapabilityStorySkeleton } from '@/components/capabilities/capability-story';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/capabilities'>): Promise<Metadata> {
   const { lang } = await params;

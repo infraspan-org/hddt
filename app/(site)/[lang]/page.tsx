@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { fixedPageMetadata } from '@/lib/metadata';
-import { AboutUs } from './about-us';
-import { CapabilitiesSection } from './capabilities-section';
-import { CareersSection } from './careers-section';
-import { ContactUsSection } from './contact-us-section';
-import { FleetSection } from './fleet-section';
-import { Locations } from './locations';
-import { NewsSection } from './news-section';
-import { ProjectsSection } from './projects-section';
-import { StatsSection } from './stats-section';
-import { Hero, HeroSkeleton } from './hero';
+import { AboutUs } from '@/components/home/about-us';
+import { CapabilitiesSection } from '@/components/home/capabilities-section';
+import { CareersSection } from '@/components/home/careers-section';
+import { ContactUsSection } from '@/components/home/contact-us-section';
+import { FleetSection } from '@/components/home/fleet-section';
+import { Locations } from '@/components/home/locations';
+import { NewsSection } from '@/components/home/news-section';
+import { ProjectsSection } from '@/components/home/projects-section';
+import { StatsSection } from '@/components/home/stats-section';
+import { Hero, HeroSkeleton } from '@/components/home/hero';
 import {
   AboutUsSkeleton,
   CapabilitiesSkeleton,
@@ -21,7 +21,7 @@ import {
   NewsSkeleton,
   ProjectsSkeleton,
   StatsSkeleton,
-} from './section-skeletons';
+} from '@/components/home/section-skeletons';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]'>): Promise<Metadata> {
   const { lang } = await params;

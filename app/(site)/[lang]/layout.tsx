@@ -4,10 +4,10 @@ import { Suspense } from 'react';
 import { hasLocale, locales } from '@/lib/i18n';
 import { siteDefaults } from '@/lib/metadata';
 import { SITE_ORIGIN } from '@/lib/routes';
-import { Footer, FooterSkeleton } from './footer';
-import { HtmlLang } from './html-lang';
-import { Nav } from './nav';
-import { NavSkeleton } from './nav-skeleton';
+import { Footer, FooterSkeleton } from '@/components/layout/footer';
+import { HtmlLang } from '@/components/layout/html-lang';
+import { Nav } from '@/components/layout/nav';
+import { NavSkeleton } from '@/components/layout/nav-skeleton';
 
 // Defaults for every page; each page sets its own title (the template adds the site name), description,
 // hreflang links and share preview through lib/metadata.ts
