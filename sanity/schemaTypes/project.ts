@@ -170,7 +170,8 @@ export const project = defineType({
     defineField({
       name: 'featured_for_country',
       title: 'Show on its country’s map marker',
-      description: 'Shown in the dialog that opens from this country’s marker on the home page map. One per country.',
+      description:
+        'Shown in the dialog that opens from this country’s marker on the home page map. One per marker: its local operation, and its country if that country has no page.',
       type: 'boolean',
       initialValue: false,
       validation: (r) =>
@@ -179,12 +180,28 @@ export const project = defineType({
           const operation = (context.document?.operation as { _ref?: string } | undefined)?._ref;
           if (!value || !country) return true;
           const id = context.document!._id.replace(/^drafts\./, '');
-          const others = await context.getClient({ apiVersion }).fetch<number>(
-            `count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured_for_country == true
-                && (defined($operation) && operation._ref == $operation || !defined($operation) && country == $country)])`,
+          // The project fills its local operation's marker, and also the marker of its own country when that
+          // country is only a map marker (no page). Each marker takes one project.
+          const { operationTaken, countryTaken } = await context.getClient({ apiVersion }).fetch<{
+            operationTaken: number;
+            countryTaken: number;
+          }>(
+            `{
+              "operationTaken": count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured_for_country == true
+                && defined($operation) && operation._ref == $operation]),
+              "countryTaken": select(
+                count(*[_type == "country" && has_page == false && code == $country]) > 0 =>
+                  count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured_for_country == true && country == $country]),
+                0
+              )
+            }`,
             { id, country, operation: operation ?? null }
           );
-          return others > 0 ? 'Another project already represents this country. Turn it off first.' : true;
+          if (operationTaken > 0)
+            return 'Another project already represents this local operation’s map marker. Turn it off first.';
+          if (countryTaken > 0)
+            return 'Another project already represents this country’s map marker. Turn it off first.';
+          return true;
         }),
     }),
   ],
