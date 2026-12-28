@@ -1,7 +1,9 @@
-import { Grid, Skeleton } from '@chakra-ui/react';
+import { Box, Skeleton } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
+import { carouselItemProps } from '@/components/card-carousel-item';
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
 import { fixedPageMetadata } from '@/lib/metadata';
@@ -20,18 +22,23 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>
 
 type Params = Pick<PageProps<'/[lang]/projects'>, 'params'>;
 
-const featuredColumns = { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' };
-
 async function FeaturedProjects({ params }: Params) {
   const { lang } = await params;
   const [siteText, featured] = await Promise.all([getSiteText(), getProjectsPageFeatured()]);
   if (featured.length === 0) return null;
   return (
-    <Grid gap="6" templateColumns={featuredColumns}>
-      {featured.map((project) => (
-        <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
+    <CardCarousel
+      labels={{
+        previous: t(siteText, 'projects_featured_previous', lang, t(siteText, 'news_gallery_previous', lang)),
+        next: t(siteText, 'projects_featured_next', lang, t(siteText, 'news_gallery_next', lang)),
+      }}
+    >
+      {featured.slice(0, 6).map((project) => (
+        <Box key={project._id} {...carouselItemProps}>
+          <ProjectCard project={project} lang={lang} siteText={siteText} large />
+        </Box>
       ))}
-    </Grid>
+    </CardCarousel>
   );
 }
 
@@ -72,11 +79,19 @@ async function AllProjects({ params }: Params) {
         country: t(siteText, 'projects_label_country', lang),
         allCountries: t(siteText, 'projects_filter_all', lang, 'All countries'),
         minLength: t(siteText, 'projects_filter_min_length', lang, 'Minimum length (m)'),
+        minLengthPlaceholder: t(siteText, 'projects_filter_min_length_placeholder', lang, '0'),
         ground: t(siteText, 'projects_label_ground_conditions', lang),
         groundPlaceholder: t(siteText, 'projects_filter_ground_placeholder', lang, 'Any ground'),
+        groundSelected: t(siteText, 'projects_filter_ground_selected', lang, '{count} selected'),
+        groundOpen: t(siteText, 'projects_filter_ground_open', lang, 'Show options'),
+        groundClear: t(siteText, 'projects_filter_ground_clear', lang, 'Clear ground conditions'),
+        groundRemove: t(siteText, 'projects_filter_ground_remove', lang, 'Remove {item}'),
+        groundNoResults: t(siteText, 'projects_filter_ground_no_results', lang, 'No matches'),
+        groundResults: t(siteText, 'projects_filter_ground_results', lang, '{count} options'),
         reset: t(siteText, 'projects_filter_reset', lang, 'Reset filters'),
-        end: t(siteText, 'news_end', lang),
-        backToTop: t(siteText, 'news_back_to_top', lang),
+        loading: t(siteText, 'projects_loading', lang, 'Loading'),
+        end: t(siteText, 'projects_end', lang, t(siteText, 'news_end', lang)),
+        backToTop: t(siteText, 'projects_back_to_top', lang, t(siteText, 'news_back_to_top', lang)),
         empty: t(siteText, 'projects_empty', lang),
         noMatch: t(siteText, 'projects_no_match', lang, 'No projects match your filters.'),
       }}
@@ -110,15 +125,7 @@ export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
         <Suspense fallback={<Skeleton h="9" w="64" mb="6" />}>
           <Heading params={props.params} textKey="projects_featured_heading" id="featured-projects" />
         </Suspense>
-        <Suspense
-          fallback={
-            <Grid gap="6" templateColumns={featuredColumns}>
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} h="72" rounded="md" />
-              ))}
-            </Grid>
-          }
-        >
+        <Suspense fallback={<CardCarouselSkeleton />}>
           <FeaturedProjects params={props.params} />
         </Suspense>
       </Section>

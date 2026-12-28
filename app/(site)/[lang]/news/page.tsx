@@ -37,6 +37,7 @@ async function NewsList({ params }: Pick<PageProps<'/[lang]/news'>, 'params'>) {
         filter: t(siteText, 'news_filter_label', lang),
         all: t(siteText, 'news_filter_all', lang),
         cardLink: t(siteText, 'news_card_link', lang),
+        loading: t(siteText, 'news_loading', lang, 'Loading'),
         end: t(siteText, 'news_end', lang),
         backToTop: t(siteText, 'news_back_to_top', lang),
         empty: t(siteText, 'news_empty', lang),

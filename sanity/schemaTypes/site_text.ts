@@ -312,6 +312,78 @@ export const site_text = defineType({
     ),
     text('projects_filter_reset', 'Filter: Reset button', 'projects', 'Button that clears all filters.'),
     text('projects_no_match', 'Filter: No match text', 'projects', 'Shown when no project matches the filters.'),
+    text(
+      'projects_filter_min_length_placeholder',
+      'Filter: Minimum length hint',
+      'projects',
+      'Hint inside the minimum length box, e.g. "0".'
+    ),
+    text(
+      'projects_filter_ground_selected',
+      'Filter: Ground conditions selected',
+      'projects',
+      'Hint in the ground conditions box once options are picked. {count} is replaced by how many, e.g. "{count} selected".'
+    ),
+    text(
+      'projects_filter_ground_open',
+      'Filter: Ground conditions open button',
+      'projects',
+      'Screen reader label of the arrow that opens the ground conditions list, e.g. "Show options".'
+    ),
+    text(
+      'projects_filter_ground_clear',
+      'Filter: Ground conditions clear button',
+      'projects',
+      'Screen reader label of the button that clears every picked ground condition, e.g. "Clear ground conditions".'
+    ),
+    text(
+      'projects_filter_ground_remove',
+      'Filter: Remove ground condition',
+      'projects',
+      'Screen reader label of the × on each picked ground condition. {item} is replaced by its name, e.g. "Remove {item}".'
+    ),
+    text(
+      'projects_filter_ground_no_results',
+      'Filter: Ground conditions no results',
+      'projects',
+      'Shown in the ground conditions list when nothing matches the typed text, e.g. "No matches".'
+    ),
+    text(
+      'projects_filter_ground_results',
+      'Filter: Ground conditions results count',
+      'projects',
+      'Announced to screen readers while typing in the ground conditions box. {count} is replaced by the number of options, e.g. "{count} options".'
+    ),
+    text(
+      'projects_featured_previous',
+      'Featured carousel: Previous button',
+      'projects',
+      'Screen reader label of the left arrow below the featured projects, e.g. "Previous".'
+    ),
+    text(
+      'projects_featured_next',
+      'Featured carousel: Next button',
+      'projects',
+      'Screen reader label of the right arrow below the featured projects, e.g. "Next".'
+    ),
+    text(
+      'projects_loading',
+      'Loading text',
+      'projects',
+      'Screen reader text while more projects load, e.g. "Loading".'
+    ),
+    text(
+      'projects_end',
+      'End of list text',
+      'projects',
+      'Shown after the last project, e.g. "You\'ve reached the end."'
+    ),
+    text(
+      'projects_back_to_top',
+      'Back to top button',
+      'projects',
+      'Button after the end text that scrolls to the top, e.g. "Up".'
+    ),
     text('fleet_heading', 'Heading', 'fleet', 'Large title at the top of the Fleet and Equipment page.'),
     text(
       'fleet_enquire_button',
@@ -390,6 +462,7 @@ export const site_text = defineType({
       'news',
       'Shown instead of the articles when the selected category has none, e.g. "No news found."'
     ),
+    text('news_loading', 'Loading text', 'news', 'Screen reader text while more articles load, e.g. "Loading".'),
     text(
       'news_gallery_label',
       'Article: Gallery label',

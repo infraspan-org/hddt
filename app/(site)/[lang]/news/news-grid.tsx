@@ -12,6 +12,7 @@ import {
   SkeletonText,
   Spinner,
   Text,
+  VisuallyHidden,
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
 import { LuArrowUp, LuBinoculars } from 'react-icons/lu';
@@ -22,7 +23,15 @@ export type { NewsGridItem };
 type Props = {
   items: NewsGridItem[];
   categories: { value: string; label: string }[];
-  labels: { filter: string; all: string; cardLink: string; end: string; backToTop: string; empty: string };
+  labels: {
+    filter: string;
+    all: string;
+    cardLink: string;
+    loading: string;
+    end: string;
+    backToTop: string;
+    empty: string;
+  };
 };
 
 const ALL = '';
@@ -164,7 +173,12 @@ export function NewsGrid({ items, categories, labels }: Props) {
       </Grid>
       {hasMore && (
         <Flex ref={sentinel} justify="center" mt="10" minH="10">
-          {loading && <Spinner size="lg" color="secondary.fg" />}
+          {loading && (
+            <>
+              <Spinner size="lg" color="secondary.fg" />
+              <VisuallyHidden role="status">{labels.loading}</VisuallyHidden>
+            </>
+          )}
         </Flex>
       )}
       {!hasMore && matching.length > 0 && (

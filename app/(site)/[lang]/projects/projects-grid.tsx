@@ -13,12 +13,15 @@ import {
   Portal,
   Skeleton,
   Spinner,
+  Tag,
   Text,
   useFilter,
   useListCollection,
+  VisuallyHidden,
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
 import { LuArrowUp, LuBinoculars, LuRotateCcw } from 'react-icons/lu';
+import { fill } from '@/lib/template';
 import { useBatchSize } from '../news/news-grid';
 
 export type ProjectGridItem = {
@@ -42,9 +45,20 @@ type Props = {
     country: string;
     allCountries: string;
     minLength: string;
+    minLengthPlaceholder: string;
     ground: string;
     groundPlaceholder: string;
+    // Contains {count}
+    groundSelected: string;
+    groundOpen: string;
+    groundClear: string;
+    // Contains {item}
+    groundRemove: string;
+    groundNoResults: string;
+    // Contains {count}
+    groundResults: string;
     reset: string;
+    loading: string;
     end: string;
     backToTop: string;
     empty: string;
@@ -93,14 +107,12 @@ function GroundCombobox({
   grounds,
   value,
   onChange,
-  label,
-  placeholder,
+  labels,
 }: {
   grounds: string[];
-  value: string;
-  onChange: (value: string) => void;
-  label: string;
-  placeholder: string;
+  value: string[];
+  onChange: (value: string[]) => void;
+  labels: Props['labels'];
 }) {
   const { contains } = useFilter({ sensitivity: 'base' });
   const { collection, filter } = useListCollection({
@@ -109,15 +121,28 @@ function GroundCombobox({
   });
   return (
     <Combobox.Root
+      multiple
+      closeOnSelect={false}
       collection={collection}
-      value={value ? [value] : []}
-      onValueChange={(event) => onChange(event.value[0] ?? '')}
+      value={value}
+      onValueChange={(event) => onChange(event.value)}
       onInputValueChange={(event) => filter(event.inputValue)}
       openOnClick
+      translations={{
+        triggerLabel: labels.groundOpen,
+        clearTriggerLabel: labels.groundClear,
+        noResults: labels.groundNoResults,
+        resultsCount: (count) => fill(labels.groundResults, { count: String(count) }),
+      }}
     >
-      <Combobox.Label fontWeight="bold">{label}</Combobox.Label>
+      <Combobox.Label fontWeight="bold">{labels.ground}</Combobox.Label>
       <Combobox.Control>
-        <Combobox.Input bg="bg" placeholder={placeholder} />
+        <Combobox.Input
+          bg="bg"
+          placeholder={
+            value.length ? fill(labels.groundSelected, { count: String(value.length) }) : labels.groundPlaceholder
+          }
+        />
         <Combobox.IndicatorGroup>
           <Combobox.ClearTrigger />
           <Combobox.Trigger />
@@ -126,6 +151,7 @@ function GroundCombobox({
       <Portal>
         <Combobox.Positioner>
           <Combobox.Content>
+            <Combobox.Empty>{labels.groundNoResults}</Combobox.Empty>
             {collection.items.map((item) => (
               <Combobox.Item item={item} key={item.value}>
                 {item.label}
@@ -143,7 +169,7 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
   const [query, setQuery] = useState('');
   const [country, setCountry] = useState('');
   const [minLength, setMinLength] = useState('');
-  const [ground, setGround] = useState('');
+  const [ground, setGround] = useState<string[]>([]);
   // Changing it remounts the ground combobox, which clears its text
   const [resets, setResets] = useState(0);
   const [pages, setPages] = useState(1);
@@ -159,11 +185,12 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
       (!needle || item.search.includes(needle)) &&
       (!country || item.country === country) &&
       (!min || (item.length ?? 0) >= min) &&
-      (!ground || item.ground.includes(ground))
+      // Any of the picked ground conditions
+      (!ground.length || ground.some((value) => item.ground.includes(value)))
   );
   const visible = matching.slice(0, pages * batch);
   const hasMore = visible.length < matching.length;
-  const filtered = !!(needle || country || minLength || ground);
+  const filtered = !!(needle || country || minLength || ground.length);
 
   // Back to the first batch whenever a filter changes
   const restart = () => {
@@ -247,6 +274,7 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
             min={0}
             bg="bg"
             value={minLength}
+            placeholder={labels.minLengthPlaceholder}
             onChange={(event) => {
               setMinLength(event.target.value);
               restart();
@@ -257,8 +285,7 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
           key={resets}
           grounds={grounds}
           value={ground}
-          label={labels.ground}
-          placeholder={labels.groundPlaceholder}
+          labels={labels}
           onChange={(value) => {
             setGround(value);
             restart();
@@ -271,7 +298,7 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
             setQuery('');
             setCountry('');
             setMinLength('');
-            setGround('');
+            setGround([]);
             setResets((value) => value + 1);
             restart();
           }}
@@ -279,6 +306,24 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
           <LuRotateCcw />
           {labels.reset}
         </Button>
+        {ground.length > 0 && (
+          <Flex gridColumn="1 / -1" wrap="wrap" gap="2">
+            {ground.map((value) => (
+              <Tag.Root key={value} size="lg" colorPalette="secondary" rounded="full">
+                <Tag.Label>{value}</Tag.Label>
+                <Tag.EndElement>
+                  <Tag.CloseTrigger
+                    aria-label={fill(labels.groundRemove, { item: value })}
+                    onClick={() => {
+                      setGround((current) => current.filter((item) => item !== value));
+                      restart();
+                    }}
+                  />
+                </Tag.EndElement>
+              </Tag.Root>
+            ))}
+          </Flex>
+        )}
       </Grid>
       {matching.length === 0 && <NoProjects text={labels.noMatch} />}
       <Grid templateColumns={columns} gap={gap}>
@@ -288,7 +333,12 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
       </Grid>
       {hasMore && (
         <Flex ref={sentinel} justify="center" mt="10" minH="10">
-          {loading && <Spinner size="lg" color="secondary.fg" />}
+          {loading && (
+            <>
+              <Spinner size="lg" color="secondary.fg" />
+              <VisuallyHidden role="status">{labels.loading}</VisuallyHidden>
+            </>
+          )}
         </Flex>
       )}
       {!hasMore && matching.length > 0 && (
