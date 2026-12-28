@@ -5,7 +5,7 @@ import { apiVersion } from '../env';
 // experience register, offered as a download on the Projects page.
 export const corporate_download = defineType({
   name: 'corporate_download',
-  title: 'Corporate Downloads',
+  title: 'Corporate downloads',
   type: 'document',
   fields: [
     defineField({ name: 'title', type: 'localized_string', validation: (r) => r.required() }),

@@ -4,7 +4,7 @@ import { Section } from '@/components/ui/section';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { getSiteText, t, type SiteTextKey } from '@/sanity/lib/siteText';
 
-// Same layout as InfoSection, shown while the Site Texts load
+// Same layout as InfoSection, shown while the Site texts load
 export function InfoSectionSkeleton({ children }: { children?: React.ReactNode }) {
   return (
     <Section reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
@@ -15,7 +15,7 @@ export function InfoSectionSkeleton({ children }: { children?: React.ReactNode }
   );
 }
 
-// An anchored page section whose heading and text come from Site Texts
+// An anchored page section whose heading and text come from Site texts
 export async function InfoSection({
   id,
   params,

@@ -1,6 +1,6 @@
 import { Box, Container, Flex, HStack, Skeleton } from '@chakra-ui/react';
 
-// Same bar as NavBar (nav-bar.tsx), shown while the Site Texts load
+// Same bar as NavBar (nav-bar.tsx), shown while the Site texts load
 export function NavSkeleton() {
   return (
     <>

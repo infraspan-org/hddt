@@ -133,7 +133,7 @@ export type CustomerEmailTexts = {
   labels: Record<keyof EnquiryDetails, string>;
 };
 
-// Sent to the visitor as a receipt, in the language of the page they used. Texts come from Site Texts.
+// Sent to the visitor as a receipt, in the language of the page they used. Texts come from Site texts.
 export function customerEmail(details: EnquiryDetails, categoryLabel: string, texts: CustomerEmailTexts) {
   const rows = rowsOf(details, categoryLabel, texts.labels);
   const html = layout({

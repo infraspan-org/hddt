@@ -3,7 +3,7 @@ import { Box, Card, Flex, Grid, Skeleton, SkeletonText, Stack } from '@chakra-ui
 import { CardCarouselSkeleton } from '@/components/ui/card-carousel';
 import { Section, pageBackground } from '@/components/ui/section';
 
-// Placeholders for the home page sections, in the same layout as the sections while their Site Texts load
+// Placeholders for the home page sections, in the same layout as the sections while their Site texts load
 
 const headingHeight = { base: '9', lg: '10', xl: '12' };
 

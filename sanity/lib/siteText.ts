@@ -162,7 +162,7 @@ async function fetchSiteText() {
   if (siteText) return siteText;
   // In `next dev` the page renders with the keys, to check the layout without Sanity
   if (process.env.NODE_ENV === 'development') return {};
-  throw new Error('The Site Texts document is missing in Sanity');
+  throw new Error('The Site texts document is missing in Sanity');
 }
 
 // Deduped per request, so the nav and the page share one fetch.

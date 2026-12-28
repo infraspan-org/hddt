@@ -25,7 +25,7 @@ const text = (name: string, title: string, group: string, description: string) =
 // Singleton: fixed site text the client can edit. Field names are the keys used in code.
 export const site_text = defineType({
   name: 'site_text',
-  title: 'Site Texts',
+  title: 'Site texts',
   type: 'document',
   groups,
   fields: [
@@ -775,5 +775,5 @@ export const site_text = defineType({
       ),
     ]),
   ],
-  preview: { prepare: () => ({ title: 'Site Texts' }) },
+  preview: { prepare: () => ({ title: 'Site texts' }) },
 });

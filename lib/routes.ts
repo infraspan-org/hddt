@@ -10,7 +10,7 @@ export type NavEntry =
   | { key: SiteTextKey; href: string; children?: undefined }
   | { key: SiteTextKey; href?: undefined; children: readonly NavChild[] };
 
-// In display order. `key` is the Site Texts field in Sanity that holds the label.
+// In display order. `key` is the Site texts field in Sanity that holds the label.
 // The Locations dropdown (`nav_locations`) is filled from the country documents.
 export const navEntries: readonly NavEntry[] = [
   { key: 'nav_locations', children: [] },
