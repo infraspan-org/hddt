@@ -91,7 +91,7 @@ export const country = defineType({
             defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
             defineField({ name: 'photo', type: 'image', options: { hotspot: true } }),
             defineField({ name: 'position', type: 'localized_string' }),
-            defineField({ name: 'nationality', type: 'localized_string', description: 'Use the flag emoji.' }),
+            defineField({ name: 'nationality', type: 'string', description: 'Use the flag emoji.' }),
             defineField({
               name: 'phone',
               description: 'With the country code, e.g. +61 400 000 000. Visitors tap it to call.',

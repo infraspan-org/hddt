@@ -108,7 +108,7 @@ function toCard(contact: RegionalContact, lang: string, closed: string): Regiona
       name: person.name,
       photo: person.photo,
       position: localize(person.position, lang),
-      nationality: localize(person.nationality, lang),
+      nationality: person.nationality?.trim() ?? '',
       phone: person.phone?.trim() ?? '',
       telUrl: `tel:${(person.phone ?? '').replace(/[^\d+]/g, '')}`,
     })),

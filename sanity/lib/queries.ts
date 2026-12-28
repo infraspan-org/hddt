@@ -264,7 +264,7 @@ export type RegionalContact = {
         name: string;
         photo: string | null;
         position: Localized;
-        nationality: Localized;
+        nationality: string | null;
         phone: string | null;
       }[]
     | null;

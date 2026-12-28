@@ -65,104 +65,103 @@ export function RegionalContacts({
   contacts: RegionalContactCard[];
   labels: RegionalContactLabels;
 }) {
+  // One card per view on phones (no peeking next card); a lone contact spans the full width and needs no arrows
+  const single = contacts.length === 1;
+  const itemProps = single
+    ? ({ w: '100%' } as const)
+    : {
+        ...carouselItemProps,
+        minW: { base: '0', md: carouselItemProps.minW.md },
+        w: { ...carouselItemProps.w, base: '100%' },
+      };
+  const cards = contacts.map((contact) => (
+    <Card.Root key={contact.id} variant="outline" {...itemProps}>
+      <Card.Body gap="5">
+        <Card.Title asChild fontSize={{ base: 'xl', xl: '2xl' }} fontWeight="bold">
+          <h3>{contact.name}</h3>
+        </Card.Title>
+
+        {contact.address && contact.mapsUrl && (
+          <ContactRow icon={<LuMapPin />}>
+            <Link href={contact.mapsUrl} target="_blank" rel="noopener noreferrer" whiteSpace="pre-line" {...linkProps}>
+              {contact.address}
+            </Link>
+          </ContactRow>
+        )}
+
+        {contact.email && (
+          <ContactRow icon={<LuMail />}>
+            <Link href={`mailto:${contact.email}`} {...linkProps}>
+              {contact.email}
+            </Link>
+          </ContactRow>
+        )}
+
+        {contact.people.map((person) => (
+          <Card.Root key={person.id} variant="subtle">
+            <Card.Body gap="3" p="4">
+              <Flex gap="3" align="center">
+                <Avatar.Root size="lg" flexShrink={0}>
+                  <Avatar.Fallback>
+                    <LuUser size="1.25rem" />
+                  </Avatar.Fallback>
+                  {person.photo && <Avatar.Image src={person.photo} alt={person.name} />}
+                </Avatar.Root>
+                <Stack gap="0">
+                  <Text fontWeight="bold" minW="0">
+                    {person.name} {person.nationality}
+                  </Text>
+                  {person.position && <Text fontSize="sm">{person.position}</Text>}
+                </Stack>
+              </Flex>
+              {person.phone && (
+                <ContactRow icon={<LuPhone />} iconSize="sm" verticalAlignment="center">
+                  <Link href={person.telUrl} fontSize="sm" {...linkProps}>
+                    {person.phone}
+                  </Link>
+                </ContactRow>
+              )}
+            </Card.Body>
+          </Card.Root>
+        ))}
+
+        {contact.hours.length > 0 && (
+          <Collapsible.Root borderTopWidth="1px" pt="4" mt="auto">
+            <Collapsible.Trigger w="full" display="flex" alignItems="center" gap="3" cursor="pointer" textAlign="start">
+              <Box as="span" fontSize="lg" color="secondary.fg">
+                <LuClock />
+              </Box>
+              <Box as="span" flex="1">
+                {labels.hours}
+              </Box>
+              <Collapsible.Indicator transition="transform 0.2s" _open={{ transform: 'rotate(180deg)' }}>
+                <LuChevronDown />
+              </Collapsible.Indicator>
+            </Collapsible.Trigger>
+            <Collapsible.Content>
+              <Stack as="dl" gap="1.5" pt="3" ps="8" fontSize="sm">
+                {contact.hours.map((row) => (
+                  <Flex key={row.day} justify="space-between" gap="4">
+                    <Box as="dt" fontWeight="medium">
+                      {row.day}
+                    </Box>
+                    <Box as="dd" textAlign="end">
+                      {row.value}
+                    </Box>
+                  </Flex>
+                ))}
+              </Stack>
+            </Collapsible.Content>
+          </Collapsible.Root>
+        )}
+      </Card.Body>
+    </Card.Root>
+  ));
+
+  if (single) return cards;
   return (
     <CardCarousel labels={labels} hideArrowsFrom={contacts.length <= 3 ? 'lg' : undefined}>
-      {contacts.map((contact) => (
-        <Card.Root key={contact.id} variant="outline" {...carouselItemProps}>
-          <Card.Body gap="5">
-            <Card.Title asChild fontSize={{ base: 'xl', xl: '2xl' }} fontWeight="bold">
-              <h3>{contact.name}</h3>
-            </Card.Title>
-
-            {contact.address && contact.mapsUrl && (
-              <ContactRow icon={<LuMapPin />}>
-                <Link
-                  href={contact.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whiteSpace="pre-line"
-                  {...linkProps}
-                >
-                  {contact.address}
-                </Link>
-              </ContactRow>
-            )}
-
-            {contact.email && (
-              <ContactRow icon={<LuMail />}>
-                <Link href={`mailto:${contact.email}`} {...linkProps}>
-                  {contact.email}
-                </Link>
-              </ContactRow>
-            )}
-
-            {contact.people.map((person) => (
-              <Card.Root key={person.id} variant="subtle">
-                <Card.Body gap="3" p="4">
-                  <Flex gap="3" align="center">
-                    <Avatar.Root size="lg" flexShrink={0}>
-                      <Avatar.Fallback>
-                        <LuUser size="1.25rem" />
-                      </Avatar.Fallback>
-                      {person.photo && <Avatar.Image src={person.photo} alt={person.name} />}
-                    </Avatar.Root>
-                    <Stack gap="0">
-                      <Text fontWeight="bold" minW="0">
-                        {person.name} {person.nationality}
-                      </Text>
-                      {person.position && <Text fontSize="sm">{person.position}</Text>}
-                    </Stack>
-                  </Flex>
-                  {person.phone && (
-                    <ContactRow icon={<LuPhone />} iconSize="sm" verticalAlignment="center">
-                      <Link href={person.telUrl} fontSize="sm" {...linkProps}>
-                        {person.phone}
-                      </Link>
-                    </ContactRow>
-                  )}
-                </Card.Body>
-              </Card.Root>
-            ))}
-
-            {contact.hours.length > 0 && (
-              <Collapsible.Root borderTopWidth="1px" pt="4" mt="auto">
-                <Collapsible.Trigger
-                  w="full"
-                  display="flex"
-                  alignItems="center"
-                  gap="3"
-                  cursor="pointer"
-                  textAlign="start"
-                >
-                  <Box as="span" fontSize="lg" color="secondary.fg">
-                    <LuClock />
-                  </Box>
-                  <Box as="span" flex="1">
-                    {labels.hours}
-                  </Box>
-                  <Collapsible.Indicator transition="transform 0.2s" _open={{ transform: 'rotate(180deg)' }}>
-                    <LuChevronDown />
-                  </Collapsible.Indicator>
-                </Collapsible.Trigger>
-                <Collapsible.Content>
-                  <Stack as="dl" gap="1.5" pt="3" ps="8" fontSize="sm">
-                    {contact.hours.map((row) => (
-                      <Flex key={row.day} justify="space-between" gap="4">
-                        <Box as="dt" fontWeight="medium">
-                          {row.day}
-                        </Box>
-                        <Box as="dd" textAlign="end">
-                          {row.value}
-                        </Box>
-                      </Flex>
-                    ))}
-                  </Stack>
-                </Collapsible.Content>
-              </Collapsible.Root>
-            )}
-          </Card.Body>
-        </Card.Root>
-      ))}
+      {cards}
     </CardCarousel>
   );
 }
