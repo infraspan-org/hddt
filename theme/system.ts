@@ -43,7 +43,7 @@ const config = defineConfig({
       lineHeight: '1.04',
     },
     p: {
-      lineHeight: '1.24',
+      lineHeight: '1.29',
     },
   },
   theme: {

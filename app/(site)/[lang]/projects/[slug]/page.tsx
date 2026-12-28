@@ -1,4 +1,4 @@
-import { Box, DataList, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
+import { Badge, Box, DataList, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { CmsImage as Image } from '@/components/cms-image';
 import { notFound } from 'next/navigation';
@@ -12,7 +12,7 @@ import { pageMetadata } from '@/lib/metadata';
 import { countryName } from '@/sanity/lib/countryCodes';
 import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getProject } from '@/sanity/lib/queries';
-import { getSiteText, t } from '@/sanity/lib/siteText';
+import { getSiteText, t, type SiteTextKey } from '@/sanity/lib/siteText';
 import { PageHeader, PageHeaderSkeleton } from '../../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/projects/[slug]'>): Promise<Metadata> {
@@ -42,14 +42,25 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
     caption: localize(image.caption, lang),
   }));
   const country = project.country && countryName(project.country, lang);
-  const details = [
+  const details: { key: SiteTextKey; value: React.ReactNode }[] = [
     { key: 'projects_label_crossing_id', value: project.crossing_id },
     { key: 'projects_label_year', value: project.year },
     { key: 'projects_label_country', value: country },
     { key: 'projects_label_pipe_duct', value: project.pipe_duct },
     { key: 'projects_label_length', value: project.length != null && `${project.length.toLocaleString(lang)} m` },
-    { key: 'projects_label_ground_conditions', value: project.ground_conditions?.join(', ') },
-  ] as const;
+    {
+      key: 'projects_label_ground_conditions',
+      value: project.ground_conditions?.length ? (
+        <Flex wrap="wrap" gap="2" justify={{ base: 'flex-start', sm: 'flex-end' }}>
+          {project.ground_conditions.map((condition) => (
+            <Badge key={condition} colorPalette="gray" variant="solid" fontWeight="bold">
+              {condition}
+            </Badge>
+          ))}
+        </Flex>
+      ) : null,
+    },
+  ];
 
   return (
     <main>
@@ -95,13 +106,33 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
             />
           </Box>
         )}
-        <DataList.Root orientation="horizontal" maxW="2xl">
+        <DataList.Root
+          orientation={{ base: 'vertical', sm: 'horizontal' }}
+          maxW="4xl"
+          gap={{ base: '4', sm: '0' }}
+          divideY={{ base: '0px', sm: '1px' }}
+          borderColor="border"
+        >
           {details
             .filter((detail) => detail.value)
             .map((detail) => (
-              <DataList.Item key={detail.key}>
-                <DataList.ItemLabel>{t(siteText, detail.key, lang)}</DataList.ItemLabel>
-                <DataList.ItemValue>{detail.value}</DataList.ItemValue>
+              <DataList.Item
+                key={detail.key}
+                display="flex"
+                // The vertical variant's column direction isn't undone by the horizontal one, so set it per breakpoint
+                flexDirection={{ base: 'column', sm: 'row' }}
+                alignItems={{ base: 'flex-start', sm: 'center' }}
+                justifyContent={{ sm: 'space-between' }}
+                py={{ sm: '3' }}
+                _first={{ pt: { sm: '0' } }}
+                _last={{ pb: { sm: '0' } }}
+              >
+                <DataList.ItemLabel flexShrink="0" w={{ lg: '48' }}>
+                  {t(siteText, detail.key, lang)}
+                </DataList.ItemLabel>
+                <DataList.ItemValue justifyContent={{ sm: 'flex-end' }} textAlign={{ sm: 'end' }}>
+                  {detail.value}
+                </DataList.ItemValue>
               </DataList.Item>
             ))}
         </DataList.Root>
