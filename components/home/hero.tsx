@@ -1,23 +1,26 @@
 import { Box, Button, Flex, Skeleton, SkeletonText, Stack, Text } from '@chakra-ui/react';
+import { createBlurUp } from '@mux/blurup';
+import { cacheLife, cacheTag } from 'next/cache';
 import { Suspense } from 'react';
 import { LuMessagesSquare } from 'react-icons/lu';
 
 import { CmsImage } from '@/components/ui/cms-image';
-import { splitImageUrl } from '@/lib/image';
 import { Section, pageBackground } from '@/components/ui/section';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { HeroVideo } from './hero-video';
 import { HeroProjectsButton } from './hero-projects-button';
 
 // Desktop: a wide, cinematic banner with the text below it. Mobile: the same media fills the hero behind a dark mask.
-// A Mux video, when set, replaces the image (which then serves as its poster).
+// A Mux video, when set, replaces the image. A blurred frame of it shows until it plays.
 function HeroFrame({
   image,
   videoId,
+  videoBlur,
   children,
 }: {
   image?: string | null;
   videoId?: string | null;
+  videoBlur?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -38,7 +41,7 @@ function HeroFrame({
         overflow="hidden"
       >
         {videoId ? (
-          <HeroVideo playbackId={videoId} poster={image ? splitImageUrl(image).url : undefined} />
+          <HeroVideo playbackId={videoId} blurDataURL={videoBlur} />
         ) : (
           image && <CmsImage src={image} alt="" fill priority sizes="100vw" style={{ objectFit: 'cover' }} />
         )}
@@ -63,9 +66,9 @@ function HeroFrame({
   );
 }
 
-function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
+function HeroContent({ lang, siteText, videoBlur }: { lang: string; siteText?: SiteText; videoBlur?: string }) {
   return (
-    <HeroFrame image={siteText?.hero_image?.url} videoId={siteText?.hero_video_playback_id}>
+    <HeroFrame image={siteText?.hero_image?.url} videoId={siteText?.hero_video_playback_id} videoBlur={videoBlur}>
       <Flex direction="column" minW="0">
         <Box
           as="h1"
@@ -120,8 +123,22 @@ export function HeroSkeleton() {
   );
 }
 
+// Cached per video, and refreshed with the rest of the Sanity content. A failure just means no blur.
+async function getVideoBlur(playbackId: string) {
+  'use cache';
+  cacheLife('max');
+  cacheTag('sanity');
+  try {
+    return (await createBlurUp(playbackId, {})).blurDataURL;
+  } catch {
+    return undefined;
+  }
+}
+
 async function CmsHero({ lang }: { lang: string }) {
-  return <HeroContent lang={lang} siteText={await getSiteText()} />;
+  const siteText = await getSiteText();
+  const videoId = siteText.hero_video_playback_id;
+  return <HeroContent lang={lang} siteText={siteText} videoBlur={videoId ? await getVideoBlur(videoId) : undefined} />;
 }
 
 export function Hero({ lang }: { lang: string }) {

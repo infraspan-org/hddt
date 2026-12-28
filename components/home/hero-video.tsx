@@ -3,11 +3,11 @@
 import MuxPlayer, { type MuxPlayerProps } from '@mux/mux-player-react';
 
 // Muted looping background, cropped to fill like the hero image. The player's own controls and hotkeys are off.
-export function HeroVideo({ playbackId, poster }: { playbackId: string; poster?: string }) {
+export function HeroVideo({ playbackId, blurDataURL }: { playbackId: string; blurDataURL?: string }) {
   return (
     <MuxPlayer
       playbackId={playbackId}
-      poster={poster}
+      placeholder={blurDataURL}
       metadata={{ video_title: 'Home hero' }}
       autoPlay="muted"
       loop

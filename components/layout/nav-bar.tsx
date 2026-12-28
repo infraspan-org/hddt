@@ -64,7 +64,20 @@ function NavBarWithPathname(props: NavBarProps) {
 
 function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarProps & { pathname: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
+
+  // Close the settings popover when the page changes
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    setSettingsOpen(false);
+  }
+
+  const changeMobileOpen = (next: boolean) => {
+    if (next) setSettingsOpen(false);
+    setMobileOpen(next);
+  };
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 8);
@@ -113,13 +126,13 @@ function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarPro
               )}
               <MobileMenu
                 open={mobileOpen}
-                setOpen={setMobileOpen}
+                setOpen={changeMobileOpen}
                 home={home}
                 entries={menuEntries}
                 contact={contact}
                 labels={menuLabels}
               />
-              <SettingsMenu settings={settings} pathname={pathname} />
+              <SettingsMenu settings={settings} pathname={pathname} open={settingsOpen} setOpen={setSettingsOpen} />
             </HStack>
           </Flex>
         </Container>
@@ -129,10 +142,19 @@ function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarPro
   );
 }
 
-function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname: string }) {
+function SettingsMenu({
+  settings,
+  pathname,
+  open,
+  setOpen,
+}: {
+  settings: SettingsData;
+  pathname: string;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
-  const [open, setOpen] = useState(false);
   const { label, themeLabel, lightLabel, darkLabel, languageLabel, lang, languages } = settings;
   const themes = [
     { value: 'light', label: lightLabel, icon: <LuSun /> },
