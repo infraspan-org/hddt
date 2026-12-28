@@ -35,7 +35,7 @@ export const country = defineType({
       description:
         'On: the country gets a location page, a menu entry and a footer link. Off: it only has a marker on the map, which shows its featured project.',
       type: 'boolean',
-      initialValue: true,
+      initialValue: false,
     }),
     defineField({
       name: 'order',
@@ -60,9 +60,23 @@ export const country = defineType({
     defineField({
       name: 'map_label_above',
       title: 'Show the name above the marker',
-      description: 'Turn on if the name would otherwise overlap something below the marker.',
       type: 'boolean',
-      initialValue: false,
+      hidden: true,
+    }),
+    defineField({
+      name: 'map_label_dx',
+      title: 'Map label: sideways offset (%)',
+      description:
+        'How far the name sits from the marker, sideways. Negative moves it left, positive right. A line is drawn from the marker to the name when it is moved away. Leave both offsets empty for the name just below the marker.',
+      type: 'number',
+      validation: (r) => r.min(-50).max(50),
+    }),
+    defineField({
+      name: 'map_label_dy',
+      title: 'Map label: vertical offset (%)',
+      description: 'Negative moves the name above the marker, positive below it.',
+      type: 'number',
+      validation: (r) => r.min(-50).max(50),
     }),
     defineField({ name: 'image', type: 'image', options: { hotspot: true } }),
     defineField({ name: 'summary', type: 'localized_text' }),

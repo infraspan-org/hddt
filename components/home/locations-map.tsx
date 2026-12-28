@@ -27,7 +27,9 @@ export type MapLocation = {
   name: string;
   x: number;
   y: number;
-  labelAbove: boolean;
+  // Where the name sits, as % of the map width / height away from the marker
+  labelDx: number;
+  labelDy: number;
   image: string | null;
   // Present when HDDT operates in the country
   page?: { href: string; summary: string | null };
@@ -46,22 +48,29 @@ export type MapLabels = {
 };
 
 // Concentric circles of a map marker, centred on the marker's position
-function Layer({ size, bg, grow }: { size: BoxProps['boxSize']; bg: string; grow?: boolean }) {
+function Layer({
+  size,
+  bg,
+  grow,
+  active,
+}: {
+  size: BoxProps['boxSize'];
+  bg: string;
+  grow?: boolean;
+  active?: boolean;
+}) {
   return (
     <Box
       position="absolute"
       top="50%"
       left="50%"
-      transform="translate(-50%, -50%)"
+      transform={grow && active ? 'translate(-50%, -50%) scale(1.25)' : 'translate(-50%, -50%)'}
       boxSize={size}
       rounded="full"
       bg={bg}
       transition="transform 0.2s"
       {...(grow
-        ? {
-            _groupHover: { transform: 'translate(-50%, -50%) scale(1.25)' },
-            _groupFocusVisible: { transform: 'translate(-50%, -50%) scale(1.25)' },
-          }
+        ? { _groupFocusVisible: { transform: 'translate(-50%, -50%) scale(1.25)' } }
         : { _groupFocusVisible: { outline: 'md', outlineColor: 'focus', outlineOffset: '1' } })}
     />
   );
@@ -89,6 +98,12 @@ function LegendItem({ color, label }: { color: string; label: string }) {
 
 export function LocationsMap({ locations, labels }: { locations: MapLocation[]; labels: MapLabels }) {
   const [selected, setSelected] = useState<MapLocation | null>(null);
+  // The marker, line and name of a country light up together when any of them is hovered
+  const [active, setActive] = useState<string | null>(null);
+  const hover = (slug: string) => ({
+    onPointerEnter: () => setActive(slug),
+    onPointerLeave: () => setActive(null),
+  });
   // Texts can contain {country}
   const withCountry = (text: string) => fill(text, { country: selected?.name ?? '' });
 
@@ -115,8 +130,38 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
             maskRepeat: 'no-repeat',
           }}
         />
+        <Box asChild position="absolute" inset="0" boxSize="full" pointerEvents="none" color="fg.muted">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            {locations.map((location) => {
+              const { slug, x, y, labelDx, labelDy } = location;
+              return Math.abs(labelDx) > 3 || Math.abs(labelDy) > 8 ? (
+                <g key={slug} onClick={() => setSelected(location)} {...hover(slug)}>
+                  <line
+                    x1={x}
+                    y1={y}
+                    x2={x + labelDx}
+                    y2={y + labelDy}
+                    stroke={active === slug ? 'var(--chakra-colors-accent-fg)' : 'currentColor'}
+                    strokeWidth={active === slug ? 1.5 : 1}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <line
+                    x1={x}
+                    y1={y}
+                    x2={x + labelDx}
+                    y2={y + labelDy}
+                    stroke="transparent"
+                    strokeWidth="12"
+                    vectorEffect="non-scaling-stroke"
+                    style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
+                  />
+                </g>
+              ) : null;
+            })}
+          </svg>
+        </Box>
         {locations.map((location) => {
-          const { slug, name, x, y, labelAbove, page } = location;
+          const { slug, name, x, y, page } = location;
           const operating = page !== undefined;
           return (
             <Box
@@ -130,28 +175,50 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
               boxSize="0"
               cursor="pointer"
               _focusVisible={{ outline: 'none' }}
-              _hover={{ zIndex: 1 }}
+              zIndex={active === slug ? 1 : undefined}
               _focusWithin={{ zIndex: 1 }}
+              {...hover(slug)}
             >
               <button type="button" aria-haspopup="dialog" aria-label={name}>
-                <Layer size={{ base: 5, md: 11 }} bg={operating ? 'brand.fg/15' : 'gray.500/20'} grow />
-                {operating && <Layer size={{ base: 3.5, md: 7 }} bg="brand.fg/25" grow />}
+                <Layer
+                  size={{ base: 5, md: 11 }}
+                  bg={operating ? 'brand.fg/15' : 'gray.500/20'}
+                  grow
+                  active={active === slug}
+                />
+                {operating && <Layer size={{ base: 3.5, md: 7 }} bg="brand.fg/25" grow active={active === slug} />}
                 <Layer size={{ base: 1.5, md: 2.5 }} bg={operating ? 'brand.fg' : 'gray.500'} />
-                {/* On small screens the names would collide, so they only show from md up. The list below the map has them */}
-                <Box
-                  as="span"
-                  display={{ base: 'none', md: 'block' }}
-                  position="absolute"
-                  left="50%"
-                  transform="translateX(-50%)"
-                  {...(labelAbove ? { bottom: 7 } : { top: 7 })}
-                  fontSize="sm"
-                  fontWeight="bold"
-                  whiteSpace="nowrap"
-                >
-                  {name}
-                </Box>
               </button>
+            </Box>
+          );
+        })}
+        {/* Names sit apart from the markers, joined by a line */}
+        {locations.map((location) => {
+          const { slug, name, x, y, labelDx, labelDy } = location;
+          // Names well above or below their marker are centred on the end of the line, the rest sit beside it
+          const side = Math.abs(labelDx) > 3 && Math.abs(labelDy) <= 15;
+          return (
+            <Box
+              key={slug}
+              aria-hidden
+              onClick={() => setSelected(location)}
+              {...hover(slug)}
+              position="absolute"
+              left={`${x + labelDx}%`}
+              top={`${y + labelDy}%`}
+              display="block"
+              transform={`translate(${side ? (labelDx > 0 ? '0.25rem' : 'calc(-100% - 0.25rem)') : '-50%'}, ${
+                side ? '-50%' : labelDy > 0 ? '0' : '-100%'
+              })`}
+              fontSize={{ base: '2xs', md: 'sm' }}
+              fontWeight="bold"
+              color={active === slug ? 'accent.fg' : undefined}
+              transition="color 0.2s"
+              whiteSpace="nowrap"
+              cursor="pointer"
+              textShadow="0 0 3px {colors.bg}, 0 0 3px {colors.bg}, 0 0 3px {colors.bg}"
+            >
+              {name}
             </Box>
           );
         })}
