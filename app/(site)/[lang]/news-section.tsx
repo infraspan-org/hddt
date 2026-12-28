@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuArrowRight } from 'react-icons/lu';
 
-import { CardCarousel, CardCarouselSkeleton } from '@/components/card-carousel';
+import { CardCarousel } from '@/components/card-carousel';
 import { carouselItemProps } from '@/components/card-carousel-item';
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
@@ -12,10 +12,11 @@ import { getNewsList } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { NewsCard, type NewsGridItem } from './news/news-card';
 import { formatNewsDate, newsBadge } from './news/news-meta';
+import { NewsSkeleton } from './section-skeletons';
 
 const LATEST_COUNT = 10;
 
-function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?: SiteText; items?: NewsGridItem[] }) {
+function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText: SiteText; items: NewsGridItem[] }) {
   const allNewsButton = (
     <ChakraLink
       asChild
@@ -40,29 +41,25 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText?
         </Flex>
         {allNewsButton}
       </Flex>
-      {!items ? (
-        <CardCarouselSkeleton height="80" />
-      ) : (
-        items.length > 0 && (
-          <CardCarousel
-            labels={{
-              previous: t(siteText, 'news_gallery_previous', lang),
-              next: t(siteText, 'news_gallery_next', lang),
-            }}
-          >
-            {items.map((item) => (
-              <NewsCard
-                key={item.id}
-                item={item}
-                variant="subtle"
-                stackMeta
-                cardLink={t(siteText, 'news_card_link', lang)}
-                imageSizes="(min-width: 62em) 33vw, (min-width: 48em) 50vw, 75vw"
-                {...carouselItemProps}
-              />
-            ))}
-          </CardCarousel>
-        )
+      {items.length > 0 && (
+        <CardCarousel
+          labels={{
+            previous: t(siteText, 'news_gallery_previous', lang),
+            next: t(siteText, 'news_gallery_next', lang),
+          }}
+        >
+          {items.map((item) => (
+            <NewsCard
+              key={item.id}
+              item={item}
+              variant="subtle"
+              stackMeta
+              cardLink={t(siteText, 'news_card_link', lang)}
+              imageSizes="(min-width: 62em) 33vw, (min-width: 48em) 50vw, 75vw"
+              {...carouselItemProps}
+            />
+          ))}
+        </CardCarousel>
       )}
     </Section>
   );
@@ -83,7 +80,7 @@ async function CmsNewsSection({ lang }: { lang: string }) {
 
 export function NewsSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<NewsSectionContent lang={lang} />}>
+    <Suspense fallback={<NewsSkeleton />}>
       <CmsNewsSection lang={lang} />
     </Suspense>
   );

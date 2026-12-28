@@ -10,7 +10,7 @@ import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getAboutPage, getCorporateDownloads, getKeyPersonnel } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '../page-header';
-import { InfoSection } from '../info-section';
+import { InfoSection, InfoSectionSkeleton } from '../info-section';
 import { AboutTabs } from './about-tabs';
 import { KeyPersonnelCarousel } from './key-personnel';
 
@@ -158,7 +158,14 @@ export default function AboutUsPage({ params }: PageProps<'/[lang]/about-us'>) {
       <Suspense fallback={<AboutTabsSkeleton />}>
         <AboutTabsContent params={params} />
       </Suspense>
-      <Suspense>
+      <Suspense
+        fallback={
+          <>
+            <InfoSectionSkeleton />
+            <InfoSectionSkeleton />
+          </>
+        }
+      >
         <InfoSection
           id="key-personnel"
           params={params}

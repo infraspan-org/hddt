@@ -4,6 +4,7 @@ import { getCountries, type Country } from '@/sanity/lib/queries';
 import { toLanguageId } from '@/sanity/env';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { NavBar, type NavEntryData } from './nav-bar';
+import { NavSkeleton } from './nav-skeleton';
 
 function NavContent({ lang, siteText, countries = [] }: { lang: string; siteText?: SiteText; countries?: Country[] }) {
   const entries: NavEntryData[] = navEntries.map((entry) => {
@@ -60,7 +61,7 @@ async function CmsNav({ lang }: { lang: string }) {
 
 export function Nav({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<NavContent lang={lang} />}>
+    <Suspense fallback={<NavSkeleton />}>
       <CmsNav lang={lang} />
     </Suspense>
   );

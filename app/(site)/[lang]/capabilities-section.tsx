@@ -12,6 +12,7 @@ import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getAboutPage, type AboutCapability } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { CapabilityCard } from './capability-card';
+import { CapabilitiesSkeleton } from './section-skeletons';
 
 // The home cards show only the opening paragraph; the full text is on the Capabilities page
 function firstParagraph(value: RichTextValue): RichTextValue {
@@ -95,7 +96,7 @@ async function CmsCapabilitiesSection({ lang }: { lang: string }) {
 
 export function CapabilitiesSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<CapabilitiesSectionContent lang={lang} />}>
+    <Suspense fallback={<CapabilitiesSkeleton />}>
       <CmsCapabilitiesSection lang={lang} />
     </Suspense>
   );

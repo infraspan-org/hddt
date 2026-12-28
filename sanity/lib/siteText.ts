@@ -141,7 +141,7 @@ export const getSiteText = cache(() =>
     unstable_rethrow(error);
     console.error('Failed to load site text from Sanity', error);
     // During a prerender this never resolves, so the failure isn't built into the page and the
-    // text is fetched again on each request instead (behind the loading screen)
+    // text is fetched again on each request instead (behind the skeleton loaders)
     await connection();
     return null;
   })

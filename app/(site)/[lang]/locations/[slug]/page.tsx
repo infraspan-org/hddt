@@ -1,4 +1,4 @@
-import { Box, Flex, Grid, Heading, Link as ChakraLink, Text } from '@chakra-ui/react';
+import { Box, Flex, Grid, Heading, Link as ChakraLink, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { CmsImage as Image } from '@/components/cms-image';
 import Link from 'next/link';
@@ -11,7 +11,7 @@ import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getCountry, getOperationFeaturedProjects, getOperationProjects } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { ProjectCard } from '../../project-card';
-import { PageHeader } from '../../page-header';
+import { PageHeader, PageHeaderSkeleton } from '../../page-header';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/locations/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -84,7 +84,7 @@ async function CountryDetail({ params }: Pick<PageProps<'/[lang]/locations/[slug
         <Box fontSize={{ base: 'lg', md: 'xl' }} lineHeight="tall">
           <RichText value={localizeBlocks(country.content, lang)} />
         </Box>
-        <Suspense>
+        <Suspense fallback={<SkeletonText noOfLines={3} h="5" gap="3" mt="10" />}>
           <CountryProjects lang={lang} countryId={country._id} />
         </Suspense>
       </Section>
@@ -92,9 +92,21 @@ async function CountryDetail({ params }: Pick<PageProps<'/[lang]/locations/[slug
   );
 }
 
+function CountrySkeleton() {
+  return (
+    <main>
+      <PageHeaderSkeleton crumbs={[{ text: '' }, { text: '' }, { text: '' }]} />
+      <Section contentProps={{ direction: 'column', pb: { base: 14, sm: 20 } }}>
+        <Skeleton aspectRatio={16 / 9} rounded="lg" mb="8" />
+        <SkeletonText noOfLines={6} h="5" gap="3" />
+      </Section>
+    </main>
+  );
+}
+
 export default function LocationPage(props: PageProps<'/[lang]/locations/[slug]'>) {
   return (
-    <Suspense>
+    <Suspense fallback={<CountrySkeleton />}>
       <CountryDetail params={props.params} />
     </Suspense>
   );

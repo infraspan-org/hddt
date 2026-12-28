@@ -6,6 +6,7 @@ import { localize } from '@/sanity/lib/localize';
 import { getCountryProjects, getMapCountries, type Country, type Project } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { LocationsMap, type MapLocation } from './locations-map';
+import { LocationsSkeleton } from './section-skeletons';
 
 function toMapLocations(lang: string, countries: Country[], projects: Project[]): MapLocation[] {
   return countries.flatMap((country): MapLocation[] => {
@@ -79,7 +80,7 @@ async function CmsLocations({ lang }: { lang: string }) {
 
 export function Locations({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<LocationsContent lang={lang} />}>
+    <Suspense fallback={<LocationsSkeleton />}>
       <CmsLocations lang={lang} />
     </Suspense>
   );

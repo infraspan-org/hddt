@@ -8,6 +8,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { getEquipment, type Equipment } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { EquipmentMarquee } from './equipment-marquee';
+import { FleetSkeleton } from './section-skeletons';
 
 function FleetSectionContent({
   lang,
@@ -54,7 +55,7 @@ async function CmsFleetSection({ lang }: { lang: string }) {
 
 export function FleetSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<FleetSectionContent lang={lang} />}>
+    <Suspense fallback={<FleetSkeleton />}>
       <CmsFleetSection lang={lang} />
     </Suspense>
   );

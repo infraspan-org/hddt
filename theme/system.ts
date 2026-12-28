@@ -64,14 +64,6 @@ const config = defineConfig({
         },
       },
     },
-    // Used by the loading screen (components/loading-screen.tsx)
-    keyframes: {
-      loadingTextCycle: {
-        '0%': { transform: 'translateY(100%)', opacity: '0', filter: 'blur(4px)' },
-        '10%, 45%': { transform: 'translateY(0)', opacity: '1', filter: 'blur(0)' },
-        '55%, 100%': { transform: 'translateY(-100%)', opacity: '0', filter: 'blur(4px)' },
-      },
-    },
     tokens: {
       colors: {
         brand: toTokens(brand),

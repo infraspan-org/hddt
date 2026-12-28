@@ -1,8 +1,19 @@
-import { Text } from '@chakra-ui/react';
+import { Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
 import { getSiteText, t, type SiteTextKey } from '@/sanity/lib/siteText';
+
+// Same layout as InfoSection, shown while the Site Texts load
+export function InfoSectionSkeleton({ children }: { children?: React.ReactNode }) {
+  return (
+    <Section reveal={false} contentProps={{ direction: 'column', py: { base: 8, sm: 12 } }}>
+      <Skeleton h={{ base: '8', lg: '10' }} w={{ base: '3/5', md: '80' }} />
+      <SkeletonText mt="4" noOfLines={3} gap="3" maxW="4xl" />
+      {children}
+    </Section>
+  );
+}
 
 // An anchored page section whose heading and text come from Site Texts
 export async function InfoSection({

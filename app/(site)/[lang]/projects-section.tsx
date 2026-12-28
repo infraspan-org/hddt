@@ -8,6 +8,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { getFeaturedProjects, type Project } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { ProjectCard } from './project-card';
+import { ProjectsSkeleton } from './section-skeletons';
 
 function ProjectsSectionContent({
   lang,
@@ -60,7 +61,7 @@ async function CmsProjectsSection({ lang }: { lang: string }) {
 
 export function ProjectsSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<ProjectsSectionContent lang={lang} />}>
+    <Suspense fallback={<ProjectsSkeleton />}>
       <CmsProjectsSection lang={lang} />
     </Suspense>
   );

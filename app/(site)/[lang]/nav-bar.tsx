@@ -15,11 +15,10 @@ import {
   Stack,
 } from '@chakra-ui/react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useState } from 'react';
 import { LuGlobe, LuMoon, LuPhone, LuSun } from 'react-icons/lu';
-import { navigateToLocale } from '@/components/loading-screen';
 import { LogoLink } from '@/components/logo-link';
 import { MobileMenu } from './mobile-menu';
 
@@ -117,6 +116,7 @@ function NavBarView({ home, entries, settings, pathname }: NavBarProps & { pathn
 }
 
 function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname: string }) {
+  const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const { label, themeLabel, lightLabel, darkLabel, languageLabel, lang, languages } = settings;
@@ -140,7 +140,7 @@ function SettingsMenu({ settings, pathname }: { settings: SettingsData; pathname
   const changeLanguage = (locale: string) => {
     if (locale === lang) return;
     setOpen(false);
-    navigateToLocale(pathFor(locale));
+    router.push(pathFor(locale));
   };
 
   const onOpenChange = (next: boolean) => setOpen(next);

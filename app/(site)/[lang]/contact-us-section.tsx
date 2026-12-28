@@ -6,6 +6,7 @@ import { LuPhone } from 'react-icons/lu';
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
+import { ContactUsSkeleton } from './section-skeletons';
 
 function ContactUsSectionContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
   return (
@@ -42,7 +43,7 @@ async function CmsContactUsSection({ lang }: { lang: string }) {
 
 export function ContactUsSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<ContactUsSectionContent lang={lang} />}>
+    <Suspense fallback={<ContactUsSkeleton />}>
       <CmsContactUsSection lang={lang} />
     </Suspense>
   );

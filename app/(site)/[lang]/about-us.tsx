@@ -8,6 +8,7 @@ import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
 import { sampleImage } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
+import { AboutUsSkeleton } from './section-skeletons';
 
 function AboutUsContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
   const image =
@@ -58,7 +59,7 @@ async function CmsAboutUs({ lang }: { lang: string }) {
 
 export function AboutUs({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<AboutUsContent lang={lang} />}>
+    <Suspense fallback={<AboutUsSkeleton />}>
       <CmsAboutUs lang={lang} />
     </Suspense>
   );

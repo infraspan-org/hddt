@@ -5,6 +5,7 @@ import { Section } from '@/components/section';
 import { getStats, type Stats } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { CountUp } from './count-up';
+import { StatsSkeleton } from './section-skeletons';
 
 function StatsContent({ lang, siteText, stats }: { lang: string; siteText?: SiteText; stats?: Stats }) {
   const cards = [
@@ -61,7 +62,7 @@ async function CmsStats({ lang }: { lang: string }) {
 
 export function StatsSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<StatsContent lang={lang} />}>
+    <Suspense fallback={<StatsSkeleton />}>
       <CmsStats lang={lang} />
     </Suspense>
   );

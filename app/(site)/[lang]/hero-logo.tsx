@@ -3,8 +3,8 @@
 import { Box, Image } from '@chakra-ui/react';
 import { useEffect, useRef } from 'react';
 
-// Same size and position as the logo on the loading screen (components/loading-screen.tsx): horizontally centred, with
-// its middle 68px above the middle of the screen. Once it scrolls out of view the navbar logo fades in (globals.css).
+// Horizontally centred, with its middle 68px above the middle of the screen. Once it scrolls out of view the navbar
+// logo fades in (globals.css).
 export function HeroLogo({ navHeight }: { navHeight: number }) {
   const ref = useRef<HTMLDivElement>(null);
 

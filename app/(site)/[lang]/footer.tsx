@@ -1,4 +1,4 @@
-import { Box, Container, Link as ChakraLink, Stack, Text } from '@chakra-ui/react';
+import { Box, Container, Link as ChakraLink, Skeleton, Stack, Text } from '@chakra-ui/react';
 import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -93,6 +93,36 @@ function LinkColumn({ heading, links }: { heading: string; links: { key: string;
   );
 }
 
+export function FooterSkeleton() {
+  return (
+    <Box as="footer" bg={pageBackground}>
+      <Container maxW="none" px="0" pb={6}>
+        <Box
+          mx={{ base: 5, sm: 9, md: 14 }}
+          pt={{ base: 10, md: 14 }}
+          borderTopWidth="1px"
+          borderTopColor={{ base: 'gray.300', _dark: 'gray.600' }}
+        >
+          <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" gap={{ base: 6, md: 10 }}>
+            <Skeleton h="8" w="48" />
+            <Stack direction={{ base: 'column', sm: 'row' }} gap={{ base: 6, md: 10 }} w={{ base: 'full', md: 'auto' }}>
+              {[0, 1].map((i) => (
+                <Stack key={i} gap={3} flex={{ sm: 1, md: 'none' }} minW={{ md: '40' }}>
+                  <Skeleton h="5" w="24" />
+                  {[0, 1, 2, 3].map((j) => (
+                    <Skeleton key={j} h="4" w="32" />
+                  ))}
+                </Stack>
+              ))}
+            </Stack>
+          </Stack>
+          <Skeleton mt={10} h="3" w="56" />
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
 // Cached so it can be prerendered with the rest of the footer; it's at most a day late after New Year
 async function getCurrentYear() {
   'use cache';
@@ -107,7 +137,7 @@ async function CmsFooter({ lang }: { lang: string }) {
 
 export function Footer({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<FooterContent lang={lang} />}>
+    <Suspense fallback={<FooterSkeleton />}>
       <CmsFooter lang={lang} />
     </Suspense>
   );

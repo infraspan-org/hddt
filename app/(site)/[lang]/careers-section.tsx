@@ -7,6 +7,7 @@ import { LuBriefcase } from 'react-icons/lu';
 import { Section } from '@/components/section';
 import { SectionHeading } from '@/components/section-heading';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
+import { CareersSkeleton } from './section-skeletons';
 
 function CareersSectionContent({ lang, siteText }: { lang: string; siteText?: SiteText }) {
   const image = siteText?.home_careers_image?.url;
@@ -69,7 +70,7 @@ async function CmsCareersSection({ lang }: { lang: string }) {
 
 export function CareersSection({ lang }: { lang: string }) {
   return (
-    <Suspense fallback={<CareersSectionContent lang={lang} />}>
+    <Suspense fallback={<CareersSkeleton />}>
       <CmsCareersSection lang={lang} />
     </Suspense>
   );

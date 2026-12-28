@@ -7,7 +7,7 @@ import { pageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
 import { getEquipment } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
-import { InfoSection } from '../info-section';
+import { InfoSection, InfoSectionSkeleton } from '../info-section';
 import { PageHeader } from '../page-header';
 import { EquipmentTable } from './equipment-table';
 
@@ -109,7 +109,18 @@ export default function FleetPage({ params }: PageProps<'/[lang]/fleet-and-equip
         crumbs={[{ textKey: 'nav_home', href: '/' }, { textKey: 'nav_fleet' }]}
         heading={{ textKey: 'fleet_heading' }}
       />
-      <Suspense>
+      <Suspense
+        fallback={
+          <>
+            <InfoSectionSkeleton>
+              <FleetGallerySkeleton />
+            </InfoSectionSkeleton>
+            <InfoSectionSkeleton>
+              <SalesTableSkeleton />
+            </InfoSectionSkeleton>
+          </>
+        }
+      >
         <InfoSection
           id="our-fleet"
           params={params}
