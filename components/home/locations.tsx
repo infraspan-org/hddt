@@ -9,10 +9,14 @@ import { LocationsMap, type MapLocation } from './locations-map';
 import { LocationsSkeleton } from './section-skeletons';
 
 function toMapLocations(lang: string, countries: Country[], projects: Project[]): MapLocation[] {
+  const markerOnlyCodes = new Set(countries.filter((c) => !c.hasPage && c.code).map((c) => c.code));
   return countries.flatMap((country): MapLocation[] => {
     if (country.mapX === null || country.mapY === null) return [];
+    // A project goes on its own country's marker if that country has no page, otherwise on its operation's marker
     const project = projects.find((p) =>
-      country.hasPage ? p.operationId === country._id : country.code && p.country === country.code
+      country.hasPage
+        ? p.operationId === country._id && !markerOnlyCodes.has(p.country)
+        : country.code && p.country === country.code
     );
     const page = country.hasPage
       ? { href: `/${lang}/locations/${country.slug}`, summary: localize(country.summary, lang) || null }

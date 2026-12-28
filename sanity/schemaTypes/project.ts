@@ -171,7 +171,7 @@ export const project = defineType({
       name: 'featured_for_country',
       title: 'Show on its country’s map marker',
       description:
-        'Shown in the dialog that opens from this country’s marker on the home page map. One per marker: its local operation, and its country if that country has no page.',
+        'Shown in the dialog that opens from a marker on the home page map. If the project’s country is a marker-only country (no page), it goes on that country’s marker. Otherwise it goes on its local operation’s marker. One project per marker.',
       type: 'boolean',
       initialValue: false,
       validation: (r) =>
@@ -180,28 +180,33 @@ export const project = defineType({
           const operation = (context.document?.operation as { _ref?: string } | undefined)?._ref;
           if (!value || !country) return true;
           const id = context.document!._id.replace(/^drafts\./, '');
-          // The project fills its local operation's marker, and also the marker of its own country when that
-          // country is only a map marker (no page). Each marker takes one project.
-          const { operationTaken, countryTaken } = await context.getClient({ apiVersion }).fetch<{
-            operationTaken: number;
-            countryTaken: number;
-          }>(
-            `{
-              "operationTaken": count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured_for_country == true
-                && defined($operation) && operation._ref == $operation]),
-              "countryTaken": select(
-                count(*[_type == "country" && has_page == false && code == $country]) > 0 =>
-                  count(*[_type == "project" && !(_id in [$id, "drafts." + $id]) && featured_for_country == true && country == $country]),
-                0
-              )
-            }`,
-            { id, country, operation: operation ?? null }
+          const client = context.getClient({ apiVersion });
+          const markerOnly = await client.fetch<boolean>(
+            `count(*[_type == "country" && has_page == false && code == $country]) > 0`,
+            { country }
           );
-          if (operationTaken > 0)
-            return 'Another project already represents this local operation’s map marker. Turn it off first.';
-          if (countryTaken > 0)
-            return 'Another project already represents this country’s map marker. Turn it off first.';
-          return true;
+          const notThis = `!(_id in [$id, "drafts." + $id]) && featured_for_country == true`;
+          if (markerOnly) {
+            const taken = await client.fetch<number>(
+              `count(*[_type == "project" && ${notThis} && country == $country])`,
+              {
+                id,
+                country,
+              }
+            );
+            return taken > 0
+              ? 'Another project already represents this country’s map marker. Turn it off first.'
+              : true;
+          }
+          if (!operation) return 'Choose a local operation first, or pick a marker-only country.';
+          const taken = await client.fetch<number>(
+            `count(*[_type == "project" && ${notThis} && operation._ref == $operation
+              && !(country in *[_type == "country" && has_page == false].code)])`,
+            { id, operation }
+          );
+          return taken > 0
+            ? 'Another project already represents this local operation’s map marker. Turn it off first.'
+            : true;
         }),
     }),
   ],

@@ -226,14 +226,14 @@ export type Country = {
   content: LocalizedBlocks;
 };
 
-const countryFields = `_id, "slug": slug.current, name, code, "hasPage": has_page != false, "mapX": map_x, "mapY": map_y, "labelAbove": map_label_above,
+const countryFields = `_id, "slug": coalesce(slug.current, _id), name, code, "hasPage": has_page != false, "mapX": map_x, "mapY": map_y, "labelAbove": map_label_above,
   "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, ""), summary, "content": ${localizedBlocks('content')}`;
 
 // Every country with a marker on the map, including those without a location page
 export const getMapCountries = () =>
   listOrEmpty('countries', async () => {
     const countries = await sanityFetch<Country[] | null>(
-      `*[_type == "country" && defined(slug.current)] | order(order asc, name.en asc){${countryFields}}`
+      `*[_type == "country" && (defined(slug.current) || has_page == false)] | order(order asc, name.en asc){${countryFields}}`
     );
     return countries;
   });

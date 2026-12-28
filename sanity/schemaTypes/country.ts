@@ -13,10 +13,13 @@ export const country = defineType({
     defineField({ name: 'name', type: 'localized_string', validation: (r) => r.required() }),
     defineField({
       name: 'slug',
-      description: 'Used in the page address, e.g. "australia" gives /en/locations/australia.',
+      description:
+        'Used in the page address, e.g. "australia" gives /en/locations/australia. Only needed for countries with a page.',
       type: 'slug',
       options: { source: 'name.en' },
-      validation: (r) => r.required(),
+      hidden: ({ document }) => document?.has_page === false,
+      validation: (r) =>
+        r.custom((value, context) => (context.document?.has_page === false || value?.current ? true : 'Required')),
     }),
     defineField({
       name: 'code',
