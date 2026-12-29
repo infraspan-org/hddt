@@ -24,6 +24,7 @@ import { useSearchParams } from 'next/navigation';
 import { LuArrowUp, LuRotateCcw, LuX } from 'react-icons/lu';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { groundBadgeProps } from '@/components/ui/ground-badge';
 import { fill } from '@/lib/template';
 import { useBatchSize } from '@/hooks/use-batch-size';
 
@@ -309,16 +310,7 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
         {ground.length > 0 && (
           <Flex gridColumn="1 / -1" wrap="wrap" gap="2">
             {ground.map((value) => (
-              <Badge
-                key={value}
-                size="lg"
-                colorPalette="yellow"
-                bg="yellow.100"
-                color="yellow.800"
-                fontWeight="bold"
-                rounded="full"
-                pe="1"
-              >
+              <Badge key={value} size="lg" {...groundBadgeProps} rounded="full" pe="1">
                 {value}
                 <chakra.button
                   type="button"
@@ -327,7 +319,7 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
                   p="1"
                   rounded="full"
                   cursor="pointer"
-                  _hover={{ bg: 'yellow.200' }}
+                  _hover={{ bg: { base: 'yellow.200', _dark: 'yellow.800' } }}
                   onClick={() => {
                     setGround((current) => current.filter((item) => item !== value));
                     restart();

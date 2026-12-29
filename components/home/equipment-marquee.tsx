@@ -39,9 +39,8 @@ function Row({ images, direction }: { images: { id: string; url: string }[]; dir
 export function EquipmentMarquee({ equipment }: { equipment: Equipment[] }) {
   const images = equipment.filter((item) => item.image).map((item) => ({ id: item._id, url: item.image! }));
   if (images.length === 0) return null;
-  // With a single image both rows show it
-  const rows =
-    images.length > 1 ? [images.filter((_, i) => i % 2 === 0), images.filter((_, i) => i % 2 === 1)] : [images, images];
+  // The second row runs in reverse order, so the two rows never show the same image side by side
+  const rows = [images, [...images].reverse()];
   return (
     <Flex direction="column" gap={{ base: 3, md: 4 }} mt="8" aria-hidden>
       <Row images={rows[0]} direction="left" />
