@@ -140,7 +140,7 @@ function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarPro
   );
 }
 
-type SettingOption = { value: string; label: string; icon: React.ReactNode };
+type SettingOption = { value: string; label: string; icon?: React.ReactNode };
 
 // Shows the chosen option's icon next to its label in the closed dropdown
 function SettingValue() {
@@ -150,7 +150,7 @@ function SettingValue() {
     <Select.ValueText>
       {item && (
         <HStack gap="2">
-          <Icon color="fg.muted">{item.icon}</Icon>
+          {item.icon && <Icon color="fg.muted">{item.icon}</Icon>}
           {item.label}
         </HStack>
       )}
@@ -207,15 +207,6 @@ function SettingSelect({
   );
 }
 
-// Language code in a small box, used as the language's icon (flags stand for countries, not languages)
-function LanguageCode({ locale }: { locale: string }) {
-  return (
-    <Box as="span" fontSize="2xs" fontWeight="bold" lineHeight="1" borderWidth="1px" rounded="sm" px="1" py="0.5">
-      {locale.toUpperCase()}
-    </Box>
-  );
-}
-
 function SettingsMenu({
   settings,
   pathname,
@@ -240,10 +231,7 @@ function SettingsMenu({
     ],
     [lightLabel, darkLabel, systemLabel]
   );
-  const languageOptions = useMemo(
-    () => languages.map(({ locale, label }) => ({ value: locale, label, icon: <LanguageCode locale={locale} /> })),
-    [languages]
-  );
+  const languageOptions = useMemo(() => languages.map(({ locale, label }) => ({ value: locale, label })), [languages]);
 
   const pathFor = (locale: string) => {
     const rest = pathname.split('/').slice(2).join('/');
