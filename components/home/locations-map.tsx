@@ -14,7 +14,7 @@ import {
 } from '@chakra-ui/react';
 import { CmsImage as Image } from '@/components/ui/cms-image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { LuLink } from 'react-icons/lu';
 import { AutoMarquee } from '@/components/ui/auto-marquee';
 import { fill } from '@/lib/template';
@@ -98,6 +98,8 @@ function LegendItem({ color, label }: { color: string; label: string }) {
 
 export function LocationsMap({ locations, labels }: { locations: MapLocation[]; labels: MapLabels }) {
   const [selected, setSelected] = useState<MapLocation | null>(null);
+  // Next.js keeps the home page alive (hidden) after you leave it; close the dialog so it isn't still open when you come back
+  useLayoutEffect(() => () => setSelected(null), []);
   // The marker, line and name of a country light up together when any of them is hovered
   const [active, setActive] = useState<string | null>(null);
   const hover = (slug: string) => ({

@@ -42,20 +42,25 @@ const LOAD_DELAY_MS = 500;
 const columns = { base: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' };
 const gap = { base: '4.5', md: '6' };
 
-// Same layout as NewsGrid, shown while the articles load
+// Same layout as NewsGrid, shown while the articles load: a skeleton for the filter and a spinner over the grid
 export function NewsGridSkeleton() {
   return (
-    <LoadingSpinner>
-      <Box mb="6" h="3.9rem" />
-      <Grid templateColumns={columns} gap={gap}>
-        {Array.from({ length: INITIAL_COUNT }, (_, index) => (
-          <Box key={index}>
-            <Box aspectRatio="wide" />
-            <Box h="9.5rem" />
-          </Box>
-        ))}
-      </Grid>
-    </LoadingSpinner>
+    <>
+      <Box w={{ base: 'full', md: 'xs' }} mb="6">
+        <Skeleton h="4" w="24" mb="1.5" />
+        <Skeleton h="10" />
+      </Box>
+      <LoadingSpinner>
+        <Grid templateColumns={columns} gap={gap}>
+          {Array.from({ length: INITIAL_COUNT }, (_, index) => (
+            <Box key={index}>
+              <Box aspectRatio="wide" />
+              <Box h="9.5rem" />
+            </Box>
+          ))}
+        </Grid>
+      </LoadingSpinner>
+    </>
   );
 }
 

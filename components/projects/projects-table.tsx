@@ -26,7 +26,7 @@ import {
 } from '@chakra-ui/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useState } from 'react';
 import {
   LuArrowDown,
   LuArrowUp,
@@ -461,14 +461,27 @@ function SortableHeader({
 export function ProjectsTable({ rows, countries, grounds, lang, labels, download }: Props) {
   const searchParams = useSearchParams();
   const captionId = useId();
-  const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState<Filters>(() => {
-    // The map dialog links here with ?country=<code>
-    const requested = searchParams.get('country') ?? '';
-    return { ...NO_FILTERS, country: countries.some((option) => option.value === requested) ? requested : '' };
+  // The map dialog links here with ?country=<code>
+  const requestedCountry = searchParams.get('country') ?? '';
+  const filtersFromUrl = (): Filters => ({
+    ...NO_FILTERS,
+    country: countries.some((option) => option.value === requestedCountry) ? requestedCountry : '',
   });
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<Filters>(filtersFromUrl);
   const [sort, setSort] = useState<Sort>(null);
   const [page, setPage] = useState(1);
+  // The ?country the table was last set up from. Next.js keeps this page alive (hidden) after you leave it,
+  // so leaving clears it, and every visit starts fresh from its own URL.
+  const [urlCountry, setUrlCountry] = useState<string | null>(requestedCountry);
+  if (urlCountry !== requestedCountry) {
+    setUrlCountry(requestedCountry);
+    setFilters(filtersFromUrl());
+    setQuery('');
+    setSort(null);
+    setPage(1);
+  }
+  useLayoutEffect(() => () => setUrlCountry(null), []);
 
   const needle = query.trim().toLowerCase();
   const min = Number(filters.minLength) || 0;

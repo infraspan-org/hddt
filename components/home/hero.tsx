@@ -1,4 +1,5 @@
 import { Box, Button, Flex, Skeleton, SkeletonText, Stack, Text } from '@chakra-ui/react';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuMessagesSquare } from 'react-icons/lu';
 
@@ -90,10 +91,10 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
             size="2xl"
             order={{ base: '1', sm: '2' }}
           >
-            <a href={`/${lang}/contact-us`}>
+            <Link href={`/${lang}/contact-us`}>
               <LuMessagesSquare />
               {t(siteText, 'hero_primary_button', lang)}
-            </a>
+            </Link>
           </Button>
         </Flex>
       </Flex>
