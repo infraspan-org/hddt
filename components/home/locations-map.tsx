@@ -14,7 +14,8 @@ import {
 } from '@chakra-ui/react';
 import { CmsImage as Image } from '@/components/ui/cms-image';
 import Link from 'next/link';
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { LuLink } from 'react-icons/lu';
 import { AutoMarquee } from '@/components/ui/auto-marquee';
 import { fill } from '@/lib/template';
@@ -76,10 +77,10 @@ function Layer({
   );
 }
 
-function DialogLink({ href, children }: { href: string; children: React.ReactNode }) {
+function DialogLink({ href, onClick, children }: { href: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <ChakraLink asChild fontWeight="bold" color="secondary.fg" alignSelf="flex-start">
-      <Link href={href}>
+      <Link href={href} onClick={onClick}>
         <LuLink />
         {children}
       </Link>
@@ -98,8 +99,19 @@ function LegendItem({ color, label }: { color: string; label: string }) {
 
 export function LocationsMap({ locations, labels }: { locations: MapLocation[]; labels: MapLabels }) {
   const [selected, setSelected] = useState<MapLocation | null>(null);
-  // Next.js keeps the home page alive (hidden) after you leave it; close the dialog so it isn't still open when you come back
-  useLayoutEffect(() => () => setSelected(null), []);
+  // Leaving the page closes the dialog first, while the page is still on screen. Next.js keeps the home page alive
+  // (hidden) after you leave it; closing it only once hidden would leave the page scroll-locked when you come back.
+  const close = () => setSelected(null);
+  useEffect(() => {
+    // Committed straight away, before the router hides the page. Capture runs ahead of the router's own listener.
+    // Back/forward: the Navigation API's navigate event fires before the router hides the page; popstate is too late
+    const onNavigate = (event: Event) => {
+      if ((event as Event & { navigationType?: string }).navigationType === 'traverse') flushSync(close);
+    };
+    const nav = (window as unknown as { navigation?: EventTarget }).navigation;
+    nav?.addEventListener('navigate', onNavigate);
+    return () => nav?.removeEventListener('navigate', onNavigate);
+  }, []);
   // The marker, line and name of a country light up together when any of them is hovered
   const [active, setActive] = useState<string | null>(null);
   const hover = (slug: string) => ({
@@ -272,7 +284,9 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                         <Flex direction="column" gap="3">
                           {selected.page.summary && <Text color="fg.muted">{selected.page.summary}</Text>}
                           <Box mt="3">
-                            <DialogLink href={selected.page.href}>{withCountry(labels.visit)}</DialogLink>
+                            <DialogLink href={selected.page.href} onClick={close}>
+                              {withCountry(labels.visit)}
+                            </DialogLink>
                           </Box>
                         </Flex>
                       )}
@@ -297,9 +311,13 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                             </Text>
                           )}
                           <Stack mt="5" gap="5">
-                            <DialogLink href={selected.project.href}>{withCountry(labels.projectLink)}</DialogLink>
+                            <DialogLink href={selected.project.href} onClick={close}>
+                              {withCountry(labels.projectLink)}
+                            </DialogLink>
                             {selected.project.allHref && (
-                              <DialogLink href={selected.project.allHref}>{withCountry(labels.allProjects)}</DialogLink>
+                              <DialogLink href={selected.project.allHref} onClick={close}>
+                                {withCountry(labels.allProjects)}
+                              </DialogLink>
                             )}
                           </Stack>
                         </Flex>
