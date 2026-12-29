@@ -10,6 +10,12 @@ import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { LocationsMap, type MapLocation } from './locations-map';
 import { LocationsSkeleton } from './section-skeletons';
 
+// The flag emoji of an ISO 3166-1 alpha-2 code, e.g. "TH" gives 🇹🇭
+const flagEmoji = (code: string | null) =>
+  code && /^[A-Z]{2}$/.test(code)
+    ? String.fromCodePoint(...Array.from(code, (letter) => 0x1f1a5 + letter.charCodeAt(0)))
+    : null;
+
 function toMapLocations(lang: string, countries: Country[], projects: Project[]): MapLocation[] {
   const markerOnlyCodes = new Set(countries.filter((c) => !c.hasPage && c.code).map((c) => c.code));
   return countries.flatMap((country): MapLocation[] => {
@@ -30,9 +36,8 @@ function toMapLocations(lang: string, countries: Country[], projects: Project[])
         name: localize(country.name, lang, country.slug),
         x: country.mapX,
         y: country.mapY,
-        labelDx: country.labelDx ?? 0,
-        labelDy: country.labelDy ?? (country.labelAbove ? -6 : 6),
         image: country.image,
+        emoji: country.emoji || flagEmoji(country.code),
         page,
         project: project && {
           title: localize(project.title, lang),
@@ -74,6 +79,8 @@ function LocationsContent({
           legendOperations: t(siteText, 'home_locations_legend_operations', lang),
           legendProjects: t(siteText, 'home_locations_legend_projects', lang),
           close: t(siteText, 'home_locations_close', lang),
+          previous: t(siteText, 'common_previous', lang),
+          next: t(siteText, 'common_next', lang),
         }}
       />
     </Section>

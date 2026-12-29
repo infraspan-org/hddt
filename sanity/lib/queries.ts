@@ -198,16 +198,14 @@ export type Country = {
   hasPage: boolean;
   mapX: number | null;
   mapY: number | null;
-  labelAbove: boolean | null;
-  labelDx: number | null;
-  labelDy: number | null;
   image: string | null;
+  emoji: string | null;
   summary: Localized;
   content: LocalizedBlocks;
 };
 
-const countryFields = `_id, "slug": coalesce(slug.current, _id), name, code, "hasPage": has_page != false, "mapX": map_x, "mapY": map_y, "labelAbove": map_label_above, "labelDx": map_label_dx, "labelDy": map_label_dy,
-  "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, ""), summary, "content": ${localizedBlocks('content')}`;
+const countryFields = `_id, "slug": coalesce(slug.current, _id), name, code, "hasPage": has_page != false, "mapX": map_x, "mapY": map_y,
+  "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, ""), emoji, summary, "content": ${localizedBlocks('content')}`;
 
 // Every country with a marker on the map, including those without a location page
 export const getMapCountries = () =>

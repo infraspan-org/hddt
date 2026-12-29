@@ -25,12 +25,12 @@ function FooterContent({
     <Box as="footer" role="contentinfo" bg={pageBackground} color={{ base: 'gray.400', _dark: 'gray.500' }}>
       <Container maxW="none" px="0" pb={6}>
         <Box
-          mx={{ base: 5, sm: 9, md: 14 }}
-          pt={{ base: 10, md: 14 }}
+          mx={{ base: 5, md: 9, lg: 14 }}
+          pt={{ base: 10, lg: 14 }}
           borderTopWidth="1px"
           borderTopColor={{ base: 'gray.300', _dark: 'gray.600' }}
         >
-          <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" gap={{ base: 6, md: 10 }}>
+          <Stack direction={{ base: 'column', lg: 'row' }} justify="space-between" gap={{ base: 6, lg: 10 }}>
             <Box>
               <ChakraLink
                 asChild
@@ -47,9 +47,9 @@ function FooterContent({
             <Stack
               as="nav"
               aria-label={t(siteText, 'footer_nav_label', lang)}
-              direction={{ base: 'column', sm: 'row' }}
-              gap={{ base: 6, md: 10 }}
-              w={{ base: 'full', md: 'auto' }}
+              direction={{ base: 'column', md: 'row' }}
+              gap={{ base: 6, lg: 10 }}
+              w={{ base: 'full', lg: 'auto' }}
             >
               <LinkColumn
                 heading={t(siteText, 'footer_explore_heading', lang)}
@@ -74,16 +74,16 @@ function FooterContent({
             </Stack>
           </Stack>
           <Stack
-            direction={{ base: 'column', md: 'row' }}
+            direction={{ base: 'column', lg: 'row' }}
             justify="space-between"
-            align={{ md: 'center' }}
+            align={{ lg: 'center' }}
             mt={10}
             gap={5}
           >
-            <Box w={{ base: 'max-content', md: 'auto' }} order={{ md: 2 }}>
+            <Box w={{ base: 'max-content', lg: 'auto' }} order={{ lg: 2 }}>
               <LanguageSelect lang={lang} label={t(siteText, 'nav_settings_language', lang)} />
             </Box>
-            <Text as="small" display="block" fontSize="xs" pt={{ md: 3.5 }}>
+            <Text as="small" display="block" fontSize="xs" pt={{ lg: 3.5 }}>
               © {year ? `${year} ` : ''}
               {t(siteText, 'footer_company_name', lang)}
             </Text>
@@ -116,7 +116,7 @@ function SocialLinks({ siteText }: { siteText?: SiteText }) {
 
 function LinkColumn({ heading, links }: { heading: string; links: { key: string; href: string; label: string }[] }) {
   return (
-    <Stack gap={3} flex={{ sm: 1, md: 'none' }} minW={{ md: '40' }}>
+    <Stack gap={3} flex={{ md: 1, lg: 'none' }} minW={{ lg: '40' }}>
       <Text fontWeight="semibold" fontSize="md">
         {heading}
       </Text>
@@ -136,12 +136,12 @@ export function FooterSkeleton() {
     <Box as="footer" bg={pageBackground}>
       <Container maxW="none" px="0" pb={6}>
         <Box
-          mx={{ base: 5, sm: 9, md: 14 }}
-          pt={{ base: 10, md: 14 }}
+          mx={{ base: 5, md: 9, lg: 14 }}
+          pt={{ base: 10, lg: 14 }}
           borderTopWidth="1px"
           borderTopColor={{ base: 'gray.300', _dark: 'gray.600' }}
         >
-          <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" gap={{ base: 6, md: 10 }}>
+          <Stack direction={{ base: 'column', lg: 'row' }} justify="space-between" gap={{ base: 6, lg: 10 }}>
             <Stack gap="4">
               <Skeleton h="8" w="48" />
               <HStack gap="2">
@@ -150,9 +150,9 @@ export function FooterSkeleton() {
                 ))}
               </HStack>
             </Stack>
-            <Stack direction={{ base: 'column', sm: 'row' }} gap={{ base: 6, md: 10 }} w={{ base: 'full', md: 'auto' }}>
+            <Stack direction={{ base: 'column', md: 'row' }} gap={{ base: 6, lg: 10 }} w={{ base: 'full', lg: 'auto' }}>
               {[4, 4, 1].map((rows, i) => (
-                <Stack key={i} gap={3} flex={{ sm: 1, md: 'none' }} minW={{ md: '40' }}>
+                <Stack key={i} gap={3} flex={{ md: 1, lg: 'none' }} minW={{ lg: '40' }}>
                   <Skeleton h="5" w="24" />
                   {Array.from({ length: rows }, (_, j) => (
                     <Skeleton key={j} h="4" w="32" />

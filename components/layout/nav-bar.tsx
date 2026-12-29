@@ -100,7 +100,7 @@ function ThemeMenu({
   const active = (mounted && options.find((option) => option.value === theme)) || options[2];
 
   return (
-    <Menu.Root onSelect={({ value }) => setTheme(value)}>
+    <Menu.Root>
       <Menu.Trigger asChild>
         <IconButton variant="ghost" colorPalette="secondary" borderRadius="full" aria-label={settings.label}>
           {active.icon}
@@ -108,13 +108,15 @@ function ThemeMenu({
       </Menu.Trigger>
       <Portal>
         <Menu.Positioner>
-          <Menu.Content>
-            {options.map(({ value, label, icon }) => (
-              <Menu.Item key={value} value={value}>
-                {icon}
-                {label}
-              </Menu.Item>
-            ))}
+          <Menu.Content minW="10rem">
+            <Menu.RadioItemGroup value={active.value} onValueChange={(e) => setTheme(e.value)}>
+              {options.map(({ value, label }) => (
+                <Menu.RadioItem key={value} value={value}>
+                  {label}
+                  <Menu.ItemIndicator />
+                </Menu.RadioItem>
+              ))}
+            </Menu.RadioItemGroup>
           </Menu.Content>
         </Menu.Positioner>
       </Portal>

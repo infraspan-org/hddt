@@ -1,6 +1,6 @@
 'use client';
 
-import { Flex, IconButton, Skeleton } from '@chakra-ui/react';
+import { Box, Flex, IconButton, Skeleton } from '@chakra-ui/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 import { carouselItemProps } from './card-carousel-item';
@@ -25,22 +25,39 @@ export function CardCarousel({
   labels,
   arrowsMobileOnly = false,
   hideArrowsFrom,
+  onActiveIndexChange,
+  autoplay,
 }: {
   children: React.ReactNode;
   labels: { previous: string; next: string };
   arrowsMobileOnly?: boolean;
   // Hides the arrows from this breakpoint up, e.g. 'lg' when all three cards fit on screen
   hideArrowsFrom?: 'md' | 'lg';
+  // Called with the index of the card at the start of the row whenever it changes
+  onActiveIndexChange?: (index: number) => void;
+  // Moves to the next card every this many milliseconds, looping back at the end.
+  // Pauses while hovered, focused, touched or off screen, and never runs with reduced motion.
+  autoplay?: number;
 }) {
   const track = useRef<HTMLDivElement>(null);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(false);
+  // Arrows loop round, so they only disable when every card already fits
+  const [canScroll, setCanScroll] = useState(false);
+
+  const onIndex = useRef(onActiveIndexChange);
+  useEffect(() => {
+    onIndex.current = onActiveIndexChange;
+  });
 
   const update = useCallback(() => {
     const el = track.current;
     if (!el) return;
-    setCanPrev(el.scrollLeft > 1);
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    setCanScroll(el.scrollWidth > el.clientWidth + 1);
+
+    if (onIndex.current) {
+      const items = Array.from(el.children) as HTMLElement[];
+      const distances = items.map((item) => Math.abs(item.offsetLeft - el.scrollLeft));
+      onIndex.current(distances.indexOf(Math.min(...distances)));
+    }
   }, []);
 
   useEffect(() => {
@@ -56,11 +73,18 @@ export function CardCarousel({
     const el = track.current;
     if (!el) return;
     const items = Array.from(el.children) as HTMLElement[];
-    const target =
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+    const atStart = el.scrollLeft <= 1;
+    // Past either end, wrap round to the other
+    const left =
       direction === 1
-        ? items.find((item) => item.offsetLeft > el.scrollLeft + 1)
-        : [...items].reverse().find((item) => item.offsetLeft < el.scrollLeft - 1);
-    el.scrollTo({ left: target?.offsetLeft ?? 0, behavior: 'smooth' });
+        ? atEnd
+          ? 0
+          : items.find((item) => item.offsetLeft > el.scrollLeft + 1)?.offsetLeft
+        : atStart
+          ? el.scrollWidth
+          : [...items].reverse().find((item) => item.offsetLeft < el.scrollLeft - 1)?.offsetLeft;
+    el.scrollTo({ left: left ?? 0, behavior: 'smooth' });
   }, []);
 
   const frame = useRef(0);
@@ -71,8 +95,38 @@ export function CardCarousel({
   }, [update]);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = track.current;
+    const container = root.current;
+    if (!autoplay || !el || !container) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let hovered = false;
+    let touched = false;
+    let visible = false;
+    const tick = () => {
+      if (hovered || touched || !visible || document.hidden || container.contains(document.activeElement)) return;
+      move(1);
+    };
+    const timer = setInterval(tick, autoplay);
+    const observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.5 });
+    observer.observe(el);
+    const listeners: [string, () => void][] = [
+      ['pointerenter', () => (hovered = true)],
+      ['pointerleave', () => (hovered = false)],
+      ['touchstart', () => (touched = true)],
+    ];
+    listeners.forEach(([type, fn]) => container.addEventListener(type, fn, { passive: true }));
+    return () => {
+      clearInterval(timer);
+      observer.disconnect();
+      listeners.forEach(([type, fn]) => container.removeEventListener(type, fn));
+    };
+  }, [autoplay, move]);
+
   return (
-    <>
+    <Box ref={root} minW="0">
       <Flex
         ref={track}
         onScroll={onScroll}
@@ -101,13 +155,13 @@ export function CardCarousel({
               : 'flex'
         }
       >
-        <IconButton aria-label={labels.previous} rounded="full" disabled={!canPrev} onClick={() => move(-1)}>
+        <IconButton aria-label={labels.previous} rounded="full" disabled={!canScroll} onClick={() => move(-1)}>
           <LuArrowLeft />
         </IconButton>
-        <IconButton aria-label={labels.next} rounded="full" disabled={!canNext} onClick={() => move(1)}>
+        <IconButton aria-label={labels.next} rounded="full" disabled={!canScroll} onClick={() => move(1)}>
           <LuArrowRight />
         </IconButton>
       </Flex>
-    </>
+    </Box>
   );
 }

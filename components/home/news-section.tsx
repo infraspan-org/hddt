@@ -45,6 +45,7 @@ function NewsSectionContent({ lang, siteText, items }: { lang: string; siteText:
       {items.length === 0 && <ListEmptyState icon={<LuNewspaper />} title={t(siteText, 'news_empty', lang)} />}
       {items.length > 0 && (
         <CardCarousel
+          autoplay={5000}
           labels={{
             previous: t(siteText, 'common_previous', lang),
             next: t(siteText, 'common_next', lang),

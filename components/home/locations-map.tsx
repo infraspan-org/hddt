@@ -1,37 +1,42 @@
 'use client';
 
 import {
+  Avatar,
   Box,
-  type BoxProps,
+  Button,
   Card,
-  CloseButton,
-  Dialog,
+  Drawer,
   Flex,
+  HStack,
+  IconButton,
   Link as ChakraLink,
   Portal,
-  Text,
   Stack,
+  Text,
+  Tooltip,
+  useBreakpointValue,
 } from '@chakra-ui/react';
-import { CmsImage as Image } from '@/components/ui/cms-image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
-import { LuLink } from 'react-icons/lu';
-import { AutoMarquee } from '@/components/ui/auto-marquee';
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { LuArrowLeft, LuArrowRight, LuLink } from 'react-icons/lu';
+import { CardCarousel } from '@/components/ui/card-carousel';
+import { splitImageUrl } from '@/lib/image';
 import { fill } from '@/lib/template';
 
 // Marker positions are percentages of the 900 x 374 /world-map.svg
 const MAP = { width: 900, height: 374 };
+
+// Opened in the drawer when the page loads on desktop
+const DEFAULT_SLUG = 'thailand';
 
 export type MapLocation = {
   slug: string;
   name: string;
   x: number;
   y: number;
-  // Where the name sits, as % of the map width / height away from the marker
-  labelDx: number;
-  labelDy: number;
   image: string | null;
+  // Shown in place of the image when there is none
+  emoji: string | null;
   // Present when HDDT operates in the country
   page?: { href: string; summary: string | null };
   project?: { title: string; summary: string | null; href: string; allHref: string | null };
@@ -46,47 +51,128 @@ export type MapLabels = {
   legendOperations: string;
   legendProjects: string;
   close: string;
+  previous: string;
+  next: string;
 };
 
-// Concentric circles of a map marker, centred on the marker's position
-function Layer({
-  size,
-  bg,
-  grow,
-  active,
-}: {
-  size: BoxProps['boxSize'];
-  bg: string;
-  grow?: boolean;
-  active?: boolean;
-}) {
+const cardId = (slug: string) => `location-card-${slug}`;
+
+// The circle around a hovered marker
+function Halo({ size, bg, active }: { size: { base: number; md: number }; bg: string; active: boolean }) {
   return (
     <Box
       position="absolute"
       top="50%"
       left="50%"
-      transform={grow && active ? 'translate(-50%, -50%) scale(1.25)' : 'translate(-50%, -50%)'}
       boxSize={size}
       rounded="full"
       bg={bg}
-      transition="transform 0.2s"
-      {...(grow
-        ? { _groupFocusVisible: { transform: 'translate(-50%, -50%) scale(1.25)' } }
-        : { _groupFocusVisible: { outline: 'md', outlineColor: 'focus', outlineOffset: '1' } })}
+      opacity={active ? 1 : 0}
+      transform={`translate(-50%, -50%) scale(${active ? 1 : 0.4})`}
+      transition="transform 0.15s ease-out, opacity 0.15s ease-out"
+      _groupFocusVisible={{ opacity: 1, transform: 'translate(-50%, -50%) scale(1)' }}
     />
   );
 }
 
-function DialogLink({ href, onClick, children }: { href: string; onClick: () => void; children: React.ReactNode }) {
+// A ring that pulses out from the open marker to the outer halo's size
+function Pulse({ bg }: { bg: string }) {
   return (
-    <ChakraLink asChild fontWeight="bold" color="secondary.fg" alignSelf="flex-start">
-      <Link href={href} onClick={onClick}>
-        <LuLink />
-        {children}
-      </Link>
-    </ChakraLink>
+    <Box
+      position="absolute"
+      top="50%"
+      left="50%"
+      // Half the final size, since `ping` scales up 2x
+      boxSize={{ base: 5, md: 10 }}
+      transform="translate(-50%, -50%)"
+      pointerEvents="none"
+    >
+      <Box
+        boxSize="full"
+        rounded="full"
+        bg={bg}
+        animation="ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite"
+        _motionReduce={{ animation: 'none', transform: 'scale(2)', opacity: 0.6 }}
+      />
+    </Box>
   );
 }
+
+// Memoised so hovering or swiping only re-renders the markers that change
+const Marker = memo(function Marker({
+  location,
+  active,
+  open,
+  tooltip,
+  onSelect,
+  onHover,
+}: {
+  location: MapLocation;
+  // Hovered or open; open markers pulse, hovered ones show a halo
+  active: boolean;
+  open: boolean;
+  tooltip: boolean;
+  onSelect: (location: MapLocation) => void;
+  onHover: (slug: string | null) => void;
+}) {
+  // Faded until active, then solid
+  const [dot, solid] = location.page ? ['brand.solid/70', 'brand.fg'] : ['gray.500/70', 'gray.500'];
+  const halo = location.page ? 'brand.fg' : 'gray.500';
+  return (
+    <Tooltip.Root
+      openDelay={0}
+      closeDelay={0}
+      closeOnClick={false}
+      disabled={!tooltip}
+      positioning={{ placement: 'top', gutter: 12 }}
+    >
+      <Tooltip.Trigger asChild>
+        <Box
+          asChild
+          className="group"
+          position="absolute"
+          left={`${location.x}%`}
+          top={`${location.y}%`}
+          boxSize="0"
+          cursor="pointer"
+          zIndex={active ? 1 : undefined}
+          _focusVisible={{ outline: 'none', zIndex: 1 }}
+          onClick={() => onSelect(location)}
+          // Touch has no hover; phones light up the marker of the card in view instead
+          onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(location.slug)}
+          onPointerLeave={(e) => e.pointerType === 'mouse' && onHover(null)}
+        >
+          <button type="button" aria-label={location.name}>
+            {open ? <Pulse bg={`${halo}/40`} /> : <Halo size={{ base: 6, md: 12 }} bg={`${halo}/25`} active={active} />}
+            <Box
+              position="absolute"
+              top="50%"
+              left="50%"
+              transform={`translate(-50%, -50%) scale(${active ? 1.3 : 1})`}
+              boxSize={{ base: 1.5, md: 2.5 }}
+              rounded="full"
+              bg={active ? solid : dot}
+              transition="transform 0.15s ease-out, background 0.15s ease-out"
+              _groupFocusVisible={{ bg: solid, transform: 'translate(-50%, -50%) scale(1.3)' }}
+            />
+            {/* Bigger target than the dot */}
+            <Box position="absolute" top="50%" left="50%" transform="translate(-50%, -50%)" boxSize="6" />
+          </button>
+        </Box>
+      </Tooltip.Trigger>
+      <Portal>
+        <Tooltip.Positioner>
+          <Tooltip.Content>
+            <Tooltip.Arrow>
+              <Tooltip.ArrowTip />
+            </Tooltip.Arrow>
+            {location.name}
+          </Tooltip.Content>
+        </Tooltip.Positioner>
+      </Portal>
+    </Tooltip.Root>
+  );
+});
 
 function LegendItem({ color, label }: { color: string; label: string }) {
   return (
@@ -97,242 +183,252 @@ function LegendItem({ color, label }: { color: string; label: string }) {
   );
 }
 
-export function LocationsMap({ locations, labels }: { locations: MapLocation[]; labels: MapLabels }) {
-  const [selected, setSelected] = useState<MapLocation | null>(null);
-  // Leaving the page closes the dialog first, while the page is still on screen. Next.js keeps the home page alive
-  // (hidden) after you leave it; closing it only once hidden would leave the page scroll-locked when you come back.
-  const close = () => setSelected(null);
-  useEffect(() => {
-    // Committed straight away, before the router hides the page. Capture runs ahead of the router's own listener.
-    // Back/forward: the Navigation API's navigate event fires before the router hides the page; popstate is too late
-    const onNavigate = (event: Event) => {
-      if ((event as Event & { navigationType?: string }).navigationType === 'traverse') flushSync(close);
-    };
-    const nav = (window as unknown as { navigation?: EventTarget }).navigation;
-    nav?.addEventListener('navigate', onNavigate);
-    return () => nav?.removeEventListener('navigate', onNavigate);
-  }, []);
-  // The marker, line and name of a country light up together when any of them is hovered
-  const [active, setActive] = useState<string | null>(null);
-  const hover = (slug: string) => ({
-    onPointerEnter: () => setActive(slug),
-    onPointerLeave: () => setActive(null),
-  });
+function CountryAvatar({ location }: { location: MapLocation }) {
+  return (
+    <Avatar.Root size="xl" flexShrink={0} bg={location.image ? undefined : 'transparent'}>
+      {/* Small enough for the corners of the flag to stay inside the circle */}
+      <Avatar.Fallback {...(location.emoji && { fontSize: '2.25rem', lineHeight: '1' })}>
+        {location.emoji}
+      </Avatar.Fallback>
+      {location.image && (
+        <Avatar.Image src={`${splitImageUrl(location.image).url}?w=96&h=96&fit=crop&auto=format`} alt="" />
+      )}
+    </Avatar.Root>
+  );
+}
+
+function DetailsLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <ChakraLink asChild fontWeight="bold" color="secondary.fg" alignSelf="flex-start">
+      <Link href={href}>
+        <LuLink />
+        {children}
+      </Link>
+    </ChakraLink>
+  );
+}
+
+// What a country's card (phones) and drawer (desktop) show below the title
+function LocationDetails({ location, labels }: { location: MapLocation; labels: MapLabels }) {
   // Texts can contain {country}
-  const withCountry = (text: string) => fill(text, { country: selected?.name ?? '' });
+  const withCountry = (text: string) => fill(text, { country: location.name });
+  return (
+    <Flex direction="column" gap="6">
+      {location.page && (
+        <Flex direction="column" gap="3">
+          {location.page.summary && <Text color="fg.muted">{location.page.summary}</Text>}
+          <Box mt="3">
+            <DetailsLink href={location.page.href}>{withCountry(labels.visit)}</DetailsLink>
+          </Box>
+        </Flex>
+      )}
+      {location.project && (
+        <Flex direction="column" gap="2">
+          <Text
+            fontSize="xs"
+            fontWeight="bold"
+            textTransform="uppercase"
+            color="fg.muted"
+            fontFamily="heading"
+            letterSpacing="-.045em"
+          >
+            {withCountry(labels.project)}
+          </Text>
+          <Text fontSize="xl" color="fg" fontWeight="bold">
+            {location.project.title}
+          </Text>
+          {location.project.summary && (
+            <Text color="fg.muted" lineClamp="3">
+              {location.project.summary}
+            </Text>
+          )}
+          <Stack mt="5" gap="5">
+            <DetailsLink href={location.project.href}>{withCountry(labels.projectLink)}</DetailsLink>
+            {location.project.allHref && (
+              <DetailsLink href={location.project.allHref}>{withCountry(labels.allProjects)}</DetailsLink>
+            )}
+          </Stack>
+        </Flex>
+      )}
+    </Flex>
+  );
+}
+
+// Desktop: hovering a marker names it, clicking it opens its details in a drawer over the map.
+// Phones: a carousel of country cards below the map; the card in view lights up its marker.
+export function LocationsMap({ locations, labels }: { locations: MapLocation[]; labels: MapLabels }) {
+  const isDesktop = useBreakpointValue({ base: false, lg: true }) ?? false;
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [selected, setSelected] = useState(
+    () => (locations.find((location) => location.slug === DEFAULT_SLUG) ?? locations[0])?.slug ?? null
+  );
+  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [cardIndex, setCardIndex] = useState(0);
+  // The drawer opened on page load mustn't take the focus; one opened from a marker should
+  const focusDrawer = useRef(false);
+
+  const selectedLocation = locations.find((location) => location.slug === selected);
+  const isOpen = (slug: string) => (isDesktop ? drawerOpen && slug === selected : slug === locations[cardIndex]?.slug);
+  const isActive = (slug: string) => isOpen(slug) || (isDesktop && slug === hovered);
+
+  const select = useCallback(
+    (location: MapLocation) => {
+      if (isDesktop) {
+        focusDrawer.current = true;
+        setSelected(location.slug);
+        setDrawerOpen(true);
+      } else {
+        document
+          .getElementById(cardId(location.slug))
+          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+      }
+    },
+    [isDesktop]
+  );
+
+  // Desktop drawer arrows: the previous or next country, wrapping around at the ends
+  const step = (direction: 1 | -1) => {
+    const index = locations.findIndex((location) => location.slug === selected);
+    setSelected(locations[(index + direction + locations.length) % locations.length].slug);
+  };
+
+  // Built once, so a new active card doesn't re-render every card
+  const cards = useMemo(
+    () =>
+      locations.map((location) => (
+        <Card.Root
+          key={location.slug}
+          id={cardId(location.slug)}
+          variant="outline"
+          flex="0 0 auto"
+          w="full"
+          minW="0"
+          scrollSnapAlign="start"
+        >
+          <Card.Body gap="5">
+            <Flex align="center" justify="space-between" gap="4">
+              <Card.Title asChild fontSize="2xl" fontWeight="bold" mt="2">
+                <h3>{location.name}</h3>
+              </Card.Title>
+              <CountryAvatar location={location} />
+            </Flex>
+            <LocationDetails location={location} labels={labels} />
+          </Card.Body>
+        </Card.Root>
+      )),
+    [locations, labels]
+  );
 
   return (
     <>
-      <Flex gap={{ base: 3, md: 6 }} wrap="wrap" fontSize="sm" color="fg.muted">
-        <LegendItem color="brand.fg" label={labels.legendOperations} />
-        <LegendItem color="gray.500" label={labels.legendProjects} />
-      </Flex>
-      <Box
-        role="group"
-        aria-label={labels.map}
-        position="relative"
-        w="full"
-        style={{ aspectRatio: `${MAP.width} / ${MAP.height}` }}
-      >
+      <Flex direction="column" gap="4" mt={{ base: 3, md: 6 }} position="relative" overflow="hidden">
+        <Flex
+          display={{ base: 'none', lg: 'flex' }}
+          justify="flex-end"
+          gap="6"
+          wrap="wrap"
+          fontSize="sm"
+          color="fg.muted"
+        >
+          <LegendItem color="brand.fg" label={labels.legendOperations} />
+          <LegendItem color="gray.500" label={labels.legendProjects} />
+        </Flex>
         <Box
-          position="absolute"
-          inset="0"
-          bg={{ base: 'brand.solid/20', _dark: 'white/8' }}
-          css={{
-            maskImage: 'url(/world-map.svg)',
-            maskSize: '100% 100%',
-            maskRepeat: 'no-repeat',
-          }}
-        />
-        <Box asChild position="absolute" inset="0" boxSize="full" pointerEvents="none" color="fg.muted">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-            {locations.map((location) => {
-              const { slug, x, y, labelDx, labelDy } = location;
-              return Math.abs(labelDx) > 3 || Math.abs(labelDy) > 8 ? (
-                <g key={slug} onClick={() => setSelected(location)} {...hover(slug)}>
-                  <line
-                    x1={x}
-                    y1={y}
-                    x2={x + labelDx}
-                    y2={y + labelDy}
-                    stroke={active === slug ? 'var(--chakra-colors-accent-fg)' : 'currentColor'}
-                    strokeWidth={active === slug ? 1.5 : 1}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                  <line
-                    x1={x}
-                    y1={y}
-                    x2={x + labelDx}
-                    y2={y + labelDy}
-                    stroke="transparent"
-                    strokeWidth="12"
-                    vectorEffect="non-scaling-stroke"
-                    style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
-                  />
-                </g>
-              ) : null;
-            })}
-          </svg>
+          role="group"
+          aria-label={labels.map}
+          position="relative"
+          w="full"
+          style={{ aspectRatio: `${MAP.width} / ${MAP.height}` }}
+        >
+          <Box
+            position="absolute"
+            inset="0"
+            bg={{ base: 'brand.solid/20', _dark: 'white/8' }}
+            css={{
+              maskImage: 'url(/world-map.svg)',
+              maskSize: '100% 100%',
+              maskRepeat: 'no-repeat',
+            }}
+          />
+          {locations.map((location) => (
+            <Marker
+              key={location.slug}
+              location={location}
+              active={isActive(location.slug)}
+              open={isOpen(location.slug)}
+              tooltip={isDesktop}
+              onSelect={select}
+              onHover={setHovered}
+            />
+          ))}
         </Box>
-        {locations.map((location) => {
-          const { slug, name, x, y, page } = location;
-          const operating = page !== undefined;
-          return (
-            <Box
-              asChild
-              key={slug}
-              className="group"
-              onClick={() => setSelected(location)}
-              position="absolute"
-              left={`${x}%`}
-              top={`${y}%`}
-              boxSize="0"
-              cursor="pointer"
-              _focusVisible={{ outline: 'none' }}
-              zIndex={active === slug ? 1 : undefined}
-              _focusWithin={{ zIndex: 1 }}
-              {...hover(slug)}
-            >
-              <button type="button" aria-haspopup="dialog" aria-label={name}>
-                <Layer
-                  size={{ base: 5, md: 11 }}
-                  bg={operating ? 'brand.fg/15' : 'gray.500/20'}
-                  grow
-                  active={active === slug}
-                />
-                {operating && <Layer size={{ base: 3.5, md: 7 }} bg="brand.fg/25" grow active={active === slug} />}
-                <Layer size={{ base: 1.5, md: 2.5 }} bg={operating ? 'brand.fg' : 'gray.500'} />
-              </button>
-            </Box>
-          );
-        })}
-        {/* Names sit apart from the markers, joined by a line */}
-        {locations.map((location) => {
-          const { slug, name, x, y, labelDx, labelDy } = location;
-          // Names well above or below their marker are centred on the end of the line, the rest sit beside it
-          const side = Math.abs(labelDx) > 3 && Math.abs(labelDy) <= 15;
-          return (
-            <Box
-              key={slug}
-              aria-hidden
-              onClick={() => setSelected(location)}
-              {...hover(slug)}
-              position="absolute"
-              left={`${x + labelDx}%`}
-              top={`${y + labelDy}%`}
-              display="block"
-              transform={`translate(${side ? (labelDx > 0 ? '0.25rem' : 'calc(-100% - 0.25rem)') : '-50%'}, ${
-                side ? '-50%' : labelDy > 0 ? '0' : '-100%'
-              })`}
-              fontSize={{ base: '2xs', md: 'sm' }}
-              fontWeight="bold"
-              color={active === slug ? 'accent.fg' : undefined}
-              transition="color 0.2s"
-              whiteSpace="nowrap"
-              cursor="pointer"
-              textShadow="0 0 3px {colors.bg}, 0 0 3px {colors.bg}, 0 0 3px {colors.bg}"
-            >
-              {name}
-            </Box>
-          );
-        })}
-      </Box>
-      <AutoMarquee label={labels.map}>
-        {locations.map((location) => (
-          <Card.Root
-            asChild
-            key={location.slug}
-            variant="subtle"
-            cursor="pointer"
-            textAlign="start"
-            flexShrink={0}
-            w={{ base: '64', md: '72' }}
+        {/* Rendered in place so it slides out over the map rather than the whole screen */}
+        <Drawer.Root
+          open={isDesktop && drawerOpen && selectedLocation !== undefined}
+          onOpenChange={(e) => setDrawerOpen(e.open)}
+          placement="start"
+          modal={false}
+          closeOnInteractOutside={false}
+          initialFocusEl={() => (focusDrawer.current ? null : false)}
+        >
+          <Drawer.Positioner
+            position="absolute"
+            inset="0"
+            w="full"
+            h="full"
+            zIndex="1"
+            pointerEvents="none"
+            display={{ base: 'none', lg: 'flex' }}
           >
-            <button type="button" aria-haspopup="dialog" onClick={() => setSelected(location)}>
-              <Flex align="center" gap="4" p="4" w="full">
-                <Box position="relative" boxSize="16" flexShrink={0} rounded="md" overflow="hidden">
-                  {location.image && (
-                    <Image src={location.image} alt="" fill sizes="64px" style={{ objectFit: 'contain' }} />
-                  )}
-                </Box>
-                <Card.Title fontSize={{ base: 'lg', xl: 'xl' }} fontWeight="bold">
-                  {location.name}
-                </Card.Title>
-              </Flex>
-            </button>
-          </Card.Root>
-        ))}
-      </AutoMarquee>
-      <Dialog.Root
-        open={selected !== null}
-        onOpenChange={(e) => !e.open && setSelected(null)}
-        placement="center"
-        motionPreset="slide-in-bottom"
-      >
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content mx="4">
-              {selected && (
+            <Drawer.Content
+              pointerEvents="auto"
+              maxW={{ lg: 'xs', xl: 'sm' }}
+              // Leaves room for the arrows below
+              h="calc(100% - 3.25rem)"
+              maxH="none"
+              rounded="l3"
+              borderWidth="1px"
+              textStyle="md"
+            >
+              {selectedLocation && (
                 <>
-                  <Dialog.Header>
-                    <Dialog.Title fontSize="2xl">{selected.name}</Dialog.Title>
-                  </Dialog.Header>
-                  <Dialog.Body>
-                    <Flex direction="column" gap="6">
-                      {selected.page && (
-                        <Flex direction="column" gap="3">
-                          {selected.page.summary && <Text color="fg.muted">{selected.page.summary}</Text>}
-                          <Box mt="3">
-                            <DialogLink href={selected.page.href} onClick={close}>
-                              {withCountry(labels.visit)}
-                            </DialogLink>
-                          </Box>
-                        </Flex>
-                      )}
-                      {selected.project && (
-                        <Flex direction="column" gap="2">
-                          <Text
-                            fontSize="xs"
-                            fontWeight="bold"
-                            textTransform="uppercase"
-                            color="fg.muted"
-                            fontFamily="heading"
-                            letterSpacing="-.045em"
-                          >
-                            {withCountry(labels.project)}
-                          </Text>
-                          <Text fontSize="xl" color="fg" fontWeight="bold">
-                            {selected.project.title}
-                          </Text>
-                          {selected.project.summary && (
-                            <Text color="fg.muted" lineClamp="3">
-                              {selected.project.summary}
-                            </Text>
-                          )}
-                          <Stack mt="5" gap="5">
-                            <DialogLink href={selected.project.href} onClick={close}>
-                              {withCountry(labels.projectLink)}
-                            </DialogLink>
-                            {selected.project.allHref && (
-                              <DialogLink href={selected.project.allHref} onClick={close}>
-                                {withCountry(labels.allProjects)}
-                              </DialogLink>
-                            )}
-                          </Stack>
-                        </Flex>
-                      )}
+                  <Drawer.Header>
+                    <Flex align="center" justify="space-between" gap="3" w="full">
+                      <Drawer.Title fontSize="2xl" fontWeight="bold" mt="2">
+                        {selectedLocation.name}
+                      </Drawer.Title>
+                      <CountryAvatar location={selectedLocation} />
                     </Flex>
-                  </Dialog.Body>
-                  <Dialog.CloseTrigger asChild>
-                    <CloseButton size="sm" borderRadius="full" aria-label={labels.close} />
-                  </Dialog.CloseTrigger>
+                  </Drawer.Header>
+                  <Drawer.Body>
+                    <LocationDetails location={selectedLocation} labels={labels} />
+                  </Drawer.Body>
+                  <Drawer.Footer pt="4" pb="6">
+                    <Drawer.ActionTrigger asChild>
+                      <Button variant="subtle" size="sm">
+                        {labels.close}
+                      </Button>
+                    </Drawer.ActionTrigger>
+                  </Drawer.Footer>
+                  <HStack position="absolute" top="100%" right="0" mt="3" gap="2">
+                    <IconButton aria-label={labels.previous} rounded="full" onClick={() => step(-1)}>
+                      <LuArrowLeft />
+                    </IconButton>
+                    <IconButton aria-label={labels.next} rounded="full" onClick={() => step(1)}>
+                      <LuArrowRight />
+                    </IconButton>
+                  </HStack>
                 </>
               )}
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
+            </Drawer.Content>
+          </Drawer.Positioner>
+        </Drawer.Root>
+      </Flex>
+      <Box display={{ base: 'block', lg: 'none' }}>
+        <CardCarousel labels={labels} onActiveIndexChange={setCardIndex}>
+          {cards}
+        </CardCarousel>
+      </Box>
     </>
   );
 }
