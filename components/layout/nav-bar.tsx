@@ -3,7 +3,7 @@
 import { Box, Button, Container, Flex, HStack, IconButton, Menu, Portal } from '@chakra-ui/react';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { LuMonitor, LuMoon, LuPhone, LuSun } from 'react-icons/lu';
 import { LogoLink } from './logo-link';
 import { MobileMenu } from './mobile-menu';
@@ -33,14 +33,6 @@ const CONTACT_KEY = 'nav_contact_us';
 
 export function NavBar({ home, entries, menuLabels, settings }: NavBarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
 
   const contact = entries.find((entry) => entry.key === CONTACT_KEY);
 
@@ -57,8 +49,7 @@ export function NavBar({ home, entries, menuLabels, settings }: NavBarProps) {
         bg={{ base: 'white', _dark: 'gray.900' }}
         borderBottomWidth="1px"
         borderColor="border"
-        boxShadow={scrolled ? 'sm' : 'none'}
-        transition="box-shadow 0.3s ease"
+        boxShadow="sm"
         color="fg"
       >
         <Container maxW="none" h="full" px="0">

@@ -11,7 +11,7 @@ import { HeroVideo } from './hero-video';
 import { HeroProjectsButton } from './hero-projects-button';
 
 // Desktop: a wide, cinematic banner with the text below it. Mobile: the same media fills the hero behind a dark mask.
-// A Mux video, when set, replaces the image. A loading screen covers the page until it plays.
+// A Mux video, when set, replaces the image. Its greyscale still shows until it plays.
 function HeroFrame({
   image,
   videoId,
@@ -35,7 +35,7 @@ function HeroFrame({
         inset={{ base: '0', md: 'auto' }}
         w="full"
         aspectRatio={{ md: '21 / 9' }}
-        maxH={{ md: 'max(20rem, calc(100svh - 27rem))' }}
+        maxH={{ md: 'max(20rem, calc(100lvh - 27rem))' }}
         overflow="hidden"
       >
         {videoId ? (
