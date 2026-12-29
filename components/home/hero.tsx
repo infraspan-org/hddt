@@ -5,6 +5,7 @@ import { LuMessagesSquare } from 'react-icons/lu';
 
 import { CmsImage } from '@/components/ui/cms-image';
 import { Section, pageBackground } from '@/components/ui/section';
+import { contactPath } from '@/lib/contact/categories';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { HeroVideo } from './hero-video';
 import { HeroProjectsButton } from './hero-projects-button';
@@ -91,7 +92,7 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
             size="2xl"
             order={{ base: '1', sm: '2' }}
           >
-            <Link href={`/${lang}/contact-us`}>
+            <Link href={`/${lang}${contactPath()}`}>
               <LuMessagesSquare />
               {t(siteText, 'hero_primary_button', lang)}
             </Link>

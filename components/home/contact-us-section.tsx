@@ -5,6 +5,7 @@ import { LuPhone } from 'react-icons/lu';
 
 import { Section } from '@/components/ui/section';
 import { SectionHeading } from '@/components/ui/section-heading';
+import { contactPath } from '@/lib/contact/categories';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { ContactUsSkeleton } from './section-skeletons';
 
@@ -28,7 +29,7 @@ function ContactUsSectionContent({ lang, siteText }: { lang: string; siteText?: 
         </Text>
       </Flex>
       <Button asChild colorPalette="accent" variant="solid" size="lg" ml={{ md: 'auto' }}>
-        <Link href={`/${lang}/contact-us`}>
+        <Link href={`/${lang}${contactPath()}`}>
           <LuPhone />
           {t(siteText, 'home_contact_us_button', lang)}
         </Link>
