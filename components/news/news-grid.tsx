@@ -16,6 +16,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { LuArrowUp, LuNewspaper } from 'react-icons/lu';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useBatchSize } from '@/hooks/use-batch-size';
 import { NewsCard, type NewsGridItem } from './news-card';
 
@@ -44,27 +45,17 @@ const gap = { base: '4.5', md: '6' };
 // Same layout as NewsGrid, shown while the articles load
 export function NewsGridSkeleton() {
   return (
-    <>
-      <Box w={{ base: 'full', md: 'xs' }} mb="6">
-        <Skeleton h="4" w="24" mb="1.5" />
-        <Skeleton h="10" />
-      </Box>
+    <LoadingSpinner>
+      <Box mb="6" h="3.9rem" />
       <Grid templateColumns={columns} gap={gap}>
         {Array.from({ length: INITIAL_COUNT }, (_, index) => (
           <Box key={index}>
-            <Skeleton aspectRatio="wide" />
-            <Box pt="4.5" pb="2.5" px="0.5">
-              <Flex justify="space-between" align="center" mb="2.5">
-                <Skeleton h="3" w="28" />
-                <Skeleton h="5" w="20" />
-              </Flex>
-              <SkeletonText noOfLines={2} h="7" gap="2" mb="4" />
-              <Skeleton h="4" w="24" />
-            </Box>
+            <Box aspectRatio="wide" />
+            <Box h="9.5rem" />
           </Box>
         ))}
       </Grid>
-    </>
+    </LoadingSpinner>
   );
 }
 

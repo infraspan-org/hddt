@@ -1,10 +1,11 @@
-import { Flex, Skeleton, Stack } from '@chakra-ui/react';
+import { Box, Flex, Skeleton, Stack } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LuTruck } from 'react-icons/lu';
 
 import { ImageGallery } from '@/components/ui/image-gallery';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { contactPath } from '@/lib/contact/categories';
 import { pageMetadata } from '@/lib/metadata';
 import { localize } from '@/sanity/lib/localize';
@@ -22,15 +23,17 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/fleet-and-
 
 function FleetGallerySkeleton() {
   return (
-    <Flex mt="8" justify="center">
-      <Stack w="full" maxW="4xl" gap="3">
-        <Skeleton aspectRatio="wide" rounded="xl" />
-        <Flex gap="2" justify="center">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} w="16" aspectRatio="wide" rounded="md" />
-          ))}
+    <Flex mt="8">
+      <LoadingSpinner>
+        <Flex justify="center">
+          <Stack w="full" maxW="4xl" gap="0">
+            <Box aspectRatio="wide" />
+            {/* Caption, then the square thumbnails */}
+            <Box mt="3" h="5" />
+            <Box mt="4" h={{ base: '14', md: '20' }} />
+          </Stack>
         </Flex>
-      </Stack>
+      </LoadingSpinner>
     </Flex>
   );
 }

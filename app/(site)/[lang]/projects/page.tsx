@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LuDownload } from 'react-icons/lu';
 
-import { CardCarousel, CardCarouselSkeleton } from '@/components/ui/card-carousel';
+import { CardCarousel } from '@/components/ui/card-carousel';
+import { LoadingSpinner, CarouselPlaceholder } from '@/components/ui/loading-spinner';
 import { carouselItemProps } from '@/components/ui/card-carousel-item';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
 import { Section } from '@/components/ui/section';
@@ -132,7 +133,13 @@ export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
         <Suspense fallback={<Skeleton h="9" w="64" mb="6" />}>
           <Heading params={props.params} textKey="projects_featured_heading" id="featured-projects" />
         </Suspense>
-        <Suspense fallback={<CardCarouselSkeleton />}>
+        <Suspense
+          fallback={
+            <LoadingSpinner>
+              <CarouselPlaceholder aspectRatio="wide" />
+            </LoadingSpinner>
+          }
+        >
           <FeaturedProjects params={props.params} />
         </Suspense>
       </Section>
@@ -140,14 +147,7 @@ export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
         <Suspense fallback={<Skeleton h="9" w="64" mb="6" />}>
           <Heading params={props.params} textKey="projects_all_heading" id="all-projects" />
         </Suspense>
-        <Suspense
-          fallback={
-            <>
-              <Skeleton h="10" w="64" mb="6" />
-              <ProjectsGridSkeleton />
-            </>
-          }
-        >
+        <Suspense fallback={<ProjectsGridSkeleton />}>
           <AllProjects params={props.params} />
         </Suspense>
       </Section>

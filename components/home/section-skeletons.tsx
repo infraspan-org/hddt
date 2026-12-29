@@ -1,6 +1,7 @@
 import { Box, Card, Flex, Grid, Skeleton, SkeletonText, Stack } from '@chakra-ui/react';
 
 import { CardCarouselSkeleton } from '@/components/ui/card-carousel';
+import { LoadingSpinner, CarouselPlaceholder } from '@/components/ui/loading-spinner';
 import { Section, pageBackground } from '@/components/ui/section';
 
 // Placeholders for the home page sections, in the same layout as the sections while their Site texts load
@@ -75,14 +76,19 @@ export function ProjectsSkeleton() {
   return (
     <Section id="projects" contentProps={{ direction: 'column', py: { base: 14, sm: 20 } }}>
       <HeadingRow />
-      <Box mt="8" display={{ md: 'none' }}>
-        <CardCarouselSkeleton />
+      <Box mt="8">
+        <LoadingSpinner>
+          <Box display={{ md: 'none' }}>
+            <CarouselPlaceholder aspectRatio="wide" />
+          </Box>
+          <Box display={{ base: 'none', md: 'block' }}>
+            <Grid gap="6" templateColumns="3fr 2fr">
+              <Box aspectRatio="wide" />
+              <Box />
+            </Grid>
+          </Box>
+        </LoadingSpinner>
       </Box>
-      <Grid mt="8" gap="6" templateColumns="3fr 2fr" display={{ base: 'none', md: 'grid' }}>
-        <Skeleton gridRow="span 2" h="96" rounded="md" />
-        <Skeleton h="72" rounded="md" />
-        <Skeleton h="72" rounded="md" />
-      </Grid>
     </Section>
   );
 }
@@ -93,7 +99,9 @@ export function NewsSkeleton() {
       <Box mb="8">
         <HeadingRow />
       </Box>
-      <CardCarouselSkeleton height="80" />
+      <LoadingSpinner>
+        <CarouselPlaceholder aspectRatio="wide" bodyH="9.5rem" />
+      </LoadingSpinner>
     </Section>
   );
 }
@@ -104,12 +112,11 @@ export function FleetSkeleton() {
       <Section id="fleet" contentProps={{ direction: 'column', pt: { base: 14, sm: 20 } }}>
         <HeadingRow />
       </Section>
-      <Box bg={pageBackground} pb={{ base: 14, sm: 20 }} pt="8" overflow="hidden">
-        <Flex gap="4">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} h="56" w="80" flexShrink={0} rounded="md" />
-          ))}
-        </Flex>
+      <Box bg={pageBackground} pb={{ base: 14, sm: 20 }} pt="8">
+        <LoadingSpinner>
+          {/* Two rows of 4:3 images, like EquipmentMarquee */}
+          <Box h={{ base: '21.75rem', md: '28rem' }} />
+        </LoadingSpinner>
       </Box>
     </>
   );

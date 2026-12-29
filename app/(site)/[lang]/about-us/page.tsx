@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { LuDownload, LuFolderOpen, LuUsers } from 'react-icons/lu';
 
 import { ListEmptyState } from '@/components/ui/list-empty-state';
+import { LoadingSpinner, CarouselPlaceholder } from '@/components/ui/loading-spinner';
 import { RichText } from '@/components/ui/rich-text';
 import { Section } from '@/components/ui/section';
 import { fixedPageMetadata } from '@/lib/metadata';
@@ -91,11 +92,11 @@ function AboutTabsSkeleton() {
 
 function KeyPersonnelSkeleton() {
   return (
-    <Flex mt="8" gap="4" overflow="hidden">
-      {[0, 1, 2].map((i) => (
-        <Skeleton key={i} h="96" flex="1" minW="64" rounded="xl" />
-      ))}
-    </Flex>
+    <Box mt="8">
+      <LoadingSpinner>
+        <CarouselPlaceholder bodyH={{ base: '18.25rem', md: '20.5rem' }} />
+      </LoadingSpinner>
+    </Box>
   );
 }
 

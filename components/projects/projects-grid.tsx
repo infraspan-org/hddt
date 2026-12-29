@@ -1,8 +1,10 @@
 'use client';
 
 import {
+  Badge,
   Box,
   Button,
+  chakra,
   Combobox,
   Field,
   Flex,
@@ -12,7 +14,6 @@ import {
   Portal,
   Skeleton,
   Spinner,
-  Tag,
   Text,
   useFilter,
   useListCollection,
@@ -20,8 +21,9 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { LuArrowUp, LuRotateCcw } from 'react-icons/lu';
+import { LuArrowUp, LuRotateCcw, LuX } from 'react-icons/lu';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { fill } from '@/lib/template';
 import { useBatchSize } from '@/hooks/use-batch-size';
 
@@ -75,19 +77,20 @@ const gap = { base: '4.5', md: '6' };
 // Same layout as ProjectsGrid, shown while the projects load
 export function ProjectsGridSkeleton() {
   return (
-    <>
+    <LoadingSpinner>
+      <Box mb="6" h="10" />
       <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }} gap="4" mb="8">
-        <Skeleton h="10" gridColumn="1 / -1" />
+        <Box h="10" gridColumn="1 / -1" />
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} h="10" />
+          <Box key={i} h="10" />
         ))}
       </Grid>
       <Grid templateColumns={columns} gap={gap}>
         {Array.from({ length: INITIAL_COUNT }, (_, i) => (
-          <Skeleton key={i} h="72" rounded="md" />
+          <Box key={i} h="72" />
         ))}
       </Grid>
-    </>
+    </LoadingSpinner>
   );
 }
 
@@ -306,18 +309,33 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
         {ground.length > 0 && (
           <Flex gridColumn="1 / -1" wrap="wrap" gap="2">
             {ground.map((value) => (
-              <Tag.Root key={value} size="lg" colorPalette="secondary" rounded="full">
-                <Tag.Label>{value}</Tag.Label>
-                <Tag.EndElement>
-                  <Tag.CloseTrigger
-                    aria-label={fill(labels.groundRemove, { item: value })}
-                    onClick={() => {
-                      setGround((current) => current.filter((item) => item !== value));
-                      restart();
-                    }}
-                  />
-                </Tag.EndElement>
-              </Tag.Root>
+              <Badge
+                key={value}
+                size="lg"
+                colorPalette="yellow"
+                bg="yellow.100"
+                color="yellow.800"
+                fontWeight="bold"
+                rounded="full"
+                pe="1"
+              >
+                {value}
+                <chakra.button
+                  type="button"
+                  aria-label={fill(labels.groundRemove, { item: value })}
+                  display="inline-flex"
+                  p="1"
+                  rounded="full"
+                  cursor="pointer"
+                  _hover={{ bg: 'yellow.200' }}
+                  onClick={() => {
+                    setGround((current) => current.filter((item) => item !== value));
+                    restart();
+                  }}
+                >
+                  <LuX />
+                </chakra.button>
+              </Badge>
             ))}
           </Flex>
         )}

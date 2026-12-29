@@ -100,8 +100,11 @@ export function ImageGallery({ images, labels, thumbnails = false }: Props) {
                 ? {
                     position: 'relative',
                     overflow: 'hidden',
+                    display: 'block',
+                    flexShrink: 0,
                     w: { base: '14', md: '20' },
-                    aspectRatio: 'wide',
+                    h: { base: '14', md: '20' },
+                    aspectRatio: '1',
                     rounded: 'md',
                     bg: 'bg.muted',
                     opacity: 0.6,
