@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...paths.flatMap((path) => entries(path)),
-    ...documentPages('/locations', countries),
+    ...documentPages('/locations', countries ?? []),
     ...documentPages('/news', posts ?? []),
     ...documentPages('/projects', projects ?? []),
   ];
