@@ -35,6 +35,7 @@ export type SiteTextKey =
   | 'footer_explore_heading'
   | 'footer_nav_label'
   | 'footer_operations_heading'
+  | `footer_staff_${'heading' | 'studio_link'}`
   | `common_${'previous' | 'next' | 'close' | 'gallery_label' | 'loading' | 'list_end' | 'back_to_top'}`
   | `common_copy_link${'' | '_success' | '_error'}`
   | 'hero_heading'
@@ -86,7 +87,6 @@ export type SiteTextKey =
   | `projects_table_${'actions' | 'caption' | 'pagination' | 'page' | 'range'}`
   | 'projects_no_match'
   | 'projects_featured_empty'
-  | 'projects_country_empty'
   | 'about_key_personnel_empty'
   | 'about_downloads_empty'
   | 'capabilities_empty'

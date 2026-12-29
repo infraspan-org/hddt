@@ -27,7 +27,7 @@ function ContactUsSectionContent({ lang, siteText }: { lang: string; siteText?: 
           {t(siteText, 'home_contact_us_text', lang)}
         </Text>
       </Flex>
-      <Button asChild colorPalette="secondary" variant="solid" size="lg" ml={{ md: 'auto' }}>
+      <Button asChild colorPalette="accent" variant="solid" size="lg" ml={{ md: 'auto' }}>
         <Link href={`/${lang}/contact-us`}>
           <LuPhone />
           {t(siteText, 'home_contact_us_button', lang)}

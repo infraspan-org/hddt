@@ -107,20 +107,17 @@ function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarPro
         color="fg"
       >
         <Container maxW="none" h="full" px="0">
-          <Flex flex="1" h="full" align="center" justify="space-between" gap={4} mx="6">
+          <Flex flex="1" h="full" align="center" justify="space-between" gap={{ base: 8, md: 4 }} mx="6">
             <LogoLink href={home.href} label={home.label} alignSelf="center" maxW="50%" />
             <HStack gap={2}>
               {contact && (
-                <Button
-                  asChild
-                  display={{ base: 'none', md: 'inline-flex' }}
-                  variant="subtle"
-                  colorPalette="secondary"
-                  borderRadius="full"
-                >
-                  <Link href={contact.href ?? '#'}>
+                // Icon only on very small screens; the label stays as the accessible name
+                <Button asChild colorPalette="accent" borderRadius="full" px={{ base: 0, sm: 4 }} minW="10">
+                  <Link href={contact.href ?? '#'} aria-label={contact.label}>
                     <LuPhone />
-                    {contact.label}
+                    <Box as="span" display={{ base: 'none', sm: 'inline' }}>
+                      {contact.label}
+                    </Box>
                   </Link>
                 </Button>
               )}
@@ -129,7 +126,6 @@ function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarPro
                 setOpen={changeMobileOpen}
                 home={home}
                 entries={menuEntries}
-                contact={contact}
                 labels={menuLabels}
               />
               <SettingsMenu settings={settings} pathname={pathname} open={settingsOpen} setOpen={setSettingsOpen} />

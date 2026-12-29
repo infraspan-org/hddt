@@ -102,6 +102,18 @@ export const site_text = defineType({
       'footer',
       'Heading above the country links in the footer.'
     ),
+    text(
+      'footer_staff_heading',
+      'Staff heading',
+      'footer',
+      'Heading above the staff links in the footer, e.g. "For staff".'
+    ),
+    text(
+      'footer_staff_studio_link',
+      'Studio link',
+      'footer',
+      'Footer link that opens this content studio for content editors, e.g. "Edit website content".'
+    ),
     ...(
       [
         ['footer_facebook_url', 'Facebook link'],
@@ -318,12 +330,6 @@ export const site_text = defineType({
       'Featured projects: Empty text',
       'projects',
       'Shown when no project is featured on the Projects page, e.g. "No featured projects yet."'
-    ),
-    text(
-      'projects_country_empty',
-      'Country page: No projects text',
-      'projects',
-      'Shown in the Projects part of a country page when that country has no projects yet.'
     ),
     text(
       'projects_back_to_all',

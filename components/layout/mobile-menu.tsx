@@ -12,7 +12,6 @@ import {
   LuMapPin,
   LuMenu,
   LuNewspaper,
-  LuPhone,
   LuTruck,
   LuUser,
   LuWrench,
@@ -31,7 +30,6 @@ const entryIcons: Record<string, React.ReactNode> = {
   nav_careers: <LuBriefcase />,
   nav_about_us: <LuUser />,
   nav_news: <LuNewspaper />,
-  nav_contact_us: <LuPhone />,
 };
 
 const menuButtonProps = {
@@ -52,14 +50,12 @@ const hoverOpens = (e: React.PointerEvent) => e.pointerType === 'mouse' && hover
 export function MobileMenu({
   home,
   entries,
-  contact,
   labels,
   open,
   setOpen,
 }: {
   home: NavLinkData;
   entries: NavEntryData[];
-  contact?: NavEntryData;
   labels: MenuLabels;
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -188,16 +184,6 @@ export function MobileMenu({
                 </Stack>
               </Flex>
             </Drawer.Body>
-            {contact && (
-              <Drawer.Footer display={{ base: 'flex', md: 'none' }} px={5} pb={6}>
-                <Button asChild size="lg" colorPalette="secondary" w="full">
-                  <Link href={contact.href ?? '#'} onClick={close}>
-                    <LuPhone />
-                    {contact.label}
-                  </Link>
-                </Button>
-              </Drawer.Footer>
-            )}
           </Drawer.Content>
         </Drawer.Positioner>
       </Portal>

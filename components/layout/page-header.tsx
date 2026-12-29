@@ -24,9 +24,9 @@ export type Crumb = { textKey: SiteTextKey; href?: string } | { text: string; hr
 type Props = {
   params: Promise<{ lang: string }>;
   crumbs: Crumb[];
-  // Literal heading text, or a Site texts key
+  // Literal heading text, or a Site texts key. Leave out to show only the breadcrumbs.
   // `fill` replaces {placeholders} in the text with other Site texts values
-  heading: { textKey: SiteTextKey; fill?: Record<string, SiteTextKey> } | { text: string };
+  heading?: { textKey: SiteTextKey; fill?: Record<string, SiteTextKey> } | { text: string };
   // Extra content shown under the heading, in the same section
   children?: React.ReactNode;
 };
@@ -104,18 +104,24 @@ function PageHeaderContent({
           })}
         </Breadcrumb.List>
       </Breadcrumb.Root>
-      <Flex direction="column" align="flex-start" minW="0">
-        <SectionHeading as="h1" href="#page-header" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
-          {text(siteText, lang, heading)}
-        </SectionHeading>
-      </Flex>
+      {heading && (
+        <Flex direction="column" align="flex-start" minW="0">
+          <SectionHeading as="h1" href="#page-header" fontSize={{ base: '3xl', lg: '4xl', xl: '5xl' }}>
+            {text(siteText, lang, heading)}
+          </SectionHeading>
+        </Flex>
+      )}
       {children}
     </Section>
   );
 }
 
 // Same layout as PageHeaderContent, shown while the Site texts loads
-export function PageHeaderSkeleton({ crumbs, children }: Pick<Props, 'crumbs' | 'children'>) {
+export function PageHeaderSkeleton({
+  crumbs,
+  heading = true,
+  children,
+}: Pick<Props, 'crumbs' | 'children'> & { heading?: boolean }) {
   return (
     <Section id="page-header" reveal={false} contentProps={{ direction: 'column', pb: { base: 8, sm: 12 } }}>
       <HStack pt="9" pb="7" gap="2" h="5" boxSizing="content-box">
@@ -123,9 +129,11 @@ export function PageHeaderSkeleton({ crumbs, children }: Pick<Props, 'crumbs' | 
           <Skeleton key={index} h="4" w="20" />
         ))}
       </HStack>
-      <Flex direction="column" align="flex-start" minW="0">
-        <Skeleton h={{ base: '8', lg: '9', xl: '12' }} w={{ base: '4/5', md: '1/2' }} />
-      </Flex>
+      {heading && (
+        <Flex direction="column" align="flex-start" minW="0">
+          <Skeleton h={{ base: '8', lg: '9', xl: '12' }} w={{ base: '4/5', md: '1/2' }} />
+        </Flex>
+      )}
       {children}
     </Section>
   );
@@ -139,7 +147,13 @@ async function CmsPageHeader({ params, ...props }: Props) {
 // Breadcrumbs, section bullet and page title shared by every page except home
 export function PageHeader(props: Props) {
   return (
-    <Suspense fallback={<PageHeaderSkeleton crumbs={props.crumbs}>{props.children}</PageHeaderSkeleton>}>
+    <Suspense
+      fallback={
+        <PageHeaderSkeleton crumbs={props.crumbs} heading={!!props.heading}>
+          {props.children}
+        </PageHeaderSkeleton>
+      }
+    >
       <CmsPageHeader {...props} />
     </Suspense>
   );

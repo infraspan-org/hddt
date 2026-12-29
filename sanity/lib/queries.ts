@@ -155,28 +155,6 @@ export const getProjectsPageFeatured = () =>
     )
   );
 
-// The projects featured on one local operation's page (a country document id)
-export const getOperationFeaturedProjects = (countryId: string) =>
-  listOrEmpty('operation featured projects', () =>
-    sanityFetch<Project[]>(
-      `*[_type == "project" && defined(slug.current) && featured_on_operation_page == true && operation._ref == $countryId]
-        | order(year desc, _createdAt desc)[0...6]
-        {${projectFields}}`,
-      { countryId }
-    )
-  );
-
-// The projects done by one of our local operations (a country document id)
-export const getOperationProjects = (countryId: string) =>
-  listOrEmpty('operation projects', () =>
-    sanityFetch<Project[]>(
-      `*[_type == "project" && defined(slug.current) && operation._ref == $countryId]
-        | order(year desc, _createdAt desc)
-        {${projectFields}}`,
-      { countryId }
-    )
-  );
-
 export const getProject = (slug: string) =>
   sanityFetch<Project | null>(
     `*[_type == "project" && slug.current == $slug][0]{${projectFields}, "description": ${localizedBlocks('description')},
@@ -328,20 +306,14 @@ export type Equipment = {
   name: Localized;
   description: Localized;
   image: string | null;
-  model: string | null;
-  year: number | null;
-  // Free text, e.g. "AUD 250,000" or "POA"
-  price: string | null;
-  specs: { _key: string; label: Localized; value: string }[] | null;
   for_sale: boolean | null;
-  featured: boolean | null;
 };
 
 // Never throws: if Sanity is down the pages just show no equipment
 export const getEquipment = () =>
   listOrEmpty('equipment', () =>
     sanityFetch<Equipment[]>(
-      `*[_type == "equipment"] | order(order asc, _createdAt asc){_id, name, description, model, year, price, for_sale, featured, "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, ""), specs[]{_key, label, value}}`
+      `*[_type == "equipment"] | order(order asc, _createdAt asc){_id, name, description, for_sale, "image": image.asset->url + coalesce("#" + image.asset->metadata.lqip, "")}`
     )
   );
 

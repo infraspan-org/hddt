@@ -66,6 +66,10 @@ function FooterContent({
                   label: name?.[toLanguageId(lang)] || name?.en || slug,
                 }))}
               />
+              <LinkColumn
+                heading={t(siteText, 'footer_staff_heading', lang)}
+                links={[{ key: 'studio', href: '/studio', label: t(siteText, 'footer_staff_studio_link', lang) }]}
+              />
             </Stack>
           </Stack>
           <Text as="small" display="block" fontSize="xs" mt={10} pt={3.5}>
@@ -135,10 +139,10 @@ export function FooterSkeleton() {
               </HStack>
             </Stack>
             <Stack direction={{ base: 'column', sm: 'row' }} gap={{ base: 6, md: 10 }} w={{ base: 'full', md: 'auto' }}>
-              {[0, 1].map((i) => (
+              {[4, 4, 1].map((rows, i) => (
                 <Stack key={i} gap={3} flex={{ sm: 1, md: 'none' }} minW={{ md: '40' }}>
                   <Skeleton h="5" w="24" />
-                  {[0, 1, 2, 3].map((j) => (
+                  {Array.from({ length: rows }, (_, j) => (
                     <Skeleton key={j} h="4" w="32" />
                   ))}
                 </Stack>
