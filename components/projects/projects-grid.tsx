@@ -78,20 +78,22 @@ const gap = { base: '4.5', md: '6' };
 // Same layout as ProjectsGrid, shown while the projects load
 export function ProjectsGridSkeleton() {
   return (
-    <LoadingSpinner>
-      <Box mb="6" h="10" />
+    <>
+      <Skeleton h="10" w="64" mb="6" />
       <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }} gap="4" mb="8">
-        <Box h="10" gridColumn="1 / -1" />
+        <Skeleton h="10" gridColumn="1 / -1" />
         {[0, 1, 2].map((i) => (
-          <Box key={i} h="10" />
+          <Skeleton key={i} h="10" />
         ))}
       </Grid>
-      <Grid templateColumns={columns} gap={gap}>
-        {Array.from({ length: INITIAL_COUNT }, (_, i) => (
-          <Box key={i} h="72" />
-        ))}
-      </Grid>
-    </LoadingSpinner>
+      <LoadingSpinner>
+        <Grid templateColumns={columns} gap={gap}>
+          {Array.from({ length: INITIAL_COUNT }, (_, i) => (
+            <Box key={i} h="72" />
+          ))}
+        </Grid>
+      </LoadingSpinner>
+    </>
   );
 }
 
@@ -350,7 +352,7 @@ export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
       )}
       {!hasMore && matching.length > 0 && (
         <Flex direction="column" align="center" gap="4" mt="12">
-          <Text fontWeight="bold">{labels.end}</Text>
+          <Text fontWeight="medium">{labels.end}</Text>
           <Button
             variant="subtle"
             colorPalette="secondary"

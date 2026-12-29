@@ -18,7 +18,6 @@
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@hcaptcha/react-hcaptcha": "^2.2.0",
-    "@mux/blurup": "^1.0.2",
     "@mux/mux-player-react": "^3.14.1",
     "@sanity/vision": "^7.1.0",
     "next": "16.5.2",

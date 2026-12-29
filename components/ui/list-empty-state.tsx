@@ -11,7 +11,9 @@ export function ListEmptyState({
     <EmptyState.Root size="lg" {...props}>
       <EmptyState.Content>
         <EmptyState.Indicator>{icon}</EmptyState.Indicator>
-        <EmptyState.Title textAlign="center">{title}</EmptyState.Title>
+        <EmptyState.Title textAlign="center" fontWeight="medium">
+          {title}
+        </EmptyState.Title>
       </EmptyState.Content>
     </EmptyState.Root>
   );

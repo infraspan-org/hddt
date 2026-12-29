@@ -148,7 +148,7 @@ export function NewsGrid({ items, categories, labels }: Props) {
       )}
       {!hasMore && matching.length > 0 && (
         <Flex direction="column" align="center" gap="4" mt="12">
-          <Text fontWeight="bold">{labels.end}</Text>
+          <Text fontWeight="medium">{labels.end}</Text>
           <Button
             variant="subtle"
             colorPalette="secondary"
