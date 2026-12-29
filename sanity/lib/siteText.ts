@@ -78,6 +78,8 @@ export type SiteTextKey =
   | 'projects_heading'
   | 'projects_featured_heading'
   | 'projects_all_heading'
+  | 'projects_back_to_all'
+  | 'news_back_to_all'
   | 'projects_card_link'
   | 'projects_experience_register_download'
   | `projects_label_${'crossing_id' | 'year' | 'country' | 'pipe_duct' | 'length' | 'ground_conditions'}`

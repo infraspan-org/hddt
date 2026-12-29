@@ -325,6 +325,12 @@ export const site_text = defineType({
       'projects',
       'Shown in the Projects part of a country page when that country has no projects yet.'
     ),
+    text(
+      'projects_back_to_all',
+      'Back to all projects link',
+      'projects',
+      'Link at the bottom of a project page that goes back to the Projects page, e.g. "Back to all projects".'
+    ),
     text('projects_all_heading', 'All projects heading', 'projects', 'Heading above the list of every project.'),
     text(
       'projects_experience_register_download',
@@ -661,6 +667,12 @@ export const site_text = defineType({
         group: 'contact_us',
         type: 'localized_string',
       })
+    ),
+    text(
+      'news_back_to_all',
+      'Back to all news link',
+      'news',
+      'Link at the bottom of a news article that goes back to the News page, e.g. "Back to all news".'
     ),
     text('news_heading', 'Heading', 'news', 'Large title at the top of the News page.'),
     text('news_filter_label', 'Category filter label', 'news', 'Label shown above the category dropdown.'),

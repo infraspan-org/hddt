@@ -1,5 +1,7 @@
-import { Badge, Box, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
+import { Badge, Box, Flex, Link as ChakraLink, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { LuArrowLeft } from 'react-icons/lu';
 import { CmsImage as Image } from '@/components/ui/cms-image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -110,6 +112,18 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
             }}
           />
         )}
+        <ChakraLink
+          asChild
+          mt={{ base: 8, sm: 12 }}
+          fontWeight="bold"
+          color="secondary.fg"
+          _hover={{ textDecoration: 'underline' }}
+        >
+          <Link href={`/${lang}/news`}>
+            <LuArrowLeft />
+            {t(siteText, 'news_back_to_all', lang)}
+          </Link>
+        </ChakraLink>
       </Section>
     </main>
   );

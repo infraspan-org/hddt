@@ -1,5 +1,7 @@
-import { Badge, Box, DataList, Flex, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
+import { Badge, Box, DataList, Flex, Link as ChakraLink, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { LuArrowLeft } from 'react-icons/lu';
 import { CmsImage as Image } from '@/components/ui/cms-image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -163,6 +165,17 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
           />
         </Section>
       )}
+      <Section
+        reveal={false}
+        contentProps={{ direction: 'column', align: 'flex-start', pt: 8, pb: { base: 14, sm: 20 } }}
+      >
+        <ChakraLink asChild fontWeight="bold" color="secondary.fg" _hover={{ textDecoration: 'underline' }}>
+          <Link href={`/${lang}/projects#all-projects`}>
+            <LuArrowLeft />
+            {t(siteText, 'projects_back_to_all', lang)}
+          </Link>
+        </ChakraLink>
+      </Section>
     </main>
   );
 }
