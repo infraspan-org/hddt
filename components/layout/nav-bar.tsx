@@ -19,7 +19,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { LuGlobe, LuMonitor, LuMoon, LuPhone, LuSun, LuX } from 'react-icons/lu';
+import { LuGlobe, LuMonitor, LuMoon, LuPhone, LuSun } from 'react-icons/lu';
 import { LogoLink } from './logo-link';
 import { MobileMenu } from './mobile-menu';
 
@@ -280,10 +280,9 @@ function SettingsMenu({
                 <SettingSelect label={themeLabel} options={themes} value={theme} onChange={setTheme} />
               </Stack>
             </Popover.Body>
-            <Popover.Footer pt="0">
+            <Popover.Footer pt="0" justifyContent="flex-end">
               <Popover.CloseTrigger asChild aria-label={closeLabel}>
                 <Button size="xs" colorPalette="secondary">
-                  <LuX />
                   {closeLabel}
                 </Button>
               </Popover.CloseTrigger>
