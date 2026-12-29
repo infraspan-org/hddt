@@ -76,6 +76,7 @@ async function AllProjects({ params }: Params) {
         title: localize(project.title, lang),
         year: project.year,
         country: project.country,
+        countryName: countryName(project.country, lang),
         length: project.length,
         pipeDuct: project.pipe_duct ?? '',
         ground: project.ground_conditions ?? [],

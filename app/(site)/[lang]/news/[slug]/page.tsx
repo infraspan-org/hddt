@@ -1,4 +1,4 @@
-import { Badge, Box, Flex, Link as ChakraLink, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
+import { Box, Flex, Link as ChakraLink, Skeleton, SkeletonText, Tag, Text } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LuArrowLeft } from 'react-icons/lu';
@@ -15,7 +15,7 @@ import { localize, localizeBlocks } from '@/sanity/lib/localize';
 import { getNewsArticle } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { PageHeader, PageHeaderSkeleton } from '@/components/layout/page-header';
-import { formatNewsDate, newsBadge } from '@/lib/news';
+import { formatNewsDate, newsTag } from '@/lib/news';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/news/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -57,9 +57,14 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
             <time dateTime={post.published_at}>{formatNewsDate(lang, post.published_at)}</time>
           </Text>
           {post.category && (
-            <Badge colorPalette={newsBadge(post.category, lang).categoryColor} variant="solid" fontWeight="bold">
-              {newsBadge(post.category, lang).categoryLabel}
-            </Badge>
+            <Tag.Root
+              size="md"
+              colorPalette={newsTag(post.category, lang).categoryColor}
+              variant="solid"
+              fontWeight="bold"
+            >
+              <Tag.Label>{newsTag(post.category, lang).categoryLabel}</Tag.Label>
+            </Tag.Root>
           )}
         </Flex>
         <Box mt="4">

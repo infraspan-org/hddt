@@ -1,4 +1,4 @@
-import { Badge, Box, Card, Flex, Link as ChakraLink, Text, type CardRootProps } from '@chakra-ui/react';
+import { Box, Card, Flex, Link as ChakraLink, Tag, Text, type CardRootProps } from '@chakra-ui/react';
 import { CmsImage as Image } from '@/components/ui/cms-image';
 import Link from 'next/link';
 import { LuLink } from 'react-icons/lu';
@@ -27,7 +27,7 @@ export function NewsCard({
         {item.image && <Image src={item.image} alt="" fill sizes={imageSizes} style={{ objectFit: 'cover' }} />}
       </Box>
       <Card.Body pt="4.5" gap="0">
-        {/* stackMeta puts the date above the badge on phones only */}
+        {/* stackMeta puts the date above the tag on phones only */}
         <Flex
           direction={stackMeta ? { base: 'column', md: 'row' } : 'row'}
           justify={stackMeta ? { base: 'flex-start', md: 'space-between' } : 'space-between'}
@@ -39,9 +39,9 @@ export function NewsCard({
             {item.date}
           </Text>
           {item.categoryLabel && (
-            <Badge colorPalette={item.categoryColor} variant="solid" fontWeight="bold">
-              {item.categoryLabel}
-            </Badge>
+            <Tag.Root size="md" colorPalette={item.categoryColor} variant="solid" fontWeight="bold">
+              <Tag.Label>{item.categoryLabel}</Tag.Label>
+            </Tag.Root>
           )}
         </Flex>
         <Card.Title asChild fontSize="2xl" mb="4" color="fg">

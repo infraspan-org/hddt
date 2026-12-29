@@ -10,15 +10,16 @@ import {
   IconButton,
   Popover,
   Portal,
-  RadioCard,
-  SimpleGrid,
+  Select,
   Stack,
+  createListCollection,
+  useSelectContext,
 } from '@chakra-ui/react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { Suspense, useEffect, useState } from 'react';
-import { LuGlobe, LuMoon, LuPhone, LuSun } from 'react-icons/lu';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { LuGlobe, LuMonitor, LuMoon, LuPhone, LuSun, LuX } from 'react-icons/lu';
 import { LogoLink } from './logo-link';
 import { MobileMenu } from './mobile-menu';
 
@@ -40,7 +41,9 @@ export type SettingsData = {
   themeLabel: string;
   lightLabel: string;
   darkLabel: string;
+  systemLabel: string;
   languageLabel: string;
+  closeLabel: string;
   lang: string;
   languages: { locale: string; label: string }[];
 };
@@ -137,6 +140,82 @@ function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarPro
   );
 }
 
+type SettingOption = { value: string; label: string; icon: React.ReactNode };
+
+// Shows the chosen option's icon next to its label in the closed dropdown
+function SettingValue() {
+  const select = useSelectContext();
+  const [item] = select.selectedItems as SettingOption[];
+  return (
+    <Select.ValueText>
+      {item && (
+        <HStack gap="2">
+          <Icon color="fg.muted">{item.icon}</Icon>
+          {item.label}
+        </HStack>
+      )}
+    </Select.ValueText>
+  );
+}
+
+function SettingSelect({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: SettingOption[];
+  value: string | undefined;
+  onChange: (value: string) => void;
+}) {
+  const collection = useMemo(() => createListCollection({ items: options }), [options]);
+  return (
+    <Select.Root
+      collection={collection}
+      size="sm"
+      colorPalette="secondary"
+      value={value ? [value] : []}
+      onValueChange={(e) => e.value[0] && e.value[0] !== value && onChange(e.value[0])}
+      // Stays inside the popover (no portal), so picking an option isn't an outside click that closes it
+      positioning={{ sameWidth: true }}
+    >
+      <Select.HiddenSelect />
+      <Select.Label>{label}</Select.Label>
+      <Select.Control>
+        <Select.Trigger>
+          <SettingValue />
+        </Select.Trigger>
+        <Select.IndicatorGroup>
+          <Select.Indicator />
+        </Select.IndicatorGroup>
+      </Select.Control>
+      <Select.Positioner>
+        <Select.Content>
+          {options.map((option) => (
+            <Select.Item key={option.value} item={option}>
+              <HStack gap="2">
+                <Icon color="fg.muted">{option.icon}</Icon>
+                {option.label}
+              </HStack>
+              <Select.ItemIndicator />
+            </Select.Item>
+          ))}
+        </Select.Content>
+      </Select.Positioner>
+    </Select.Root>
+  );
+}
+
+// Language code in a small box, used as the language's icon (flags stand for countries, not languages)
+function LanguageCode({ locale }: { locale: string }) {
+  return (
+    <Box as="span" fontSize="2xs" fontWeight="bold" lineHeight="1" borderWidth="1px" rounded="sm" px="1" py="0.5">
+      {locale.toUpperCase()}
+    </Box>
+  );
+}
+
 function SettingsMenu({
   settings,
   pathname,
@@ -149,39 +228,34 @@ function SettingsMenu({
   setOpen: (open: boolean) => void;
 }) {
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
-  const { label, themeLabel, lightLabel, darkLabel, languageLabel, lang, languages } = settings;
-  const themes = [
-    { value: 'light', label: lightLabel, icon: <LuSun /> },
-    { value: 'dark', label: darkLabel, icon: <LuMoon /> },
-  ];
-
-  // Chakra tints a focused card, which looked like "selected" on whichever card kept focus; only the checked card gets a fill
-  const radioItemProps = {
-    _focus: { bg: 'transparent' },
-    _checked: { _focus: { bg: 'colorPalette.subtle' } },
-    _focusVisible: { outline: 'md', outlineColor: 'colorPalette.focusRing', outlineOffset: '0.5' },
-  } as const;
+  // The saved choice ('light', 'dark' or 'system'), not the resolved colour, so "System" shows as System
+  const { theme, setTheme } = useTheme();
+  const { label, themeLabel, lightLabel, darkLabel, systemLabel, languageLabel, closeLabel, lang, languages } =
+    settings;
+  const themes = useMemo(
+    () => [
+      { value: 'light', label: lightLabel, icon: <LuSun /> },
+      { value: 'dark', label: darkLabel, icon: <LuMoon /> },
+      { value: 'system', label: systemLabel, icon: <LuMonitor /> },
+    ],
+    [lightLabel, darkLabel, systemLabel]
+  );
+  const languageOptions = useMemo(
+    () => languages.map(({ locale, label }) => ({ value: locale, label, icon: <LanguageCode locale={locale} /> })),
+    [languages]
+  );
 
   const pathFor = (locale: string) => {
     const rest = pathname.split('/').slice(2).join('/');
     return `/${locale}${rest ? `/${rest}` : ''}`;
   };
 
-  const changeLanguage = (locale: string) => {
-    if (locale === lang) return;
-    setOpen(false);
-    router.push(pathFor(locale));
-  };
-
-  const onOpenChange = (next: boolean) => setOpen(next);
-
   return (
     <Popover.Root
       lazyMount
       unmountOnExit
       open={open}
-      onOpenChange={(e) => onOpenChange(e.open)}
+      onOpenChange={(e) => setOpen(e.open)}
       positioning={{ placement: 'bottom-end' }}
     >
       <Popover.Trigger asChild>
@@ -191,62 +265,29 @@ function SettingsMenu({
       </Popover.Trigger>
       <Portal>
         <Popover.Positioner>
-          <Popover.Content w="80">
+          <Popover.Content w="72">
             <Popover.Body>
               <Stack gap={5}>
-                <RadioCard.Root size="sm" variant="surface" colorPalette="secondary" value={lang}>
-                  <RadioCard.Label>{languageLabel}</RadioCard.Label>
-                  <SimpleGrid columns={2} gap={3}>
-                    {languages.map(({ locale, label }) => (
-                      <RadioCard.Item
-                        key={locale}
-                        value={locale}
-                        {...radioItemProps}
-                        // The radio is already checked for the current language and won't report a change, so also act on click
-                        onClick={() => changeLanguage(locale)}
-                      >
-                        <RadioCard.ItemHiddenInput />
-                        <RadioCard.ItemControl>
-                          <RadioCard.ItemContent>
-                            <RadioCard.ItemText>{label}</RadioCard.ItemText>
-                          </RadioCard.ItemContent>
-                          <RadioCard.ItemIndicator />
-                        </RadioCard.ItemControl>
-                      </RadioCard.Item>
-                    ))}
-                  </SimpleGrid>
-                </RadioCard.Root>
-                <RadioCard.Root
-                  size="sm"
-                  variant="surface"
-                  colorPalette="secondary"
-                  value={resolvedTheme ?? null}
-                  onValueChange={(e) => {
-                    if (!e.value) return;
-                    setTheme(e.value);
+                <SettingSelect
+                  label={languageLabel}
+                  options={languageOptions}
+                  value={lang}
+                  onChange={(locale) => {
                     setOpen(false);
+                    router.push(pathFor(locale));
                   }}
-                >
-                  <RadioCard.Label>{themeLabel}</RadioCard.Label>
-                  <SimpleGrid columns={2} gap={3}>
-                    {themes.map((item) => (
-                      <RadioCard.Item key={item.value} value={item.value} {...radioItemProps}>
-                        <RadioCard.ItemHiddenInput />
-                        <RadioCard.ItemControl>
-                          <RadioCard.ItemContent>
-                            <Icon size="xl" color="fg.muted" mb="2">
-                              {item.icon}
-                            </Icon>
-                            <RadioCard.ItemText>{item.label}</RadioCard.ItemText>
-                          </RadioCard.ItemContent>
-                          <RadioCard.ItemIndicator />
-                        </RadioCard.ItemControl>
-                      </RadioCard.Item>
-                    ))}
-                  </SimpleGrid>
-                </RadioCard.Root>
+                />
+                <SettingSelect label={themeLabel} options={themes} value={theme} onChange={setTheme} />
               </Stack>
             </Popover.Body>
+            <Popover.Footer pt="0">
+              <Popover.CloseTrigger asChild aria-label={closeLabel}>
+                <Button size="xs" colorPalette="secondary">
+                  <LuX />
+                  {closeLabel}
+                </Button>
+              </Popover.CloseTrigger>
+            </Popover.Footer>
           </Popover.Content>
         </Popover.Positioner>
       </Portal>

@@ -1,5 +1,5 @@
-import { Badge, Box, Card, Flex, Link as ChakraLink, Text } from '@chakra-ui/react';
-import { groundBadgeProps } from '@/components/ui/ground-badge';
+import { Box, Card, Flex, Link as ChakraLink, Tag, Text } from '@chakra-ui/react';
+import { groundTagProps } from '@/components/ui/ground-tag';
 import { CmsImage as Image } from '@/components/ui/cms-image';
 import Link from 'next/link';
 import { LuLink } from 'react-icons/lu';
@@ -77,9 +77,9 @@ export function ProjectCard({
           {!!project.ground_conditions?.length && (
             <Flex wrap="wrap" gap="2">
               {project.ground_conditions.map((condition) => (
-                <Badge key={condition} {...groundBadgeProps}>
-                  {condition}
-                </Badge>
+                <Tag.Root key={condition} size="md" {...groundTagProps}>
+                  <Tag.Label>{condition}</Tag.Label>
+                </Tag.Root>
               ))}
             </Flex>
           )}

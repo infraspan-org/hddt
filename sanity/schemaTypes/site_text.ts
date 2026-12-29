@@ -86,6 +86,12 @@ export const site_text = defineType({
     ),
     text('nav_settings_light', 'Settings: Light', 'menu', 'Light mode option in the settings menu.'),
     text('nav_settings_dark', 'Settings: Dark', 'menu', 'Dark mode option in the settings menu.'),
+    text(
+      'nav_settings_system',
+      'Settings: System',
+      'menu',
+      'Theme option in the settings menu that follows the device’s light/dark setting.'
+    ),
     text('nav_settings_language', 'Settings: Language', 'menu', 'Heading of the language choice in the settings menu.'),
     text('footer_brand_text', 'Brand text', 'footer', 'Large text at the top left of the footer. Shown in uppercase.'),
     text('footer_company_name', 'Company name', 'footer', 'Name shown after the © year at the bottom of the footer.'),

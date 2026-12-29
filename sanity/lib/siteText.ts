@@ -29,6 +29,7 @@ export type SiteTextKey =
   | 'nav_settings_theme'
   | 'nav_settings_light'
   | 'nav_settings_dark'
+  | 'nav_settings_system'
   | 'nav_settings_language'
   | 'footer_brand_text'
   | 'footer_company_name'

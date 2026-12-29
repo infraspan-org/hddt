@@ -1,8 +1,8 @@
 import { localize } from '@/sanity/lib/localize';
 import type { NewsCategoryRef } from '@/sanity/lib/queries';
 
-// The badge of a news post's category: its id (for the filter), name and Chakra colour palette
-export function newsBadge(category: NewsCategoryRef | null, lang: string) {
+// The tag of a news post's category: its id (for the filter), name and Chakra colour palette
+export function newsTag(category: NewsCategoryRef | null, lang: string) {
   return {
     category: category?.id ?? null,
     categoryLabel: category ? localize(category.title, lang) : '',

@@ -50,7 +50,7 @@ export function NewsGridSkeleton() {
         <Skeleton h="4" w="24" mb="1.5" />
         <Skeleton h="10" />
       </Box>
-      <LoadingSpinner>
+      <LoadingSpinner sticky>
         <Grid templateColumns={columns} gap={gap}>
           {Array.from({ length: INITIAL_COUNT }, (_, index) => (
             <Box key={index}>

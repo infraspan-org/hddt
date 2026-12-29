@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Badge,
   Box,
   Button,
   ButtonGroup,
@@ -20,6 +19,7 @@ import {
   Skeleton,
   Stack,
   Table,
+  Tag,
   Text,
   useFilter,
   useListCollection,
@@ -38,10 +38,9 @@ import {
   LuRotateCcw,
   LuSave,
   LuSearch,
-  LuX,
 } from 'react-icons/lu';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
-import { groundBadgeProps } from '@/components/ui/ground-badge';
+import { groundTagProps } from '@/components/ui/ground-tag';
 import { fill } from '@/lib/template';
 
 export type ProjectRow = {
@@ -50,7 +49,10 @@ export type ProjectRow = {
   crossingId: string;
   title: string;
   year: number | null;
+  // ISO code, used by the country filter
   country: string | null;
+  // Shown in the Country column, in the page's language
+  countryName: string;
   // Metres
   length: number | null;
   pipeDuct: string;
@@ -112,12 +114,14 @@ type Props = {
 };
 
 type Filters = { country: string; minLength: string; ground: string[] };
-type SortKey = 'crossingId' | 'title' | 'year' | 'length' | 'pipeDuct';
+type SortKey = 'year' | 'countryName' | 'title' | 'crossingId' | 'length';
 type Sort = { key: SortKey; direction: 'asc' | 'desc' } | null;
 
 const PAGE_SIZE = 10;
 const NO_FILTERS: Filters = { country: '', minLength: '', ground: [] };
-const COLUMN_COUNT = 7;
+const COLUMN_COUNT = 8;
+// The project title column is the wide one
+const TITLE_COLUMN = 2;
 
 const activeCount = (filters: Filters) =>
   (filters.country ? 1 : 0) + (filters.minLength ? 1 : 0) + (filters.ground.length ? 1 : 0);
@@ -160,12 +164,12 @@ export function ProjectsTableSkeleton() {
         <Skeleton h="10" w="56" />
       </Flex>
       <Table.ScrollArea borderWidth="1px" rounded="lg">
-        <Table.Root minW="3xl">
+        <Table.Root minW="4xl">
           <Table.Header>
             <Table.Row>
               {Array.from({ length: COLUMN_COUNT }, (_, i) => (
                 <Table.ColumnHeader key={i} {...headerProps}>
-                  <Skeleton h="4" w={i === 1 ? '24' : '14'} opacity="0.5" />
+                  <Skeleton h="4" w={i === TITLE_COLUMN ? '24' : '14'} opacity="0.5" />
                 </Table.ColumnHeader>
               ))}
             </Table.Row>
@@ -175,7 +179,7 @@ export function ProjectsTableSkeleton() {
               <Table.Row key={row}>
                 {Array.from({ length: COLUMN_COUNT }, (_, i) => (
                   <Table.Cell key={i}>
-                    <Skeleton h="5" w={i === 1 ? '48' : i === COLUMN_COUNT - 1 ? '8' : '16'} />
+                    <Skeleton h="5" w={i === TITLE_COLUMN ? '48' : i === COLUMN_COUNT - 1 ? '8' : '16'} />
                   </Table.Cell>
                 ))}
               </Table.Row>
@@ -296,9 +300,9 @@ function FiltersDialog({
           <LuFilter />
           {labels.filters}
           {count > 0 && (
-            <Badge colorPalette="secondary" variant="solid" rounded="full" size="sm">
-              {count}
-            </Badge>
+            <Tag.Root colorPalette="secondary" variant="solid" rounded="full" size="md" fontWeight="medium">
+              <Tag.Label>{count}</Tag.Label>
+            </Tag.Root>
           )}
         </Button>
       </Dialog.Trigger>
@@ -353,26 +357,23 @@ function FiltersDialog({
                   {draft.ground.length > 0 && (
                     <Flex wrap="wrap" gap="2">
                       {draft.ground.map((value) => (
-                        <Badge key={value} size="sm" {...groundBadgeProps} rounded="full" pe="0.5">
-                          {value}
-                          <chakra.button
-                            type="button"
-                            aria-label={fill(labels.groundRemove, { item: value })}
-                            display="inline-flex"
-                            p="0.5"
-                            rounded="full"
-                            cursor="pointer"
-                            _hover={{ bg: { base: 'yellow.200', _dark: 'yellow.800' } }}
-                            onClick={() =>
-                              setDraft((current) => ({
-                                ...current,
-                                ground: current.ground.filter((item) => item !== value),
-                              }))
-                            }
-                          >
-                            <LuX />
-                          </chakra.button>
-                        </Badge>
+                        <Tag.Root key={value} size="md" {...groundTagProps} rounded="full">
+                          <Tag.Label>{value}</Tag.Label>
+                          <Tag.EndElement>
+                            <Tag.CloseTrigger
+                              aria-label={fill(labels.groundRemove, { item: value })}
+                              rounded="full"
+                              cursor="pointer"
+                              _hover={{ bg: { base: 'yellow.200', _dark: 'yellow.800' } }}
+                              onClick={() =>
+                                setDraft((current) => ({
+                                  ...current,
+                                  ground: current.ground.filter((item) => item !== value),
+                                }))
+                              }
+                            />
+                          </Tag.EndElement>
+                        </Tag.Root>
                       ))}
                     </Flex>
                   )}
@@ -543,24 +544,27 @@ export function ProjectsTable({ rows, countries, grounds, lang, labels, download
         {download}
       </Flex>
       <Table.ScrollArea borderWidth="1px" rounded="lg">
-        <Table.Root minW="3xl" aria-describedby={labels.caption ? captionId : undefined}>
+        <Table.Root minW="4xl" aria-describedby={labels.caption ? captionId : undefined}>
           <Table.Header>
             <Table.Row>
-              <SortableHeader column="crossingId" sort={sort} onSort={onSort}>
-                {labels.crossingId}
+              <SortableHeader column="year" sort={sort} onSort={onSort} textAlign="end">
+                {labels.year}
+              </SortableHeader>
+              <SortableHeader column="countryName" sort={sort} onSort={onSort}>
+                {labels.country}
               </SortableHeader>
               <SortableHeader column="title" sort={sort} onSort={onSort}>
                 {labels.title}
               </SortableHeader>
-              <SortableHeader column="year" sort={sort} onSort={onSort} textAlign="end">
-                {labels.year}
-              </SortableHeader>
-              <SortableHeader column="length" sort={sort} onSort={onSort} textAlign="end">
-                {labels.length}
+              <SortableHeader column="crossingId" sort={sort} onSort={onSort}>
+                {labels.crossingId}
               </SortableHeader>
               <Table.ColumnHeader whiteSpace="nowrap" {...headerProps}>
                 {labels.pipeDuct}
               </Table.ColumnHeader>
+              <SortableHeader column="length" sort={sort} onSort={onSort} textAlign="end">
+                {labels.length}
+              </SortableHeader>
               <Table.ColumnHeader whiteSpace="nowrap" {...headerProps}>
                 {labels.ground}
               </Table.ColumnHeader>
@@ -579,22 +583,23 @@ export function ProjectsTable({ rows, countries, grounds, lang, labels, download
             )}
             {visible.map((row) => (
               <Table.Row key={row.id}>
+                <Table.Cell textAlign="end">{row.year ?? '–'}</Table.Cell>
                 <Table.Cell whiteSpace="nowrap" fontWeight="semibold">
-                  {row.crossingId || '–'}
+                  {row.countryName || '–'}
                 </Table.Cell>
                 <Table.Cell minW="64">{row.title}</Table.Cell>
-                <Table.Cell textAlign="end">{row.year ?? '–'}</Table.Cell>
+                <Table.Cell whiteSpace="nowrap">{row.crossingId || '–'}</Table.Cell>
+                <Table.Cell whiteSpace="nowrap">{row.pipeDuct || '–'}</Table.Cell>
                 <Table.Cell textAlign="end" whiteSpace="nowrap">
                   {row.length != null ? `${row.length.toLocaleString(lang)} m` : '–'}
                 </Table.Cell>
-                <Table.Cell whiteSpace="nowrap">{row.pipeDuct || '–'}</Table.Cell>
                 <Table.Cell minW="48">
                   {row.ground.length ? (
                     <Flex wrap="wrap" gap="1.5">
                       {row.ground.map((condition) => (
-                        <Badge key={condition} size="xs" {...groundBadgeProps}>
-                          {condition}
-                        </Badge>
+                        <Tag.Root key={condition} size="sm" minH="4" px="1" {...groundTagProps}>
+                          <Tag.Label textStyle="2xs">{condition}</Tag.Label>
+                        </Tag.Root>
                       ))}
                     </Flex>
                   ) : (

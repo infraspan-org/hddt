@@ -1,5 +1,5 @@
-import { Badge, Box, DataList, Flex, Link as ChakraLink, Skeleton, SkeletonText, Text } from '@chakra-ui/react';
-import { groundBadgeProps } from '@/components/ui/ground-badge';
+import { Box, DataList, Flex, Link as ChakraLink, Skeleton, SkeletonText, Tag, Text } from '@chakra-ui/react';
+import { groundTagProps } from '@/components/ui/ground-tag';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LuArrowLeft } from 'react-icons/lu';
@@ -56,9 +56,9 @@ async function ProjectDetail({ params }: Pick<PageProps<'/[lang]/projects/[slug]
       value: project.ground_conditions?.length ? (
         <Flex wrap="wrap" gap="2" justify={{ base: 'flex-start', sm: 'flex-end' }}>
           {project.ground_conditions.map((condition) => (
-            <Badge key={condition} {...groundBadgeProps}>
-              {condition}
-            </Badge>
+            <Tag.Root key={condition} size="md" {...groundTagProps}>
+              <Tag.Label>{condition}</Tag.Label>
+            </Tag.Root>
           ))}
         </Flex>
       ) : null,

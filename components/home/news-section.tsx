@@ -12,7 +12,7 @@ import { localize } from '@/sanity/lib/localize';
 import { getNewsList } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
 import { NewsCard, type NewsGridItem } from '@/components/news/news-card';
-import { formatNewsDate, newsBadge } from '@/lib/news';
+import { formatNewsDate, newsTag } from '@/lib/news';
 import { NewsSkeleton } from './section-skeletons';
 
 const LATEST_COUNT = 10;
@@ -74,7 +74,7 @@ async function CmsNewsSection({ lang }: { lang: string }) {
     href: `/${lang}/news/${post.slug}`,
     title: localize(post.title, lang),
     date: formatNewsDate(lang, post.published_at),
-    ...newsBadge(post.category, lang),
+    ...newsTag(post.category, lang),
     image: post.image,
   }));
   return <NewsSectionContent lang={lang} siteText={siteText} items={items} />;
