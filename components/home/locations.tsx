@@ -38,7 +38,7 @@ function toMapLocations(lang: string, countries: Country[], projects: Project[])
           title: localize(project.title, lang),
           summary: localize(project.summary, lang) || null,
           href: `/${lang}/projects/${project.slug}`,
-          allHref: `/${lang}/projects?country=${project.country}#all-projects`,
+          allHref: country.code ? `/${lang}/projects?country=${encodeURIComponent(country.code)}#all-projects` : null,
         },
       },
     ];

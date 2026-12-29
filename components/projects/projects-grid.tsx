@@ -19,6 +19,7 @@ import {
   VisuallyHidden,
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { LuArrowUp, LuRotateCcw } from 'react-icons/lu';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
 import { fill } from '@/lib/template';
@@ -157,8 +158,13 @@ function GroundCombobox({
 }
 
 export function ProjectsGrid({ items, countries, grounds, labels }: Props) {
+  const searchParams = useSearchParams();
   const [query, setQuery] = useState('');
-  const [country, setCountry] = useState('');
+  const [country, setCountry] = useState(() => {
+    // The map dialog links here with ?country=<code>
+    const requested = searchParams.get('country') ?? '';
+    return countries.some((option) => option.value === requested) ? requested : '';
+  });
   const [minLength, setMinLength] = useState('');
   const [ground, setGround] = useState<string[]>([]);
   // Changing it remounts the ground combobox, which clears its text

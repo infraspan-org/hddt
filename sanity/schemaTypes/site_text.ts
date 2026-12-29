@@ -277,7 +277,7 @@ export const site_text = defineType({
       'home_locations_all_projects',
       'Locations dialog: All projects link',
       'home',
-      'Link to every project in that country, e.g. “All projects in this country”.'
+      'Link to the Projects page, filtered to that country. {country} is replaced with the country name, e.g. “Explore all projects in {country}”.'
     ),
     text('home_locations_close', 'Locations dialog: Close button label', 'home', 'Read aloud by screen readers.'),
     text('home_news_heading', 'News: Heading', 'home', 'Heading of the News section.'),

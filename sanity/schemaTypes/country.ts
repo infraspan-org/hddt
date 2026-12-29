@@ -24,10 +24,10 @@ export const country = defineType({
     defineField({
       name: 'code',
       title: 'Country',
-      description: 'Used to find this country’s project for its map marker.',
+      description:
+        'The country’s ISO code. Used by the “All projects” link in the map dialog, which opens the Projects page filtered to this country. For a country that only has a marker on the map, it also finds that country’s project.',
       type: 'string',
       options: { list: countryOptions },
-      hidden: ({ document }) => document?.has_page !== false,
     }),
     defineField({
       name: 'has_page',

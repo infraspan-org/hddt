@@ -214,7 +214,7 @@ export type Country = {
   _id: string;
   slug: string;
   name: Localized;
-  // ISO 3166-1 alpha-2 code. Only set for map-only countries, to find their projects
+  // ISO 3166-1 alpha-2 code. For map-only countries it finds their project; for all it filters the Projects page
   code: string | null;
   // False for a country that only has a marker on the map, for its projects
   hasPage: boolean;

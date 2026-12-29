@@ -33,7 +33,7 @@ export type MapLocation = {
   image: string | null;
   // Present when HDDT operates in the country
   page?: { href: string; summary: string | null };
-  project?: { title: string; summary: string | null; href: string; allHref: string };
+  project?: { title: string; summary: string | null; href: string; allHref: string | null };
 };
 
 export type MapLabels = {
@@ -296,7 +296,9 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                           )}
                           <Stack mt="5" gap="5">
                             <DialogLink href={selected.project.href}>{withCountry(labels.projectLink)}</DialogLink>
-                            <DialogLink href={selected.project.allHref}>{withCountry(labels.allProjects)}</DialogLink>
+                            {selected.project.allHref && (
+                              <DialogLink href={selected.project.allHref}>{withCountry(labels.allProjects)}</DialogLink>
+                            )}
                           </Stack>
                         </Flex>
                       )}
