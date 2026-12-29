@@ -3,7 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
-// Next.js keeps the scroll position when part of the new page is still in view; every new page starts at the top instead.
+// Next.js keeps the scroll position when part of the new page is still in view; every new page starts at the top instead,
+// or at the section named in the URL hash.
 // Back/forward keep the browser's restored position, and every new page starts at the top.
 export function ScrollToTop() {
   const pathname = usePathname();
@@ -25,7 +26,10 @@ export function ScrollToTop() {
       fromHistory.current = false;
       return;
     }
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    // A link to a section of the new page (e.g. /projects#all-projects) lands on that section
+    const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (target) target.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname]);
 
   return null;

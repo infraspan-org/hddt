@@ -545,9 +545,7 @@ export function ProjectsTable({ rows, countries, grounds, lang, labels, download
               <SortableHeader column="length" sort={sort} onSort={onSort} textAlign="end">
                 {labels.length}
               </SortableHeader>
-              <SortableHeader column="pipeDuct" sort={sort} onSort={onSort}>
-                {labels.pipeDuct}
-              </SortableHeader>
+              <Table.ColumnHeader whiteSpace="nowrap">{labels.pipeDuct}</Table.ColumnHeader>
               <Table.ColumnHeader whiteSpace="nowrap" {...headerProps}>
                 {labels.ground}
               </Table.ColumnHeader>
