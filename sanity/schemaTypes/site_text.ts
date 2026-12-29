@@ -336,47 +336,105 @@ export const site_text = defineType({
       'projects_experience_register_download',
       'Experience register: Download button',
       'projects',
-      'Button above the project filters that downloads the Corporate download marked as the experience register. Hidden when none is marked.'
+      'Button next to the search box that downloads the Corporate download marked as the experience register. Hidden when none is marked.'
     ),
     text(
       'projects_card_link',
       'Card link',
       'projects',
-      'Link at the bottom of each project card (home page, Projects page and country pages), e.g. "View project".'
+      'Link at the bottom of each project card (home page, Projects page and country pages), e.g. "View project". Also the screen reader label of the link button in each row of the projects table.'
     ),
     text(
       'projects_label_crossing_id',
       'Label: Crossing / reference ID',
       'projects',
-      'Detail label on each project page.'
+      'Detail label on each project page and column heading of the projects table.'
     ),
-    text('projects_label_year', 'Label: Year', 'projects', 'Detail label on each project page.'),
+    text('projects_label_title', 'Label: Title', 'projects', 'Column heading of the projects table.'),
+    text(
+      'projects_label_year',
+      'Label: Year',
+      'projects',
+      'Detail label on each project page and column heading of the projects table.'
+    ),
     text(
       'projects_label_country',
       'Label: Country',
       'projects',
       'Country filter label and detail label on each project page.'
     ),
-    text('projects_label_pipe_duct', 'Label: Pipe', 'projects', 'Detail label on each project page.'),
+    text(
+      'projects_label_pipe_duct',
+      'Label: Pipe',
+      'projects',
+      'Detail label on each project page and column heading of the projects table.'
+    ),
     text(
       'projects_label_length',
       'Label: Length',
       'projects',
-      'Detail label on each project page. Values are in metres.'
+      'Detail label on each project page and column heading of the projects table. Values are in metres.'
     ),
     text(
       'projects_label_ground_conditions',
       'Label: Ground conditions',
       'projects',
-      'Ground conditions filter label and detail label on each project page.'
+      'Ground conditions filter label, column heading of the projects table and detail label on each project page.'
+    ),
+    text(
+      'projects_table_actions',
+      'Table: Actions column',
+      'projects',
+      'Screen reader name of the last column of the projects table, which holds the link to each project. Not visible on screen.'
+    ),
+    text(
+      'projects_table_caption',
+      'Table: Caption',
+      'projects',
+      'Optional note shown under the projects table, e.g. "Lengths are in metres." Hidden when empty.'
+    ),
+    text(
+      'projects_table_pagination',
+      'Table: Pagination label',
+      'projects',
+      'Screen reader label of the page buttons under the projects table, e.g. "Pages".'
+    ),
+    text(
+      'projects_table_page',
+      'Table: Page button label',
+      'projects',
+      'Screen reader label of each page button. {page} is replaced by the page number, e.g. "Page {page}".'
+    ),
+    text(
+      'projects_table_range',
+      'Table: Rows shown',
+      'projects',
+      'Shown next to the page buttons. {start}, {end} and {count} are replaced by numbers, e.g. "{start}–{end} of {count}".'
     ),
     text('projects_empty', 'No projects text', 'projects', 'Shown when there are no projects yet.'),
-    text('projects_filter_search', 'Filter: Search label', 'projects', 'Label of the search box above the list.'),
+    text(
+      'projects_filter_search',
+      'Filter: Search label',
+      'projects',
+      'Screen reader label of the search box above the table.'
+    ),
     text(
       'projects_filter_search_placeholder',
       'Filter: Search placeholder',
       'projects',
       'Hint inside the search box, e.g. "Title, description or reference ID".'
+    ),
+    text(
+      'projects_filter_button',
+      'Filter: Filters button',
+      'projects',
+      'Button next to the search box that opens the filters dialog. Also the dialog’s title, e.g. "Filters".'
+    ),
+    text(
+      'projects_filter_save',
+      'Filter: Save button',
+      'projects',
+      'Button in the filters dialog that applies the chosen filters, e.g. "Save".'
     ),
     text(
       'projects_filter_min_length',
@@ -396,8 +454,18 @@ export const site_text = defineType({
       'projects',
       'Hint in the ground conditions box.'
     ),
-    text('projects_filter_reset', 'Filter: Reset button', 'projects', 'Button that clears all filters.'),
-    text('projects_no_match', 'Filter: No match text', 'projects', 'Shown when no project matches the filters.'),
+    text(
+      'projects_filter_reset',
+      'Filter: Reset button',
+      'projects',
+      'Button in the filters dialog that clears all filters.'
+    ),
+    text(
+      'projects_no_match',
+      'Filter: No match text',
+      'projects',
+      'Shown in the table when no project matches the search or filters.'
+    ),
     text(
       'projects_filter_min_length_placeholder',
       'Filter: Minimum length hint',
@@ -445,29 +513,25 @@ export const site_text = defineType({
       'fleet_enquire_button',
       'Inquire now button',
       'fleet',
-      'Button in the bar that appears when equipment is ticked in the Equipment sales table. Goes to the Contact Us page.'
-    ),
-    text('fleet_label_name', 'Table: Name', 'fleet', 'Column heading of the Equipment sales table.'),
-    text('fleet_label_model', 'Table: Model', 'fleet', 'Column heading of the Equipment sales table.'),
-    text('fleet_label_year', 'Table: Year', 'fleet', 'Column heading of the Equipment sales table.'),
-    text('fleet_label_price', 'Table: Price', 'fleet', 'Column heading of the Equipment sales table.'),
-    text(
-      'fleet_select_all',
-      'Table: Select all',
-      'fleet',
-      'Screen reader label of the checkbox that ticks every row. Not visible on screen.'
+      'Button in the bar that appears when equipment is selected in Equipment sales. Goes to the Contact Us page.'
     ),
     text(
-      'fleet_select_row',
-      'Table: Select row',
+      'fleet_card_select',
+      'Card: Select button',
       'fleet',
-      'Screen reader label of each row checkbox, followed by the equipment name. Not visible on screen.'
+      'Button on each Equipment sales card that adds it to the enquiry, e.g. "Select".'
+    ),
+    text(
+      'fleet_card_selected',
+      'Card: Selected button',
+      'fleet',
+      'The same button once the card is selected. Pressing it again removes it, e.g. "Selected".'
     ),
     text(
       'fleet_selected',
-      'Table: Selected count',
+      'Selected count',
       'fleet',
-      'Shown in the bar when rows are ticked. {count} is replaced with the number, e.g. "{count} selected".'
+      'Shown in the bar when equipment is selected. {count} is replaced with the number, e.g. "{count} selected".'
     ),
     text('fleet_our_fleet_heading', 'Our fleet: Heading', 'fleet', 'Heading of the Our fleet section.'),
     text('fleet_our_fleet_description', 'Our fleet: Text', 'fleet', 'Text under the Our fleet heading.'),
@@ -481,7 +545,7 @@ export const site_text = defineType({
       'fleet_sales_empty',
       'Equipment sales: Empty text',
       'fleet',
-      'Shown in the sales table when nothing is for sale, e.g. "No equipment for sale right now."'
+      'Shown in Equipment sales when nothing is for sale, e.g. "No equipment for sale right now."'
     ),
     text(
       'fleet_equipment_sales_heading',

@@ -13,10 +13,10 @@ import { fixedPageMetadata } from '@/lib/metadata';
 import { countryName } from '@/sanity/lib/countryCodes';
 import { localize } from '@/sanity/lib/localize';
 import { getExperienceRegister, getProjects, getProjectsPageFeatured } from '@/sanity/lib/queries';
-import { getSiteText, t } from '@/sanity/lib/siteText';
+import { getSiteText, optionalText, t } from '@/sanity/lib/siteText';
 import { PageHeader } from '@/components/layout/page-header';
 import { ProjectCard } from '@/components/projects/project-card';
-import { ProjectsGrid, ProjectsGridSkeleton } from '@/components/projects/projects-grid';
+import { ProjectsTable, ProjectsTableSkeleton } from '@/components/projects/projects-table';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/projects'>): Promise<Metadata> {
   const { lang } = await params;
@@ -57,53 +57,71 @@ async function AllProjects({ params }: Params) {
   );
 
   return (
-    <>
-      {register && (
-        <Button asChild colorPalette="secondary" variant="outline" alignSelf="flex-start" mb="6">
-          <a href={register.url} download>
-            <LuDownload />
-            {t(siteText, 'projects_experience_register_download', lang)}
-          </a>
-        </Button>
-      )}
-      <ProjectsGrid
-        items={projects.map((project) => ({
-          id: project._id,
-          card: <ProjectCard project={project} lang={lang} siteText={siteText} />,
-          country: project.country,
-          length: project.length,
-          ground: project.ground_conditions ?? [],
-          search: [project.crossing_id, localize(project.title, lang), localize(project.summary, lang)]
-            .filter(Boolean)
-            .join(' ')
-            .toLowerCase(),
-        }))}
-        countries={countries}
-        grounds={grounds}
-        labels={{
-          search: t(siteText, 'projects_filter_search', lang),
-          searchPlaceholder: t(siteText, 'projects_filter_search_placeholder', lang),
-          country: t(siteText, 'projects_label_country', lang),
-          allCountries: t(siteText, 'projects_filter_all', lang),
-          minLength: t(siteText, 'projects_filter_min_length', lang),
-          minLengthPlaceholder: t(siteText, 'projects_filter_min_length_placeholder', lang),
-          ground: t(siteText, 'projects_label_ground_conditions', lang),
-          groundPlaceholder: t(siteText, 'projects_filter_ground_placeholder', lang),
-          groundSelected: t(siteText, 'projects_filter_ground_selected', lang),
-          groundOpen: t(siteText, 'projects_filter_ground_open', lang),
-          groundClear: t(siteText, 'projects_filter_ground_clear', lang),
-          groundRemove: t(siteText, 'projects_filter_ground_remove', lang),
-          groundNoResults: t(siteText, 'projects_filter_ground_no_results', lang),
-          groundResults: t(siteText, 'projects_filter_ground_results', lang),
-          reset: t(siteText, 'projects_filter_reset', lang),
-          loading: t(siteText, 'common_loading', lang),
-          end: t(siteText, 'common_list_end', lang),
-          backToTop: t(siteText, 'common_back_to_top', lang),
-          empty: t(siteText, 'projects_empty', lang),
-          noMatch: t(siteText, 'projects_no_match', lang),
-        }}
-      />
-    </>
+    <ProjectsTable
+      lang={lang}
+      download={
+        register && (
+          <Button asChild colorPalette="secondary" variant="outline" flexShrink={0}>
+            <a href={register.url} download>
+              <LuDownload />
+              {t(siteText, 'projects_experience_register_download', lang)}
+            </a>
+          </Button>
+        )
+      }
+      rows={projects.map((project) => ({
+        id: project._id,
+        href: `/${lang}/projects/${project.slug}`,
+        crossingId: project.crossing_id ?? '',
+        title: localize(project.title, lang),
+        year: project.year,
+        country: project.country,
+        length: project.length,
+        pipeDuct: project.pipe_duct ?? '',
+        ground: project.ground_conditions ?? [],
+        search: [project.crossing_id, localize(project.title, lang), localize(project.summary, lang)]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase(),
+      }))}
+      countries={countries}
+      grounds={grounds}
+      labels={{
+        search: t(siteText, 'projects_filter_search', lang),
+        searchPlaceholder: t(siteText, 'projects_filter_search_placeholder', lang),
+        filters: t(siteText, 'projects_filter_button', lang),
+        save: t(siteText, 'projects_filter_save', lang),
+        close: t(siteText, 'common_close', lang),
+        country: t(siteText, 'projects_label_country', lang),
+        allCountries: t(siteText, 'projects_filter_all', lang),
+        minLength: t(siteText, 'projects_filter_min_length', lang),
+        minLengthPlaceholder: t(siteText, 'projects_filter_min_length_placeholder', lang),
+        ground: t(siteText, 'projects_label_ground_conditions', lang),
+        groundPlaceholder: t(siteText, 'projects_filter_ground_placeholder', lang),
+        groundSelected: t(siteText, 'projects_filter_ground_selected', lang),
+        groundOpen: t(siteText, 'projects_filter_ground_open', lang),
+        groundClear: t(siteText, 'projects_filter_ground_clear', lang),
+        groundRemove: t(siteText, 'projects_filter_ground_remove', lang),
+        groundNoResults: t(siteText, 'projects_filter_ground_no_results', lang),
+        groundResults: t(siteText, 'projects_filter_ground_results', lang),
+        reset: t(siteText, 'projects_filter_reset', lang),
+        crossingId: t(siteText, 'projects_label_crossing_id', lang),
+        title: t(siteText, 'projects_label_title', lang),
+        year: t(siteText, 'projects_label_year', lang),
+        length: t(siteText, 'projects_label_length', lang),
+        pipeDuct: t(siteText, 'projects_label_pipe_duct', lang),
+        actions: t(siteText, 'projects_table_actions', lang),
+        view: t(siteText, 'projects_card_link', lang),
+        caption: optionalText(siteText, 'projects_table_caption', lang),
+        pagination: t(siteText, 'projects_table_pagination', lang),
+        previous: t(siteText, 'common_previous', lang),
+        next: t(siteText, 'common_next', lang),
+        page: t(siteText, 'projects_table_page', lang),
+        range: t(siteText, 'projects_table_range', lang),
+        empty: t(siteText, 'projects_empty', lang),
+        noMatch: t(siteText, 'projects_no_match', lang),
+      }}
+    />
   );
 }
 
@@ -147,7 +165,7 @@ export default function ProjectsPage(props: PageProps<'/[lang]/projects'>) {
         <Suspense fallback={<Skeleton h="9" w="64" mb="6" />}>
           <Heading params={props.params} textKey="projects_all_heading" id="all-projects" />
         </Suspense>
-        <Suspense fallback={<ProjectsGridSkeleton />}>
+        <Suspense fallback={<ProjectsTableSkeleton />}>
           <AllProjects params={props.params} />
         </Suspense>
       </Section>

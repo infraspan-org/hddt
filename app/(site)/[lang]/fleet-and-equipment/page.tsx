@@ -1,4 +1,4 @@
-import { Box, Flex, Skeleton, Stack } from '@chakra-ui/react';
+import { Box, Flex, SimpleGrid, Stack } from '@chakra-ui/react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LuTruck } from 'react-icons/lu';
@@ -13,7 +13,7 @@ import { getEquipment } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { InfoSection, InfoSectionSkeleton } from '@/components/layout/info-section';
 import { PageHeader } from '@/components/layout/page-header';
-import { EquipmentTable } from '@/components/fleet/equipment-table';
+import { EquipmentSales } from '@/components/fleet/equipment-sales';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/fleet-and-equipment'>): Promise<Metadata> {
   const { lang } = await params;
@@ -38,13 +38,21 @@ function FleetGallerySkeleton() {
   );
 }
 
-function SalesTableSkeleton() {
+// Spinner over invisible cards, so the section keeps its height when the cards arrive
+function SalesSkeleton() {
   return (
-    <Stack mt="6" gap="3">
-      {Array.from({ length: 5 }, (_, i) => (
-        <Skeleton key={i} h="12" rounded="md" />
-      ))}
-    </Stack>
+    <Flex mt="8">
+      <LoadingSpinner>
+        <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap={{ base: '4.5', md: '6' }}>
+          {Array.from({ length: 3 }, (_, i) => (
+            <Stack key={i} gap="0">
+              <Box aspectRatio="4/3" />
+              <Box h="64" />
+            </Stack>
+          ))}
+        </SimpleGrid>
+      </LoadingSpinner>
+    </Flex>
   );
 }
 
@@ -72,28 +80,23 @@ async function FleetGallery({ params }: { params: Promise<{ lang: string }> }) {
   );
 }
 
-async function SalesTable({ params }: { params: Promise<{ lang: string }> }) {
+async function Sales({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   const [siteText, equipment] = await Promise.all([getSiteText(), getEquipment()]);
   const items = equipment.filter((item) => item.for_sale);
   return (
-    <EquipmentTable
+    <EquipmentSales
       contactHref={`/${lang}${contactPath('equipment_sales')}`}
-      rows={items.map((item) => ({
+      items={items.map((item) => ({
         id: item._id,
         name: localize(item.name, lang),
-        model: item.model || '–',
-        year: item.year ? String(item.year) : '–',
-        price: item.price || '–',
+        description: localize(item.description, lang),
+        image: item.image,
       }))}
       labels={{
-        name: t(siteText, 'fleet_label_name', lang),
-        model: t(siteText, 'fleet_label_model', lang),
-        year: t(siteText, 'fleet_label_year', lang),
-        price: t(siteText, 'fleet_label_price', lang),
-        selectAll: t(siteText, 'fleet_select_all', lang),
-        selectRow: t(siteText, 'fleet_select_row', lang),
-        selected: t(siteText, 'fleet_selected', lang),
+        select: t(siteText, 'fleet_card_select', lang),
+        selected: t(siteText, 'fleet_card_selected', lang),
+        selectedCount: t(siteText, 'fleet_selected', lang),
         inquire: t(siteText, 'fleet_enquire_button', lang),
         empty: t(siteText, 'fleet_sales_empty', lang),
       }}
@@ -116,7 +119,7 @@ export default function FleetPage({ params }: PageProps<'/[lang]/fleet-and-equip
               <FleetGallerySkeleton />
             </InfoSectionSkeleton>
             <InfoSectionSkeleton>
-              <SalesTableSkeleton />
+              <SalesSkeleton />
             </InfoSectionSkeleton>
           </>
         }
@@ -137,8 +140,8 @@ export default function FleetPage({ params }: PageProps<'/[lang]/fleet-and-equip
           headingKey="fleet_equipment_sales_heading"
           descriptionKey="fleet_equipment_sales_description"
         >
-          <Suspense fallback={<SalesTableSkeleton />}>
-            <SalesTable params={params} />
+          <Suspense fallback={<SalesSkeleton />}>
+            <Sales params={params} />
           </Suspense>
         </InfoSection>
       </Suspense>

@@ -4,4 +4,5 @@ export const groundBadgeProps = {
   bg: { base: 'yellow.100', _dark: 'yellow.900' },
   color: { base: 'yellow.800', _dark: 'yellow.200' },
   fontWeight: 'bold',
+  textTransform: 'uppercase',
 } as const;

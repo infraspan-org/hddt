@@ -50,9 +50,7 @@ export type SiteTextKey =
   | 'home_fleet_heading'
   | 'home_fleet_button'
   | 'fleet_enquire_button'
-  | `fleet_label_${'name' | 'model' | 'year' | 'price'}`
-  | 'fleet_select_all'
-  | 'fleet_select_row'
+  | `fleet_card_${'select' | 'selected'}`
   | 'fleet_selected'
   | 'home_projects_heading'
   | 'home_projects_button'
@@ -82,9 +80,10 @@ export type SiteTextKey =
   | 'news_back_to_all'
   | 'projects_card_link'
   | 'projects_experience_register_download'
-  | `projects_label_${'crossing_id' | 'year' | 'country' | 'pipe_duct' | 'length' | 'ground_conditions'}`
+  | `projects_label_${'crossing_id' | 'title' | 'year' | 'country' | 'pipe_duct' | 'length' | 'ground_conditions'}`
   | 'projects_empty'
-  | `projects_filter_${'search' | 'search_placeholder' | 'min_length' | 'all' | 'ground_placeholder' | 'reset'}`
+  | `projects_filter_${'search' | 'search_placeholder' | 'min_length' | 'all' | 'ground_placeholder' | 'reset' | 'button' | 'save'}`
+  | `projects_table_${'actions' | 'caption' | 'pagination' | 'page' | 'range'}`
   | 'projects_no_match'
   | 'projects_featured_empty'
   | 'projects_country_empty'
