@@ -12,6 +12,7 @@ import {
   LuMapPin,
   LuMenu,
   LuNewspaper,
+  LuPhone,
   LuTruck,
   LuUser,
   LuWrench,
@@ -30,6 +31,7 @@ const entryIcons: Record<string, React.ReactNode> = {
   nav_careers: <LuBriefcase />,
   nav_about_us: <LuUser />,
   nav_news: <LuNewspaper />,
+  nav_contact_us: <LuPhone />,
 };
 
 const menuButtonProps = {

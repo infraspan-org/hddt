@@ -87,7 +87,6 @@ function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarPro
   }, []);
 
   const contact = entries.find((entry) => entry.key === CONTACT_KEY);
-  const menuEntries = entries.filter((entry) => entry.key !== CONTACT_KEY);
 
   return (
     <>
@@ -125,7 +124,7 @@ function NavBarView({ home, entries, menuLabels, settings, pathname }: NavBarPro
                 open={mobileOpen}
                 setOpen={changeMobileOpen}
                 home={home}
-                entries={menuEntries}
+                entries={entries}
                 labels={menuLabels}
               />
               <SettingsMenu settings={settings} pathname={pathname} open={settingsOpen} setOpen={setSettingsOpen} />
