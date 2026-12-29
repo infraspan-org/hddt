@@ -45,17 +45,9 @@ function NavContent({ lang, siteText, countries = [] }: { lang: string; siteText
       }}
       settings={{
         label: t(siteText, 'nav_settings', lang),
-        themeLabel: t(siteText, 'nav_settings_theme', lang),
         lightLabel: t(siteText, 'nav_settings_light', lang),
         darkLabel: t(siteText, 'nav_settings_dark', lang),
         systemLabel: t(siteText, 'nav_settings_system', lang),
-        languageLabel: t(siteText, 'nav_settings_language', lang),
-        closeLabel: t(siteText, 'common_close', lang),
-        lang,
-        languages: [
-          { locale: 'en', label: 'English' },
-          { locale: 'th', label: 'ไทย' },
-        ],
       }}
     />
   );

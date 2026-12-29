@@ -3,6 +3,7 @@ import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { FaFacebook, FaLinkedin, FaXTwitter } from 'react-icons/fa6';
+import { LanguageSelect } from './language-select';
 import { pageBackground } from '@/components/ui/section';
 import { navItems } from '@/lib/routes';
 import { toLanguageId } from '@/sanity/env';
@@ -72,10 +73,21 @@ function FooterContent({
               />
             </Stack>
           </Stack>
-          <Text as="small" display="block" fontSize="xs" mt={10} pt={3.5}>
-            © {year ? `${year} ` : ''}
-            {t(siteText, 'footer_company_name', lang)}
-          </Text>
+          <Stack
+            direction={{ base: 'column', md: 'row' }}
+            justify="space-between"
+            align={{ md: 'center' }}
+            mt={10}
+            gap={5}
+          >
+            <Box w={{ base: 'max-content', md: 'auto' }} order={{ md: 2 }}>
+              <LanguageSelect lang={lang} label={t(siteText, 'nav_settings_language', lang)} />
+            </Box>
+            <Text as="small" display="block" fontSize="xs" pt={{ md: 3.5 }}>
+              © {year ? `${year} ` : ''}
+              {t(siteText, 'footer_company_name', lang)}
+            </Text>
+          </Stack>
         </Box>
       </Container>
     </Box>
