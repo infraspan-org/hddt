@@ -91,7 +91,7 @@ export const project = defineType({
       to: [{ type: 'country' }],
       options: { filter: 'has_page != false' },
     }),
-    defineField({ name: 'pipe_duct', description: 'e.g. 42"', type: 'string' }),
+    defineField({ name: 'pipe_duct', description: 'Size in original units, e.g. 42" or 30 x 180 mm', type: 'string' }),
     defineField({
       name: 'length',
       title: 'Length (metres)',
