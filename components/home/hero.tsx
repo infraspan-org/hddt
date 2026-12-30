@@ -85,7 +85,7 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
           <HeroProjectsButton label={t(siteText, 'hero_projects_button', lang)} />
           <Button
             asChild
-            variant="ghost"
+            variant={{ base: 'outline', md: 'ghost' }}
             colorPalette="secondary"
             color={{ base: 'white', md: 'colorPalette.fg' }}
             _hover={{ color: 'colorPalette.fg' }}
