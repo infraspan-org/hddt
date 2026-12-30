@@ -125,6 +125,8 @@ export type SiteTextKey =
   | 'news_filter_all'
   | 'news_card_link'
   | 'news_empty'
+  | 'error_404_title'
+  | 'error_home_button'
   | 'meta_site_name'
   | 'meta_default_description'
   | `meta_${'home' | 'about_us' | 'projects' | 'news' | 'contact_us'}_${'title' | 'description'}`;

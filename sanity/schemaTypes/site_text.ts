@@ -16,6 +16,7 @@ const groups = [
   // { name: 'careers', title: 'Careers page' },
   { name: 'contact_us', title: 'Contact Us Page' },
   { name: 'news', title: 'News Page' },
+  { name: 'error_pages', title: 'Error Pages' },
   { name: 'seo', title: 'Search & Sharing (SEO)' },
 ];
 
@@ -839,6 +840,13 @@ export const site_text = defineType({
       'common',
       'Button after the end of list text that scrolls to the top, e.g. "Up".'
     ),
+    text(
+      'error_404_title',
+      'Page not found: Heading',
+      'error_pages',
+      'Big heading under the "404" badge, e.g. "This page could not be found".'
+    ),
+    text('error_home_button', 'Home button', 'error_pages', 'Button on the 404 page that goes to the home page.'),
     text(
       'meta_site_name',
       'Site name',

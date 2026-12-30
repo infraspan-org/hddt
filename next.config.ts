@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
+    globalNotFound: true,
     // Room for the contact form's attachments (4 MB, see lib/contact/categories.ts) plus the form fields.
     // Vercel rejects function request bodies over 4.5 MB anyway.
     serverActions: { bodySizeLimit: '4.5mb' },
