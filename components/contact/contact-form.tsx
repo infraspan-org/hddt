@@ -359,7 +359,9 @@ export function ContactForm({
                   </Icon>
                   <FileUpload.DropzoneContent>
                     <Box>{labels.attachmentsDropzone}</Box>
-                    <Box color="fg.muted">{labels.attachmentsHint}</Box>
+                    <Box color="fg.muted" fontSize="xs">
+                      {labels.attachmentsHint}
+                    </Box>
                   </FileUpload.DropzoneContent>
                 </FileUpload.Dropzone>
                 <FileUpload.List showSize clearable />
