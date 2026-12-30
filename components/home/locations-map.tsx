@@ -195,7 +195,7 @@ function CountryAvatar({ location }: { location: MapLocation }) {
 function VisitButton({ location, labels }: { location: MapLocation; labels: MapLabels }) {
   if (!location.page) return null;
   return (
-    <Button asChild colorPalette="accent" size="sm">
+    <Button asChild colorPalette="secondary" size="sm">
       <Link href={location.page.href}>{fill(labels.visit, { country: location.name })}</Link>
     </Button>
   );

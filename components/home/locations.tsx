@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { Section } from '@/components/ui/section';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { skipSanity } from '@/sanity/lib/client';
-import { devMapCountries, devMapProjects } from '@/sanity/lib/devMapData';
+import { devMapCountries } from '@/sanity/lib/devMapData';
 import { localize } from '@/sanity/lib/localize';
 import { getCountryProjects, getMapCountries, type Country, type Project } from '@/sanity/lib/queries';
 import { getSiteText, t, type SiteText } from '@/sanity/lib/siteText';
@@ -86,7 +86,7 @@ function LocationsContent({
 
 async function CmsLocations({ lang }: { lang: string }) {
   if (skipSanity) {
-    return <LocationsContent lang={lang} siteText={{}} countries={devMapCountries} projects={devMapProjects} />;
+    return <LocationsContent lang={lang} siteText={{}} countries={devMapCountries} projects={[]} />;
   }
   const [siteText, countries, projects] = await Promise.all([getSiteText(), getMapCountries(), getCountryProjects()]);
   return <LocationsContent lang={lang} siteText={siteText} countries={countries} projects={projects} />;
