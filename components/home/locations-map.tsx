@@ -322,9 +322,8 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
     <>
       <Flex direction="column" gap="4" mt={{ base: 3, md: 6 }} position="relative" overflow="hidden">
         <Flex
-          display={{ base: 'none', lg: 'flex' }}
-          justify="flex-end"
-          gap="6"
+          justify={{ lg: 'flex-end' }}
+          gap={{ base: '2', md: '4', lg: '6' }}
           wrap="wrap"
           fontSize="sm"
           color="fg.muted"
