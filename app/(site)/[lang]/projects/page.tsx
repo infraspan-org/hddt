@@ -38,7 +38,7 @@ async function FeaturedProjects({ params }: Params) {
     >
       {featured.slice(0, 6).map((project) => (
         <Box key={project._id} {...carouselItemProps}>
-          <ProjectCard project={project} lang={lang} siteText={siteText} large />
+          <ProjectCard project={project} lang={lang} siteText={siteText} layout="large" />
         </Box>
       ))}
     </CardCarousel>

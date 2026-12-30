@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from 'next/cache';
 import { createClient } from 'next-sanity';
 import { apiVersion, dataset, projectId } from '../env';
 
@@ -12,12 +13,16 @@ export const client = createClient({
 // `next dev` doesn't call Sanity (the pages show the site text keys and empty lists). Set SANITY_IN_DEV=true to call it anyway.
 export const skipSanity = process.env.NODE_ENV === 'development' && process.env.SANITY_IN_DEV !== 'true';
 
-// Fetch with cache tags so the revalidate webhook can refresh affected pages
+// Cached across requests and built into the prerendered pages (and their prefetches), so pages open with their
+// content instead of skeletons. The revalidate webhook refreshes it through the tags. Errors aren't cached.
 export async function sanityFetch<T>(
   query: string,
   params: Record<string, unknown> = {},
   tags: string[] = ['sanity']
 ): Promise<T> {
+  'use cache';
+  cacheLife('max');
+  cacheTag(...tags);
   if (!projectId || skipSanity) return null as T;
-  return client.fetch<T>(query, params, { next: { tags } });
+  return client.fetch<T>(query, params);
 }

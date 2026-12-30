@@ -8,7 +8,9 @@ import {
   CheckboxGroup,
   Field,
   Fieldset,
+  FileUpload,
   Flex,
+  Icon,
   Input,
   NativeSelect,
   Skeleton,
@@ -19,11 +21,12 @@ import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { useRef, useState, useTransition } from 'react';
-import { LuSend } from 'react-icons/lu';
+import { LuSend, LuUpload } from 'react-icons/lu';
 import { toaster } from '@/components/ui/toaster';
-import { contactLimits, isContactCategory } from '@/lib/contact/categories';
+import { attachmentLimits, attachmentTypes, contactLimits, isContactCategory } from '@/lib/contact/categories';
 import { hcaptchaSiteKey } from '@/lib/contact/config';
 import { submitContact } from '@/lib/contact/actions';
+import { fill } from '@/lib/template';
 
 export type ContactFormLabels = {
   category: string;
@@ -36,6 +39,11 @@ export type ContactFormLabels = {
   country: string;
   countryPlaceholder: string;
   message: string;
+  attachments: string;
+  attachmentsDropzone: string;
+  attachmentsHint: string;
+  attachmentsError: string;
+  attachmentsRemove: string;
   submit: string;
   required: string;
   invalidEmail: string;
@@ -56,9 +64,11 @@ type Values = {
   equipment: string[];
   message: string;
 };
-type Errors = Partial<Record<keyof Values | 'captcha', string>>;
+type Errors = Partial<Record<keyof Values | 'captcha' | 'attachments', string>>;
 
 const emptyValues: Values = { category: '', name: '', email: '', phone: '', country: '', equipment: [], message: '' };
+
+const totalSize = (files: File[]) => files.reduce((total, file) => total + file.size, 0);
 
 export function ContactFormSkeleton() {
   return (
@@ -70,6 +80,10 @@ export function ContactFormSkeleton() {
             <Skeleton h="10" />
           </Stack>
         ))}
+        <Stack gap="2">
+          <Skeleton h="4" w="24" />
+          <Skeleton h="32" />
+        </Stack>
         <Stack gap="2">
           <Skeleton h="4" w="24" />
           <Skeleton h="32" />
@@ -109,6 +123,8 @@ export function ContactForm({
     equipment: requestedEquipment,
   });
   const [seenRequest, setSeenRequest] = useState(requestKey);
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploadKey, setUploadKey] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [token, setToken] = useState('');
   const [pending, startTransition] = useTransition();
@@ -142,6 +158,7 @@ export function ContactForm({
       next.equipment = labels.equipmentRequired;
     }
     if (!values.message.trim()) next.message = labels.required;
+    if (totalSize(files) > attachmentLimits.maxTotalBytes) next.attachments = labels.attachmentsError;
     if (!token) next.captcha = labels.captchaRequired;
     return next;
   };
@@ -155,13 +172,15 @@ export function ContactForm({
     startTransition(async () => {
       let result;
       try {
-        result = await submitContact({ ...values, captchaToken: token, lang });
+        result = await submitContact({ ...values, attachments: files, captchaToken: token, lang });
       } catch {
         result = { ok: false, error: 'send' } as const;
       }
       if (result.ok) {
         toaster.create({ type: 'success', title: labels.successTitle, description: labels.successDescription });
         setValues(emptyValues);
+        setFiles([]);
+        setUploadKey((key) => key + 1);
       } else {
         toaster.create({
           type: 'error',
@@ -301,6 +320,51 @@ export function ContactForm({
                 onChange={set('message')}
               />
               <Field.ErrorText>{errors.message}</Field.ErrorText>
+            </Field.Root>
+
+            <Field.Root invalid={!!errors.attachments}>
+              <FileUpload.Root
+                alignItems="stretch"
+                maxFiles={attachmentLimits.maxFiles}
+                maxFileSize={attachmentLimits.maxTotalBytes}
+                accept={attachmentTypes}
+                // Uncontrolled: zag calls onFileChange twice per selection and a controlled value makes the second
+                // call drop newly added files. Remounting via key clears it after a successful send
+                key={uploadKey}
+                // The files already added count towards the total
+                validate={(file, { acceptedFiles }) =>
+                  totalSize(acceptedFiles) + file.size > attachmentLimits.maxTotalBytes ? ['TOTAL_TOO_LARGE'] : null
+                }
+                onFileChange={({ acceptedFiles, rejectedFiles }) => {
+                  setFiles(acceptedFiles);
+                  setErrors((current) => ({
+                    ...current,
+                    // validate only sees files added earlier, so a single oversized batch is caught here
+                    attachments:
+                      rejectedFiles.length > 0 || totalSize(acceptedFiles) > attachmentLimits.maxTotalBytes
+                        ? labels.attachmentsError
+                        : undefined,
+                  }));
+                }}
+                translations={{
+                  dropzone: labels.attachmentsDropzone,
+                  deleteFile: (file) => fill(labels.attachmentsRemove, { file: file.name }),
+                }}
+              >
+                <FileUpload.HiddenInput />
+                <FileUpload.Label fontWeight="bold">{labels.attachments}</FileUpload.Label>
+                <FileUpload.Dropzone bg="bg" minH="32" w="full" cursor="pointer">
+                  <Icon size="md" color="fg.muted">
+                    <LuUpload />
+                  </Icon>
+                  <FileUpload.DropzoneContent>
+                    <Box>{labels.attachmentsDropzone}</Box>
+                    <Box color="fg.muted">{labels.attachmentsHint}</Box>
+                  </FileUpload.DropzoneContent>
+                </FileUpload.Dropzone>
+                <FileUpload.List showSize clearable />
+              </FileUpload.Root>
+              <Field.ErrorText>{errors.attachments}</Field.ErrorText>
             </Field.Root>
 
             <Field.Root invalid={!!errors.captcha}>

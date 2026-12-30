@@ -6,7 +6,13 @@ import { localize } from '@/sanity/lib/localize';
 import { getEquipment } from '@/sanity/lib/queries';
 import { getSiteText, t } from '@/sanity/lib/siteText';
 import { fill } from '@/lib/template';
-import { contactCategories, contactLimits, isContactCategory } from './categories';
+import {
+  attachmentLimits,
+  contactCategories,
+  contactLimits,
+  isAllowedAttachment,
+  isContactCategory,
+} from './categories';
 import { getContactConfig } from './config';
 import { adminEmail, customerEmail, type EnquiryDetails } from './email-templates';
 
@@ -18,6 +24,8 @@ export type ContactInput = {
   country: string;
   equipment: string[];
   message: string;
+  // Optional files for HDDT, see attachmentLimits
+  attachments?: File[];
   captchaToken: string;
   lang: string;
 };
@@ -64,6 +72,13 @@ export async function submitContact(input: ContactInput): Promise<ContactResult>
     details.message.length <= contactLimits.message;
   if (!valid) return { ok: false, error: 'invalid' };
 
+  const files = Array.isArray(input.attachments) ? input.attachments : [];
+  const validFiles =
+    files.length <= attachmentLimits.maxFiles &&
+    files.every((file) => file instanceof File && isAllowedAttachment(file.name)) &&
+    files.reduce((total, file) => total + file.size, 0) <= attachmentLimits.maxTotalBytes;
+  if (!validFiles) return { ok: false, error: 'invalid' };
+
   // Only equipment for sale counts, and only for an equipment sales enquiry. Unknown ids are ignored.
   const chosen = new Set(Array.isArray(input.equipment) ? input.equipment.map(String) : []);
   const salesEnquiry = details.category === 'equipment_sales';
@@ -97,6 +112,9 @@ export async function submitContact(input: ContactInput): Promise<ContactResult>
     to: config.to,
     replyTo: details.email,
     ...admin,
+    attachments: await Promise.all(
+      files.map(async (file) => ({ filename: file.name, content: Buffer.from(await file.arrayBuffer()) }))
+    ),
   });
   if (error) {
     console.error('Failed to send the enquiry email', error);

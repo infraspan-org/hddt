@@ -40,7 +40,7 @@ import {
   LuSearch,
 } from 'react-icons/lu';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
-import { groundTagProps } from '@/components/ui/ground-tag';
+import { groundLabel, groundTagProps } from '@/components/ui/ground-tag';
 import { fill } from '@/lib/template';
 
 export type ProjectRow = {
@@ -126,10 +126,6 @@ const TITLE_COLUMN = 2;
 const activeCount = (filters: Filters) =>
   (filters.country ? 1 : 0) + (filters.minLength ? 1 : 0) + (filters.ground.length ? 1 : 0);
 
-// "MIXED GROUND" or "mixed ground" -> "Mixed ground"
-const sentenceCase = (value: string, lang: string) =>
-  value.charAt(0).toLocaleUpperCase(lang) + value.slice(1).toLocaleLowerCase(lang);
-
 // Empty values always go last, whichever way the column is sorted
 function compareRows(a: ProjectRow, b: ProjectRow, sort: NonNullable<Sort>, collator: Intl.Collator) {
   const x = a[sort.key];
@@ -210,7 +206,7 @@ function GroundCombobox({
 }) {
   const { contains } = useFilter({ sensitivity: 'base' });
   const { collection, filter } = useListCollection({
-    initialItems: grounds.map((ground) => ({ label: sentenceCase(ground, lang), value: ground })),
+    initialItems: grounds.map((ground) => ({ label: groundLabel(ground, lang), value: ground })),
     filter: contains,
   });
   return (
@@ -300,7 +296,7 @@ function FiltersDialog({
           <LuFilter />
           {labels.filters}
           {count > 0 && (
-            <Tag.Root colorPalette="secondary" variant="solid" rounded="full" size="md" fontWeight="medium">
+            <Tag.Root colorPalette="secondary" variant="solid" rounded="full" size="sm" fontWeight="medium">
               <Tag.Label>{count}</Tag.Label>
             </Tag.Root>
           )}
@@ -357,8 +353,8 @@ function FiltersDialog({
                   {draft.ground.length > 0 && (
                     <Flex wrap="wrap" gap="2">
                       {draft.ground.map((value) => (
-                        <Tag.Root key={value} size="md" {...groundTagProps} rounded="full">
-                          <Tag.Label>{value}</Tag.Label>
+                        <Tag.Root key={value} size="sm" {...groundTagProps} rounded="full">
+                          <Tag.Label>{groundLabel(value, lang)}</Tag.Label>
                           <Tag.EndElement>
                             <Tag.CloseTrigger
                               aria-label={fill(labels.groundRemove, { item: value })}
@@ -598,7 +594,7 @@ export function ProjectsTable({ rows, countries, grounds, lang, labels, download
                     <Flex wrap="wrap" gap="1.5">
                       {row.ground.map((condition) => (
                         <Tag.Root key={condition} size="sm" minH="4" px="1" {...groundTagProps}>
-                          <Tag.Label textStyle="2xs">{condition}</Tag.Label>
+                          <Tag.Label textStyle="2xs">{groundLabel(condition, lang)}</Tag.Label>
                         </Tag.Root>
                       ))}
                     </Flex>

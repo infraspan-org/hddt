@@ -9,25 +9,22 @@ import {
   Flex,
   HStack,
   IconButton,
-  Link as ChakraLink,
+  LinkBox,
+  LinkOverlay,
   Portal,
-  Stack,
   Text,
   Tooltip,
   useBreakpointValue,
 } from '@chakra-ui/react';
 import Link from 'next/link';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { LuArrowLeft, LuArrowRight, LuLink } from 'react-icons/lu';
+import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 import { CardCarousel } from '@/components/ui/card-carousel';
 import { splitImageUrl } from '@/lib/image';
 import { fill } from '@/lib/template';
 
 // Marker positions are percentages of the 900 x 374 /world-map.svg
 const MAP = { width: 900, height: 374 };
-
-// Opened in the drawer when the page loads on desktop
-const DEFAULT_SLUG = 'thailand';
 
 export type MapLocation = {
   slug: string;
@@ -39,15 +36,13 @@ export type MapLocation = {
   emoji: string | null;
   // Present when HDDT operates in the country
   page?: { href: string; summary: string | null };
-  project?: { title: string; summary: string | null; href: string; allHref: string | null };
+  project?: { title: string; summary: string | null; href: string };
 };
 
 export type MapLabels = {
   map: string;
   visit: string;
   project: string;
-  projectLink: string;
-  allProjects: string;
   legendOperations: string;
   legendProjects: string;
   close: string;
@@ -197,58 +192,58 @@ function CountryAvatar({ location }: { location: MapLocation }) {
   );
 }
 
-function DetailsLink({ href, children }: { href: string; children: React.ReactNode }) {
+function VisitButton({ location, labels }: { location: MapLocation; labels: MapLabels }) {
+  if (!location.page) return null;
   return (
-    <ChakraLink asChild fontWeight="bold" color="secondary.fg" alignSelf="flex-start">
-      <Link href={href}>
-        <LuLink />
-        {children}
-      </Link>
-    </ChakraLink>
+    <Button asChild colorPalette="accent" size="sm">
+      <Link href={location.page.href}>{fill(labels.visit, { country: location.name })}</Link>
+    </Button>
   );
 }
 
 // What a country's card (phones) and drawer (desktop) show below the title
 function LocationDetails({ location, labels }: { location: MapLocation; labels: MapLabels }) {
-  // Texts can contain {country}
-  const withCountry = (text: string) => fill(text, { country: location.name });
   return (
     <Flex direction="column" gap="6">
-      {location.page && (
-        <Flex direction="column" gap="3">
-          {location.page.summary && <Text color="fg.muted">{location.page.summary}</Text>}
-          <Box mt="3">
-            <DetailsLink href={location.page.href}>{withCountry(labels.visit)}</DetailsLink>
-          </Box>
-        </Flex>
-      )}
+      {location.page?.summary && <Text color="fg.muted">{location.page.summary}</Text>}
       {location.project && (
-        <Flex direction="column" gap="2">
-          <Text
-            fontSize="xs"
-            fontWeight="bold"
-            textTransform="uppercase"
-            color="fg.muted"
-            fontFamily="heading"
-            letterSpacing="-.045em"
+        <LinkBox asChild className="group" cursor="pointer">
+          <Card.Root
+            variant="subtle"
+            css={{ '&:has(a:focus-visible)': { outline: '2px solid', outlineColor: 'colorPalette.focusRing' } }}
           >
-            {withCountry(labels.project)}
-          </Text>
-          <Text fontSize="xl" color="fg" fontWeight="bold">
-            {location.project.title}
-          </Text>
-          {location.project.summary && (
-            <Text color="fg.muted" lineClamp="3">
-              {location.project.summary}
-            </Text>
-          )}
-          <Stack mt="5" gap="5">
-            <DetailsLink href={location.project.href}>{withCountry(labels.projectLink)}</DetailsLink>
-            {location.project.allHref && (
-              <DetailsLink href={location.project.allHref}>{withCountry(labels.allProjects)}</DetailsLink>
-            )}
-          </Stack>
-        </Flex>
+            <Card.Body gap="2" p="5">
+              <HStack
+                gap="1.5"
+                fontSize="xs"
+                fontWeight="bold"
+                textTransform="uppercase"
+                color="fg.muted"
+                fontFamily="heading"
+                letterSpacing="-.045em"
+              >
+                {fill(labels.project, { country: location.name })}
+                <Box
+                  as="span"
+                  display="inline-flex"
+                  transition="transform 0.2s ease-out"
+                  _groupHover={{ transform: 'translateX(4px)' }}
+                  _motionReduce={{ transition: 'none' }}
+                >
+                  <LuArrowRight />
+                </Box>
+              </HStack>
+              <LinkOverlay asChild fontSize="xl" color="fg" fontWeight="bold" _focusVisible={{ outline: 'none' }}>
+                <Link href={location.project.href}>{location.project.title}</Link>
+              </LinkOverlay>
+              {location.project.summary && (
+                <Text color="fg.muted" lineClamp="3">
+                  {location.project.summary}
+                </Text>
+              )}
+            </Card.Body>
+          </Card.Root>
+        </LinkBox>
       )}
     </Flex>
   );
@@ -259,9 +254,8 @@ function LocationDetails({ location, labels }: { location: MapLocation; labels: 
 export function LocationsMap({ locations, labels }: { locations: MapLocation[]; labels: MapLabels }) {
   const isDesktop = useBreakpointValue({ base: false, lg: true }) ?? false;
   const [hovered, setHovered] = useState<string | null>(null);
-  const [selected, setSelected] = useState(
-    () => (locations.find((location) => location.slug === DEFAULT_SLUG) ?? locations[0])?.slug ?? null
-  );
+  // Desktop opens the first location (lowest order in Sanity) when the page loads
+  const [selected, setSelected] = useState(() => locations[0]?.slug ?? null);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [cardIndex, setCardIndex] = useState(0);
   // The drawer opened on page load mustn't take the focus; one opened from a marker should
@@ -314,6 +308,11 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
             </Flex>
             <LocationDetails location={location} labels={labels} />
           </Card.Body>
+          {location.page && (
+            <Card.Footer justifyContent="flex-end">
+              <VisitButton location={location} labels={labels} />
+            </Card.Footer>
+          )}
         </Card.Root>
       )),
     [locations, labels]
@@ -409,6 +408,7 @@ export function LocationsMap({ locations, labels }: { locations: MapLocation[]; 
                         {labels.close}
                       </Button>
                     </Drawer.ActionTrigger>
+                    <VisitButton location={selectedLocation} labels={labels} />
                   </Drawer.Footer>
                   <HStack position="absolute" top="100%" right="0" mt="3" gap="2">
                     <IconButton aria-label={labels.previous} rounded="full" onClick={() => step(-1)}>

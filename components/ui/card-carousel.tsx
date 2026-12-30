@@ -36,7 +36,7 @@ export function CardCarousel({
   // Called with the index of the card at the start of the row whenever it changes
   onActiveIndexChange?: (index: number) => void;
   // Moves to the next card every this many milliseconds, looping back at the end.
-  // Pauses while hovered, focused, touched or off screen, and never runs with reduced motion.
+  // Pauses while hovered, focused or off screen, stops once the visitor interacts, and never runs with reduced motion.
   autoplay?: number;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -103,19 +103,20 @@ export function CardCarousel({
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let hovered = false;
-    let touched = false;
     let visible = false;
     const tick = () => {
-      if (hovered || touched || !visible || document.hidden || container.contains(document.activeElement)) return;
+      if (hovered || !visible || document.hidden || container.contains(document.activeElement)) return;
       move(1);
     };
     const timer = setInterval(tick, autoplay);
     const observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.5 });
     observer.observe(el);
+    // Any real interaction (click, tap, swipe, wheel, keyboard) stops it for good
+    const stop = () => clearInterval(timer);
     const listeners: [string, () => void][] = [
       ['pointerenter', () => (hovered = true)],
       ['pointerleave', () => (hovered = false)],
-      ['touchstart', () => (touched = true)],
+      ...['pointerdown', 'touchstart', 'wheel', 'keydown'].map((type): [string, () => void] => [type, stop]),
     ];
     listeners.forEach(([type, fn]) => container.addEventListener(type, fn, { passive: true }));
     return () => {

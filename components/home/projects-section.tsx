@@ -4,8 +4,6 @@ import { Suspense } from 'react';
 import { LuArrowRight } from 'react-icons/lu';
 
 import { Section } from '@/components/ui/section';
-import { CardCarousel } from '@/components/ui/card-carousel';
-import { carouselItemProps } from '@/components/ui/card-carousel-item';
 import { ListEmptyState } from '@/components/ui/list-empty-state';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { getFeaturedProjects, type Project } from '@/sanity/lib/queries';
@@ -45,30 +43,14 @@ function ProjectsSectionContent({
       </Flex>
       {projects.length === 0 && <ListEmptyState mt="8" title={t(siteText, 'projects_empty', lang)} />}
       {projects.length > 0 && (
-        <>
-          <Box mt="8" display={{ md: 'none' }}>
-            <CardCarousel
-              labels={{
-                previous: t(siteText, 'common_previous', lang),
-                next: t(siteText, 'common_next', lang),
-              }}
-            >
-              {projects.slice(0, 3).map((project) => (
-                <Box key={project._id} {...carouselItemProps}>
-                  <ProjectCard project={project} lang={lang} siteText={siteText} large />
-                </Box>
-              ))}
-            </CardCarousel>
+        <Grid mt="8" gap={{ base: 4, md: 6 }} templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: '3fr 2fr' }}>
+          <Box gridColumn={{ base: 'span 2', md: 'auto' }} gridRow={{ md: 'span 2' }}>
+            <ProjectCard project={projects[0]} lang={lang} siteText={siteText} layout="featured" />
           </Box>
-          <Grid mt="8" gap="6" templateColumns="3fr 2fr" display={{ base: 'none', md: 'grid' }}>
-            <Box gridRow="span 2">
-              <ProjectCard project={projects[0]} lang={lang} siteText={siteText} large />
-            </Box>
-            {projects.slice(1, 3).map((project) => (
-              <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} />
-            ))}
-          </Grid>
-        </>
+          {projects.slice(1, 3).map((project) => (
+            <ProjectCard key={project._id} project={project} lang={lang} siteText={siteText} layout="side" />
+          ))}
+        </Grid>
       )}
     </Section>
   );

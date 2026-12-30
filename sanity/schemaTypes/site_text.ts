@@ -280,24 +280,22 @@ export const site_text = defineType({
     ),
     text(
       'home_locations_visit',
-      'Locations dialog: Location link',
+      'Locations dialog: Location button',
       'home',
-      'Link to the country’s location page. {country} is replaced with the country name.'
+      'Button to the country’s location page. {country} is replaced with the country name, e.g. “Go to {country}”.'
     ),
     text(
       'home_locations_project_label',
       'Locations dialog: Featured project label',
       'home',
-      'Small label above the country’s featured project, e.g. “Featured project”.'
+      'Small label on the country’s featured project card, e.g. “Featured project”. The whole card opens the project.'
     ),
-    text('home_locations_project_link', 'Locations dialog: Project link', 'home', 'Link to the featured project.'),
     text(
-      'home_locations_all_projects',
-      'Locations dialog: All projects link',
+      'home_locations_close',
+      'Locations dialog: Dismiss button',
       'home',
-      'Link to the Projects page, filtered to that country. {country} is replaced with the country name, e.g. “Explore all projects in {country}”.'
+      'Closes the details panel, e.g. “Dismiss”.'
     ),
-    text('home_locations_close', 'Locations dialog: Close button label', 'home', 'Read aloud by screen readers.'),
     text('home_news_heading', 'News: Heading', 'home', 'Heading of the News section.'),
     text('home_news_button', 'News: Button', 'home', 'Button in the News section.'),
     text('home_contact_us_heading', 'Contact Us: Heading', 'home', 'Heading of the Contact Us section.'),
@@ -636,6 +634,27 @@ export const site_text = defineType({
           'Label of the equipment tick list, shown when the category is Equipment sales. Also used in the emails.',
         ],
         ['contact_label_message', 'Label: Message', 'Label of the message box. Also used in the emails.'],
+        ['contact_attachments_label', 'Attachments: Label', 'Label of the optional file upload, e.g. "Attachments".'],
+        [
+          'contact_attachments_dropzone',
+          'Attachments: Drop area',
+          'Text in the file upload area, e.g. "Drag files here or click to browse".',
+        ],
+        [
+          'contact_attachments_hint',
+          'Attachments: Limits',
+          'Smaller text under it, e.g. "Up to 5 files, 4 MB in total. PDF, Word, Excel, CSV, images, DWG/DXF, KML/KMZ or ZIP."',
+        ],
+        [
+          'contact_attachments_error',
+          'Attachments: Error',
+          'Shown when a file is refused, e.g. "Some files weren’t added. Check their type and that the total is under 4 MB."',
+        ],
+        [
+          'contact_attachments_remove',
+          'Attachments: Remove button',
+          'Read aloud by screen readers. {file} is replaced with the file name, e.g. "Remove {file}".',
+        ],
         [
           'contact_placeholder_category',
           'Placeholder: Category',

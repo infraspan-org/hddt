@@ -78,15 +78,10 @@ export function ProjectsSkeleton() {
       <HeadingRow />
       <Box mt="8">
         <LoadingSpinner>
-          <Box display={{ md: 'none' }}>
-            <CarouselPlaceholder aspectRatio="wide" />
-          </Box>
-          <Box display={{ base: 'none', md: 'block' }}>
-            <Grid gap="6" templateColumns="3fr 2fr">
-              <Box aspectRatio="wide" />
-              <Box />
-            </Grid>
-          </Box>
+          <Grid gap={{ base: 4, md: 6 }} templateColumns={{ base: '1fr', md: '3fr 2fr' }}>
+            <Box aspectRatio={{ base: 'square', md: 'wide' }} />
+            <Box display={{ base: 'none', md: 'block' }} />
+          </Grid>
         </LoadingSpinner>
       </Box>
     </Section>

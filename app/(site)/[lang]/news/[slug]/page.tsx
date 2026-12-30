@@ -58,7 +58,7 @@ async function Article({ params }: Pick<PageProps<'/[lang]/news/[slug]'>, 'param
           </Text>
           {post.category && (
             <Tag.Root
-              size="md"
+              size="sm"
               colorPalette={newsTag(post.category, lang).categoryColor}
               variant="solid"
               fontWeight="bold"

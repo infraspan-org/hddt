@@ -1,5 +1,5 @@
 import { Box, Card, Flex, Link as ChakraLink, Tag, Text } from '@chakra-ui/react';
-import { groundTagProps } from '@/components/ui/ground-tag';
+import { groundLabel, groundTagProps } from '@/components/ui/ground-tag';
 import { CmsImage as Image } from '@/components/ui/cms-image';
 import Link from 'next/link';
 import { LuLink } from 'react-icons/lu';
@@ -9,35 +9,56 @@ import { localize } from '@/sanity/lib/localize';
 import type { Project } from '@/sanity/lib/queries';
 import { t, type SiteText } from '@/sanity/lib/siteText';
 
+// large: image on top. compact: image on top on phones, to the left from `sm` up.
+// The home page grid: featured is image-left on phones and image-on-top from `md` up; side is the opposite.
+export type ProjectCardLayout = 'large' | 'compact' | 'featured' | 'side';
+
+const largeTitle = { base: '2xl', '2xl': '3xl' };
+const layouts = {
+  large: {
+    direction: 'column',
+    image: { w: 'full', aspectRatio: 'wide' },
+    sizes: '(min-width: 62em) 50vw, 100vw',
+    title: largeTitle,
+  },
+  compact: {
+    direction: { base: 'column', sm: 'row' },
+    image: { w: { base: 'full', sm: '40%' }, minH: { base: '48', sm: 'full' } },
+    sizes: '(min-width: 48em) 15vw, 100vw',
+    title: { base: 'xl', '2xl': '2xl' },
+  },
+  featured: {
+    direction: { base: 'row', md: 'column' },
+    image: { w: { base: '40%', md: 'full' }, minH: { base: 'full', md: 'auto' }, aspectRatio: { md: 'wide' } },
+    sizes: '(min-width: 48em) 60vw, 40vw',
+    title: { base: 'xl', md: '2xl', '2xl': '3xl' },
+  },
+  side: {
+    direction: { base: 'column', md: 'row' },
+    image: { w: { base: 'full', md: '40%' }, minH: { md: 'full' }, aspectRatio: { base: '4/3', md: 'auto' } },
+    sizes: '(min-width: 48em) 15vw, 50vw',
+    title: { base: 'lg', md: 'xl', '2xl': '2xl' },
+  },
+} as const;
+
 export function ProjectCard({
   project,
   lang,
   siteText,
-  large = false,
+  layout = 'compact',
 }: {
   project: Project;
   lang: string;
   siteText?: SiteText;
-  large?: boolean;
+  layout?: ProjectCardLayout;
 }) {
   const summary = localize(project.summary, lang);
-  // Image on top for the large card, otherwise to the left from `sm` up
+  const { direction, image: imageProps, sizes, title } = layouts[layout];
+  // Narrow cards on phones get less padding
+  const homeGrid = layout === 'featured' || layout === 'side';
   const image = project.image && (
-    <Box
-      position="relative"
-      flexShrink={0}
-      bg="bg.emphasized"
-      aspectRatio={large ? 'wide' : undefined}
-      w={large ? 'full' : { base: 'full', sm: '40%' }}
-      minH={large ? undefined : { base: '48', sm: 'full' }}
-    >
-      <Image
-        src={project.image}
-        alt=""
-        fill
-        sizes={large ? '(min-width: 62em) 50vw, 100vw' : '(min-width: 48em) 15vw, 100vw'}
-        style={{ objectFit: 'cover' }}
-      />
+    <Box position="relative" flexShrink={0} bg="bg.emphasized" {...imageProps}>
+      <Image src={project.image} alt="" fill sizes={sizes} style={{ objectFit: 'cover' }} />
     </Box>
   );
   return (
@@ -47,7 +68,8 @@ export function ProjectCard({
       overflow="hidden"
       h="100%"
       bg="bg"
-      flexDirection={large ? 'column' : { base: 'column', sm: 'row' }}
+      size={homeGrid ? { base: 'sm', md: 'md' } : undefined}
+      flexDirection={direction}
     >
       {image}
       <Flex direction="column" flex="1" minW="0">
@@ -55,11 +77,7 @@ export function ProjectCard({
           <Card.Title fontSize="xs" fontWeight="bold" textTransform="uppercase" color="fg.muted">
             {[project.country && countryName(project.country, lang), project.year].filter(Boolean).join(' · ')}
           </Card.Title>
-          <Card.Description
-            asChild
-            color="fg"
-            fontSize={large ? { base: '2xl', '2xl': '3xl' } : { base: 'xl', '2xl': '2xl' }}
-          >
+          <Card.Description asChild color="fg" fontSize={title}>
             <h3>{localize(project.title, lang)}</h3>
           </Card.Description>
           {summary && <Text color="fg.muted">{summary}</Text>}
@@ -77,8 +95,8 @@ export function ProjectCard({
           {!!project.ground_conditions?.length && (
             <Flex wrap="wrap" gap="2">
               {project.ground_conditions.map((condition) => (
-                <Tag.Root key={condition} size="md" {...groundTagProps}>
-                  <Tag.Label>{condition}</Tag.Label>
+                <Tag.Root key={condition} size="sm" {...groundTagProps}>
+                  <Tag.Label>{groundLabel(condition, lang)}</Tag.Label>
                 </Tag.Root>
               ))}
             </Flex>

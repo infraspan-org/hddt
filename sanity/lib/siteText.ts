@@ -62,8 +62,6 @@ export type SiteTextKey =
   | 'home_locations_legend_operations'
   | 'home_locations_legend_projects'
   | 'home_locations_project_label'
-  | 'home_locations_project_link'
-  | 'home_locations_all_projects'
   | 'home_locations_close'
   | 'home_news_heading'
   | 'home_news_button'
@@ -117,6 +115,7 @@ export type SiteTextKey =
   | `contact_error_${'required' | 'email' | 'captcha' | 'equipment'}`
   | `contact_toast_${'success' | 'error'}_${'title' | 'description'}`
   | 'contact_toast_captcha_error'
+  | `contact_attachments_${'label' | 'dropzone' | 'hint' | 'error' | 'remove'}`
   | 'contact_regions_empty'
   | 'contact_hours_heading'
   | 'contact_hours_closed'

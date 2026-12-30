@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   images: { remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }] },
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Room for the contact form's attachments (4 MB, see lib/contact/categories.ts) plus the form fields.
+    // Vercel rejects function request bodies over 4.5 MB anyway.
+    serverActions: { bodySizeLimit: '4.5mb' },
+  },
 };
 
 export default nextConfig;

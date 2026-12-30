@@ -43,7 +43,6 @@ function toMapLocations(lang: string, countries: Country[], projects: Project[])
           title: localize(project.title, lang),
           summary: localize(project.summary, lang) || null,
           href: `/${lang}/projects/${project.slug}`,
-          allHref: country.code ? `/${lang}/projects?country=${encodeURIComponent(country.code)}#all-projects` : null,
         },
       },
     ];
@@ -74,8 +73,6 @@ function LocationsContent({
           map: t(siteText, 'home_locations_map_label', lang),
           visit: t(siteText, 'home_locations_visit', lang),
           project: t(siteText, 'home_locations_project_label', lang),
-          projectLink: t(siteText, 'home_locations_project_link', lang),
-          allProjects: t(siteText, 'home_locations_all_projects', lang),
           legendOperations: t(siteText, 'home_locations_legend_operations', lang),
           legendProjects: t(siteText, 'home_locations_legend_projects', lang),
           close: t(siteText, 'home_locations_close', lang),

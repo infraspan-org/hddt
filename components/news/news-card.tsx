@@ -39,7 +39,7 @@ export function NewsCard({
             {item.date}
           </Text>
           {item.categoryLabel && (
-            <Tag.Root size="md" colorPalette={item.categoryColor} variant="solid" fontWeight="bold">
+            <Tag.Root size="sm" colorPalette={item.categoryColor} variant="solid" fontWeight="bold">
               <Tag.Label>{item.categoryLabel}</Tag.Label>
             </Tag.Root>
           )}
