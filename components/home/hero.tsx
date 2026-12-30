@@ -78,19 +78,27 @@ function HeroContent({ lang, siteText }: { lang: string; siteText?: SiteText }) 
         >
           {t(siteText, 'hero_heading', lang)}
         </Box>
-        <Text mt="5" fontSize={{ base: 'lg', xl: 'xl' }} color={{ base: 'whiteAlpha.800', md: 'fg.muted' }} maxW="48ch">
+        <Text
+          mt="5"
+          fontSize={{ base: 'xl', xl: '2xl' }}
+          color={{ base: 'whiteAlpha.800', md: 'fg.muted' }}
+          maxW="48ch"
+        >
           {t(siteText, 'hero_subheading', lang)}
         </Text>
-        <Flex mt="8" gap="3" direction={{ base: 'column', sm: 'row' }} w={{ base: 'full', sm: 'auto' }}>
+        <Flex mt="8" gap="3" direction={{ base: 'column', md: 'row' }} w={{ base: 'full', md: 'auto' }}>
           <HeroProjectsButton label={t(siteText, 'hero_projects_button', lang)} />
           <Button
             asChild
             variant={{ base: 'outline', md: 'ghost' }}
-            colorPalette="secondary"
+            colorPalette={{ md: 'secondary' }}
             color={{ base: 'white', md: 'colorPalette.fg' }}
-            _hover={{ color: 'colorPalette.fg' }}
+            _hover={{ background: { base: 'gray.700', md: 'colorPalette.subtle' }, color: { md: 'colorPalette.fg' } }}
             size="2xl"
-            order={{ base: '1', sm: '2' }}
+            order={{ base: '1', md: '2' }}
+            border={{ md: 0 }}
+            borderColor="white"
+            borderWidth="medium"
           >
             <Link href={`/${lang}${contactPath()}`}>
               <LuMessagesSquare />
