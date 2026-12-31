@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Heading, VStack } from '@chakra-ui/react';
+import { Badge, Button, Text, VStack } from '@chakra-ui/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LuHouse } from 'react-icons/lu';
@@ -20,9 +20,9 @@ export function ErrorPage({ code, copy }: { code: string; copy: Record<string, E
       <Badge colorPalette="accent" variant="solid" size="lg" rounded="full" px="4">
         {code}
       </Badge>
-      <Heading as="h1" fontSize={{ base: '5xl', md: '7xl' }} maxW="3xl" mb="12">
+      <Text as="h1" fontSize={{ base: '5xl', md: '7xl' }} maxW="3xl" mb="12">
         {title}
-      </Heading>
+      </Text>
       <Button asChild colorPalette="brand" size="lg">
         <Link href={`/${lang}`}>
           <LuHouse />
